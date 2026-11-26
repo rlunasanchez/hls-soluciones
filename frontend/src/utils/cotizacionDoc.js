@@ -1,70 +1,21 @@
 // Generador del documento "Cotización" (HTML listo para imprimir/guardar como PDF).
 // Función pura: no toca el DOM ni React. La impresión la dispara utils/imprimir.js.
 // Mismo estilo que la Orden de Servicio (ordenServicioDoc.js): comparten pdfEstilos.js y pdfHelpers.js.
-import { EMPRESA, EMPRESA_RUT, LOGO_HLS, DATOS_BANCARIOS, CONDICIONES_COTIZACION } from "./empresa";
+import { EMPRESA, EMPRESA_RUT, DATOS_BANCARIOS, CONDICIONES_COTIZACION } from "./empresa";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
-import { esc, fecha, campo, h2, slotLogo, unir } from "./pdfHelpers";
-
-const clp = (n) => Math.round(Number(n) || 0).toLocaleString("es-CL");
-
-// Vista previa de los montos en el formulario, con la MISMA regla que el servidor (backend/utils/cotizacionTotales.js),
-// que es quien los calcula y guarda al grabar la cotización: total de cada ítem redondeado, neto = suma de los
-// ítems, IVA 19 % redondeado. El PDF no calcula: lee los montos guardados.
-export function calcularTotales(items, ivaPorcentaje = 19) {
-  const neto = (Array.isArray(items) ? items : []).reduce((suma, i) => {
-    const cantidad = Math.max(0, Number(i.cantidad) || 0);
-    const unitario = Math.max(0, Math.round(Number(i.neto) || 0));
-    const descuentoPct = Math.min(100, Math.max(0, Number(i.descuento) || 0));
-    return suma + Math.round(cantidad * unitario * (1 - descuentoPct / 100));
-  }, 0);
-  const iva = Math.round((neto * ivaPorcentaje) / 100);
-  return { neto, iva, total: neto + iva };
-}
-
-// Una fila de la tabla de ítems: lee el total guardado de cada ítem.
-function filaItem(item) {
-  const cantidad = Number(item.cantidad) || 0;
-  const descuentoPct = Number(item.descuento) || 0;
-  return `
-    <tr>
-      <td class="sku">${item.sku ? esc(item.sku) : "-"}</td>
-      <td class="detalle">${esc(item.detalle)}${item.descripcion ? `<div class="descripcion">${esc(item.descripcion)}</div>` : ""}</td>
-      <td class="num">${cantidad || ""}</td>
-      <td class="num">${clp(item.neto)}</td>
-      <td class="num">${descuentoPct ? descuentoPct + "%" : ""}</td>
-      <td class="num">${clp(item.total)}</td>
-    </tr>`;
-}
+import { esc, fecha, campo, h2, unir } from "./pdfHelpers";
+import { ESTILOS_ITEMS, cabeceraEmpresa, tablaItems, bloqueTotales } from "./pdfDocumento";
 
 // Lo propio de la cotización, encima de los estilos comunes: las fechas de emisión y validez,
 // tabla de ítems, condiciones, totales y datos bancarios.
-const ESTILOS = `${ESTILOS_COMUNES}
+const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}
 /* Encabezado simétrico: sin el cuadro de la derecha (v2.226), la columna derecha queda vacía y se reserva del mismo ancho que la del logo para que el nombre de HLS quede centrado en la tarjeta (la Orden de Servicio tiene el logo Brother a la derecha). */
 .enc { grid-template-columns: 28mm 1fr 28mm; }
 .folios { display: flex; gap: 4mm; }
 
-table.items { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1mm; }
-table.items thead th { text-align: left; font-size: 7pt; text-transform: uppercase; letter-spacing: .06em; color: #6B7280; border-bottom: 1pt solid #0C4A8C; padding: 2mm 2mm 1.5mm; }
-table.items thead th.num { text-align: right; }
-table.items th:nth-child(1), table.items td:nth-child(1) { width: 22mm; }
-table.items th:nth-child(3), table.items td:nth-child(3) { width: 12mm; }
-table.items th:nth-child(4), table.items td:nth-child(4) { width: 18mm; }
-table.items th:nth-child(5), table.items td:nth-child(5) { width: 16mm; }
-table.items th:nth-child(6), table.items td:nth-child(6) { width: 20mm; }
-table.items td { padding: 2mm; border-bottom: .5pt solid #E2E8F0; vertical-align: top; overflow-wrap: anywhere; }
-table.items td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-table.items td.sku { color: #6B7280; font-size: 7.5pt; word-break: break-all; }
-table.items td.detalle { font-weight: 600; color: #111827; white-space: pre-wrap; }
-table.items td.detalle .descripcion { margin-top: .8mm; font-weight: 400; font-size: 7.5pt; color: #4B5563; }
-
-.pie-tabla { display: flex; gap: 6mm; margin-top: 3mm; }
 .legales { flex: 1 1 auto; font-size: 6.5pt; color: #6B7280; }
 .legales p { margin: 0; }
 .cond-pie { margin-top: 4mm; grid-template-columns: 1fr 1fr 1fr; }
-.totales { flex: 0 0 55mm; }
-.totales .fila { display: flex; justify-content: space-between; padding: 1.2mm 0; font-size: 8.5pt; }
-.totales .fila.total { border-top: 1pt solid #0C4A8C; margin-top: 1mm; padding-top: 2mm; font-weight: 800; font-size: 10pt; color: #0C4A8C; }
-.totales .fila span:last-child { font-variant-numeric: tabular-nums; }
 
 .bancarios { font-size: 9pt; color: #374151; }
 .bancarios b { color: #111827; }
@@ -109,7 +60,6 @@ function seccionesCliente(cot) {
 // (neto, iva, total) y `items`, la lista de filas de cotizacion_items.
 export function generarHtmlCotizacion(cot) {
   const items = Array.isArray(cot.items) ? cot.items : [];
-  const { neto, iva, total } = cot;
 
   return `<!DOCTYPE html>
 <html lang="es">
@@ -120,18 +70,7 @@ export function generarHtmlCotizacion(cot) {
 </head>
 <body>
   <div class="page">
-  <div class="header-card">
-    <div class="enc">
-      ${slotLogo(LOGO_HLS, "HLS", "logo-hls")}
-      <div class="emp-datos">
-        <h1>${esc(EMPRESA.nombre)}</h1>
-        <p>${esc(EMPRESA.direccion)}</p>
-        <p>Fono: ${esc(EMPRESA.fono)} · ${esc(EMPRESA.email)} · ${esc(EMPRESA.web)}</p>
-      </div>
-    </div>
-    <div class="filete-1"></div>
-    <div class="filete-2"></div>
-  </div>
+  ${cabeceraEmpresa()}
 
   <div class="titulo-barra">
     <div>
@@ -162,21 +101,7 @@ export function generarHtmlCotizacion(cot) {
 
   <section class="sec">
     ${h2("Detalle")}
-    <table class="items">
-      <thead>
-        <tr>
-          <th>SKU</th>
-          <th>Detalle</th>
-          <th class="num">Cant.</th>
-          <th class="num">Neto</th>
-          <th class="num">Desc.</th>
-          <th class="num">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${items.map(filaItem).join("")}
-      </tbody>
-    </table>
+    ${tablaItems(items)}
     <div class="pie-tabla">
       <div class="legales">
         ${CONDICIONES_COTIZACION.map((t) => `<p>${esc(t)}</p>`).join("")}
@@ -184,11 +109,7 @@ export function generarHtmlCotizacion(cot) {
           ${campo("Condición", cot.condicion)}
         </div>
       </div>
-      <div class="totales">
-        <div class="fila"><span>Neto:</span><span>${clp(neto)} CLP</span></div>
-        <div class="fila"><span>IVA (${esc(Number(cot.iva_porcentaje) || 19)}%):</span><span>${clp(iva)} CLP</span></div>
-        <div class="fila total"><span>Total:</span><span>${clp(total)} CLP</span></div>
-      </div>
+      ${bloqueTotales(cot)}
     </div>
   </section>
 

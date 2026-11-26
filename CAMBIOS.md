@@ -4,6 +4,15 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
+### v2.235: código común de Cotización y Orden de Compra extraído (la Cotización queda IDÉNTICA) — solo local
+
+**Qué es:** Paso 1 del plan de la Orden de Compra (`NOTAS-ORDEN-COMPRA.md`). Lo genérico de la Cotización pasó a archivos compartidos para que la OC los reutilice sin copiarlos. **Para el usuario no cambia nada** (ni pantalla, ni PDF, ni API, ni base de datos).
+
+- **Backend:** `utils/documentoComercial.js` (conversores, grupos de columnas de tercero/ejecutivo/montos y `armarInsert`/`armarUpdate`), `routes/documentoComercial.js` (fábrica `crearRutasDocumento(cfg)`: folio, ítems, montos, vínculos, listado paginado, leer, crear, editar, eliminar; versión MySQL, la de PostgreSQL se porta en `deploy/cloud`). `routes/cotizaciones.js` pasó de 153 a ~30 líneas (solo configuración) y `utils/camposCotizacion.js` usa lo común.
+- **Frontend:** `components/comunes/{DocItems,DocItemCard,MenuAcciones,DocumentoFormulario,DocumentoLista}.jsx`, `hooks/{useDocumentoFormulario,useDocumentoPagina}.js`, `utils/{documentoFormato,montosDocumento,pdfDocumento}.js`. `useBusquedaApi` acepta `{ extra }` (parámetros fijos, p. ej. `tipo=EMPRESA`). Los archivos de Cotización quedan como configuración: `CotizacionFormulario`, `CotizacionLista`, `useCotizacionFormulario`, `cotizacionFormato`, `cotizacionDoc`, `pages/Cotizaciones.jsx`. Se eliminaron `CotizacionAcciones.jsx` y `CotizacionFormItems.jsx` (ahora `MenuAcciones` y `DocItems`).
+- **Prueba (antes y después, base MySQL temporal):** 23 respuestas de la API idénticas (folio, listado y filtros, ítems con descripción, montos, editar reemplaza ítems, sincronización al editar el cliente, eliminar); PDF real idéntico; lista, formulario nuevo/editar/ver y móvil idénticos píxel a píxel. En escritorio, dos corridas del MISMO código difieren 1 px en algunas capturas (ruido del renderizado, ya visto antes); con 1 px de tolerancia el contenido es igual. Build y ESLint (`no-undef`) sin errores.
+- **Cómo era antes y cómo volver:** `git checkout respaldo-antes-orden-compra -- backend/routes/cotizaciones.js backend/utils/camposCotizacion.js frontend/src` deja todo como en v2.234 (también hay que borrar los archivos nuevos listados arriba, que ya no se usarían).
+
 ### Punto de restauración antes de la Orden de Compra (sin cambios de código)
 
 **Qué es:** el dueño pidió construir la **Orden de Compra** y dejar «todo documentado hasta aquí, porque todo funciona impecable, para poder volver a esta versión si algo no gusta». Antes de escribir una línea de la OC se dejó este respaldo. **No hay cambios de código ni de base de datos en esta entrada.** El diseño acordado y los pasos están en `NOTAS-ORDEN-COMPRA.md`.
