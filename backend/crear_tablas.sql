@@ -251,6 +251,81 @@ CREATE TABLE IF NOT EXISTS cotizacion_items (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================
+-- ÓRDENES DE COMPRA (v2.236)
+-- ============================================
+-- La OC se hace siempre a una EMPRESA (el proveedor, un cliente de tipo EMPRESA): usa las mismas columnas de
+-- cliente, contacto y dirección que la cotización (en la OC, «cliente» = proveedor) y los mismos vínculos con los
+-- mantenedores (cliente_id, contacto_id, direccion_id). Los datos de quien compra (HLS) son siempre los mismos y no se
+-- guardan. El detalle va en ordenes_compra_items y los montos en columnas (los calcula el servidor): nada en JSON.
+-- El folio parte en 1073 (siguiente a la última OC del sistema antiguo).
+CREATE TABLE IF NOT EXISTS ordenes_compra (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  folio INT NOT NULL UNIQUE,
+  fecha_emision DATE NOT NULL,
+  fecha_valido_hasta DATE,
+  condicion VARCHAR(100),
+  estado VARCHAR(10) NOT NULL DEFAULT 'PENDIENTE',      -- PENDIENTE, APROBADA, RECIBIDA o ANULADA
+  centro_costo VARCHAR(100) DEFAULT 'NO ASIGNADO',
+  tipo_compra VARCHAR(10) NOT NULL DEFAULT 'AFECTA',    -- AFECTA (IVA 19%) o EXENTA (sin IVA)
+  moneda VARCHAR(10) NOT NULL DEFAULT 'CLP',
+  glosa TEXT,                                           -- Comentario / Solicitud
+
+  cliente VARCHAR(200) NOT NULL,                        -- el proveedor
+  rut VARCHAR(20),
+  fono_principal VARCHAR(50),
+  email VARCHAR(100),
+  cliente_tipo VARCHAR(10) DEFAULT 'EMPRESA',
+  cliente_id INT,
+
+  contacto VARCHAR(200),
+  fono_contacto VARCHAR(50),
+  email_contacto VARCHAR(100),
+  cargo_contacto VARCHAR(100),
+  contacto_id INT,
+
+  direccion VARCHAR(300),
+  ciudad VARCHAR(100),
+  comuna VARCHAR(100),
+  direccion_id INT,
+
+  ejecutivo VARCHAR(100),                               -- quien compra (el usuario que la crea)
+  ejecutivo_fono VARCHAR(20),
+  ejecutivo_email VARCHAR(100),
+
+  neto INT NOT NULL DEFAULT 0,
+  iva_porcentaje DECIMAL(5,2) NOT NULL DEFAULT 19,
+  iva INT NOT NULL DEFAULT 0,
+  total INT NOT NULL DEFAULT 0,
+
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  INDEX idx_oc_folio (folio),
+  INDEX idx_oc_cliente_id (cliente_id),
+  INDEX idx_oc_contacto (contacto_id),
+  INDEX idx_oc_direccion (direccion_id),
+  INDEX idx_oc_estado (estado),
+  FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Una fila por ítem de la orden de compra; `total` = cantidad × neto con el descuento (porcentaje), en pesos.
+CREATE TABLE IF NOT EXISTS ordenes_compra_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  orden_compra_id INT NOT NULL,
+  orden INT NOT NULL DEFAULT 0,
+  sku VARCHAR(100),
+  detalle TEXT,
+  descripcion TEXT,
+  cantidad DECIMAL(12,2) NOT NULL DEFAULT 1,
+  unidad VARCHAR(20),
+  neto INT NOT NULL DEFAULT 0,
+  descuento DECIMAL(5,2) NOT NULL DEFAULT 0,
+  total INT NOT NULL DEFAULT 0,
+  INDEX idx_oc_items_orden_compra (orden_compra_id),
+  FOREIGN KEY (orden_compra_id) REFERENCES ordenes_compra(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ============================================
 -- ADJUNTOS DE LA ORDEN DE TRABAJO (v2.186)
 -- ============================================
 -- Un registro por archivo (imagen o PDF), aparte de la OT: se suben y se bajan de a uno y guardar la OT

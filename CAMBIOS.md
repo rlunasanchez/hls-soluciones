@@ -4,6 +4,78 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
+### v2.236: Orden de Compra, backend (tablas, API `/api/ordenes-compra`, sincronización con los mantenedores) — solo local
+
+**Qué es:** Paso 2 del plan (`NOTAS-ORDEN-COMPRA.md`). La OC se hace siempre a una **empresa** (el proveedor = un cliente de tipo EMPRESA); los datos de quien compra (HLS) no se guardan (son siempre los mismos). **Todavía no hay pantalla** (v2.237); esto es solo servidor y base de datos.
+
+- **Tablas nuevas** (en `crear_tablas.sql`; no se toca ninguna existente): `ordenes_compra` (folio desde **1073**, estado PENDIENTE/APROBADA/RECIBIDA/ANULADA, centro de costo, tipo de compra AFECTA/EXENTA, moneda CLP, glosa = «Comentario / Solicitud», **las mismas columnas de cliente, contacto y dirección que la cotización**, donde «cliente» = proveedor, ejecutivo, `neto/iva_porcentaje/iva/total`) y `ordenes_compra_items` (como `cotizacion_items` más `unidad`).
+- **API** (`routes/ordenesCompra.js`, ~35 líneas de configuración sobre la fábrica `documentoComercial.js`): `GET /api/ordenes-compra?pagina=&limite=&folio=&cliente=&estado=`, `GET /:id`, `POST`, `PUT /:id`, `DELETE /:id`. El servidor calcula los montos; **EXENTA = IVA 0** (`ivaDeCompra`); el ejecutivo es el usuario logueado; el folio es máximo + 1 (mínimo 1073).
+- **Buscador de proveedor:** `GET /api/clientes?q=…&tipo=EMPRESA` (`buscarClientesSql(q, tipo)`; sin `tipo` todo sigue igual).
+- **Sincronización con los mantenedores:** `ordenes_compra` se suma a las tablas que siguen al cliente (`routes/clientes.js`) y al contacto y la dirección (`routes/ordenesVinculos.js`): editar el proveedor, su contacto o su dirección actualiza las OC vinculadas; borrar un contacto o dirección las desvincula conservando la copia.
+- **Prueba (MySQL, base temporal):** 44 casos (folios 1073 y 1074, montos afecta y exenta, ítems con unidad y descripción, estado inválido → PENDIENTE, filtros, editar reemplaza ítems, sincronización con cliente/contacto/dirección, eliminar, folio = máximo + 1, buscador con y sin `tipo`).
+- **SQL de Neon (lo corre el dueño; debe correrse ANTES de desplegar el backend, si no fallan las ediciones de clientes, contactos y direcciones; se puede correr más de una vez):**
+
+```sql
+
+CREATE TABLE IF NOT EXISTS ordenes_compra (
+  id SERIAL PRIMARY KEY,
+  folio INTEGER NOT NULL UNIQUE,
+  fecha_emision DATE NOT NULL,
+  fecha_valido_hasta DATE,
+  condicion VARCHAR(100),
+  estado VARCHAR(10) NOT NULL DEFAULT 'PENDIENTE',
+  centro_costo VARCHAR(100) DEFAULT 'NO ASIGNADO',
+  tipo_compra VARCHAR(10) NOT NULL DEFAULT 'AFECTA',
+  moneda VARCHAR(10) NOT NULL DEFAULT 'CLP',
+  glosa TEXT,
+  cliente VARCHAR(200) NOT NULL,
+  rut VARCHAR(20),
+  fono_principal VARCHAR(50),
+  email VARCHAR(100),
+  cliente_tipo VARCHAR(10) DEFAULT 'EMPRESA',
+  cliente_id INTEGER REFERENCES clientes(id) ON DELETE SET NULL,
+  contacto VARCHAR(200),
+  fono_contacto VARCHAR(50),
+  email_contacto VARCHAR(100),
+  cargo_contacto VARCHAR(100),
+  contacto_id INTEGER,
+  direccion VARCHAR(300),
+  ciudad VARCHAR(100),
+  comuna VARCHAR(100),
+  direccion_id INTEGER,
+  ejecutivo VARCHAR(100),
+  ejecutivo_fono VARCHAR(20),
+  ejecutivo_email VARCHAR(100),
+  neto INTEGER NOT NULL DEFAULT 0,
+  iva_porcentaje NUMERIC(5,2) NOT NULL DEFAULT 19,
+  iva INTEGER NOT NULL DEFAULT 0,
+  total INTEGER NOT NULL DEFAULT 0,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_oc_cliente_id ON ordenes_compra (cliente_id);
+CREATE INDEX IF NOT EXISTS idx_oc_contacto ON ordenes_compra (contacto_id);
+CREATE INDEX IF NOT EXISTS idx_oc_direccion ON ordenes_compra (direccion_id);
+CREATE INDEX IF NOT EXISTS idx_oc_estado ON ordenes_compra (estado);
+
+CREATE TABLE IF NOT EXISTS ordenes_compra_items (
+  id SERIAL PRIMARY KEY,
+  orden_compra_id INTEGER NOT NULL REFERENCES ordenes_compra(id) ON DELETE CASCADE,
+  orden INTEGER NOT NULL DEFAULT 0,
+  sku VARCHAR(100),
+  detalle TEXT,
+  descripcion TEXT,
+  cantidad NUMERIC(12,2) NOT NULL DEFAULT 1,
+  unidad VARCHAR(20),
+  neto INTEGER NOT NULL DEFAULT 0,
+  descuento NUMERIC(5,2) NOT NULL DEFAULT 0,
+  total INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_oc_items_orden_compra ON ordenes_compra_items (orden_compra_id);
+```
+
+- **Cómo era antes y cómo volver:** antes no existía nada de la OC en el servidor. En `main`: `git checkout respaldo-antes-orden-compra -- backend/routes/clientes.js backend/routes/clientesConsulta.js backend/routes/ordenesVinculos.js backend/routes/documentoComercial.js backend/utils/busquedaClientes.js backend/utils/cotizacionTotales.js backend/server.js backend/crear_tablas.sql` y borrar `routes/ordenesCompra.js`, `utils/camposOrdenCompra.js` y `utils/filtrosOrdenesCompra.js`. Las tablas de Neon pueden quedarse (no molestan); para quitarlas ver «Punto de restauración antes de la Orden de Compra» más abajo.
+
 ### v2.235: código común de Cotización y Orden de Compra extraído (la Cotización queda IDÉNTICA) — solo local
 
 **Qué es:** Paso 1 del plan de la Orden de Compra (`NOTAS-ORDEN-COMPRA.md`). Lo genérico de la Cotización pasó a archivos compartidos para que la OC los reutilice sin copiarlos. **Para el usuario no cambia nada** (ni pantalla, ni PDF, ni API, ni base de datos).

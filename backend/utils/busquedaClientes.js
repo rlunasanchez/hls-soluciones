@@ -13,7 +13,8 @@ export const leerLimiteBusqueda = (query) => Math.min(Math.max(parseInt(query.li
 
 // WHERE para buscar por razón social, código (CL-0001) o, si el texto parte con un número, por
 // los dígitos del RUT (ignora puntos, guion y DV: "14900" encuentra "14.900.665-6").
-export function buscarClientesSql(q) {
+// `tipo` (EMPRESA o PERSONA, opcional) limita la búsqueda a ese tipo: el proveedor de una Orden de Compra siempre es una empresa.
+export function buscarClientesSql(q, tipo) {
   const texto = String(q || "").trim();
   const condiciones = ["LOWER(razon_social) LIKE LOWER(?)", "LOWER(codigo) LIKE LOWER(?)"];
   const params = [comoLike(texto), comoLike(texto)];
@@ -22,7 +23,9 @@ export function buscarClientesSql(q) {
     condiciones.push(`${RUT_NORMALIZADO} LIKE ?`);
     params.push(`%${digitos}%`);
   }
-  return { where: `WHERE (${condiciones.join(" OR ")})`, params };
+  const filtroTipo = tipo === "EMPRESA" || tipo === "PERSONA" ? " AND tipo = ?" : "";
+  if (filtroTipo) params.push(tipo);
+  return { where: `WHERE (${condiciones.join(" OR ")})${filtroTipo}`, params };
 }
 
 // Filtros del listado de Clientes (con paginación en el servidor): ?nombre=&rut=

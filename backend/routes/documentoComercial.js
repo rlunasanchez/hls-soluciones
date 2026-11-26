@@ -12,10 +12,10 @@ import { resolverVinculos } from "./ordenesVinculos.js";
 // Columnas de cada ítem, con su conversión (vacío -> NULL en los textos). La FK y el orden se agregan solos.
 export const ITEM_BASE = [["sku", texto], ["detalle", texto], ["descripcion", texto], ["cantidad", tal], ["neto", tal], ["descuento", tal], ["total", tal]];
 
-// cfg = { tabla, tablaItems, fkItems, folioInicial, clave (nombre de la lista en la respuesta; por defecto la tabla), columnasLista, columnasItems, campos, filtros, textos: { creada, noEncontrada, actualizada, eliminada } }
+// cfg = { ivaPorcentaje(body) (opcional: IVA según los datos; la OC exenta usa 0), tabla, tablaItems, fkItems, folioInicial, clave (nombre de la lista en la respuesta; por defecto la tabla), columnasLista, columnasItems, campos, filtros, textos: { creada, noEncontrada, actualizada, eliminada } }
 export function crearRutasDocumento(cfg) {
   const router = express.Router();
-  const { tabla, tablaItems, fkItems, folioInicial, clave = tabla, columnasLista, columnasItems = ITEM_BASE, campos, filtros, textos } = cfg;
+  const { ivaPorcentaje, tabla, tablaItems, fkItems, folioInicial, clave = tabla, columnasLista, columnasItems = ITEM_BASE, campos, filtros, textos } = cfg;
   const nombresItems = columnasItems.map(([columna]) => columna);
 
   async function calcularSiguienteFolio(db) {
@@ -35,7 +35,7 @@ export function crearRutasDocumento(cfg) {
   // Datos que se guardan: lo que manda el formulario + los vínculos con el mantenedor (como la OT) + los
   // montos, que calcula el servidor a partir de los ítems.
   async function datosAGuardar(db, body) {
-    const montos = calcularMontos(body.items);
+    const montos = calcularMontos(body.items, ivaPorcentaje?.(body));
     const vinculos = await resolverVinculos(db, { contacto: body.contacto, direccion: body.direccion });
     return {
       montos,

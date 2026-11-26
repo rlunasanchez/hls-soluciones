@@ -12,6 +12,7 @@ import direccionesRoutes from "./routes/direcciones.js";
 import clientesRoutes from "./routes/clientes.js";
 import ordenesRoutes from "./routes/ordenes.js";
 import cotizacionesRoutes from "./routes/cotizaciones.js";
+import ordenesCompraRoutes from "./routes/ordenesCompra.js";
 import adjuntosRoutes from "./routes/adjuntos.js";
 
 dotenv.config();
@@ -59,6 +60,7 @@ app.use("/api/direcciones", direccionesRoutes);
 app.use("/api/clientes", clientesRoutes);
 app.use("/api/ordenes", ordenesRoutes);
 app.use("/api/cotizaciones", cotizacionesRoutes);
+app.use("/api/ordenes-compra", ordenesCompraRoutes);
 app.use("/api/adjuntos", adjuntosRoutes);
 
 // En la nube el frontend está en Vercel: si no hay carpeta dist, responde 404 en vez de un error en el log
