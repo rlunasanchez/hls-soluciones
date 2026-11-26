@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { MoreHorizontal, FileText, FileSpreadsheet, FileDown, Eye, Edit, Trash2 } from "lucide-react";
+import { MoreHorizontal, FileText, FileSpreadsheet, ShoppingCart, FileDown, Eye, Edit, Trash2 } from "lucide-react";
 
-function OrdenAcciones({ orden, onVer, onEditar, onEliminar, onInforme, onCotizacion, onPDF }) {
+function OrdenAcciones({ orden, onVer, onEditar, onEliminar, onInforme, onCotizacion, onOrdenCompra, onPDF }) {
   const [abierto, setAbierto] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const btnRef = useRef(null);
@@ -52,6 +52,9 @@ function OrdenAcciones({ orden, onVer, onEditar, onEliminar, onInforme, onCotiza
           </button>
           <button className="acciones-item cotizacion" onClick={() => { setAbierto(false); onCotizacion(orden); }}>
             <FileSpreadsheet size={14} /> Cotización
+          </button>
+          <button className="acciones-item cotizacion" onClick={() => { setAbierto(false); onOrdenCompra(orden); }}>
+            <ShoppingCart size={14} /> Orden de Compra
           </button>
           <button className="acciones-item pdf" onClick={() => { setAbierto(false); onPDF(orden); }}>
             <FileDown size={14} /> PDF

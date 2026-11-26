@@ -297,15 +297,20 @@ CREATE TABLE IF NOT EXISTS ordenes_compra (
   iva INT NOT NULL DEFAULT 0,
   total INT NOT NULL DEFAULT 0,
 
+  orden_id INT,                                         -- OT desde la que se creó la orden de compra (opcional)
+  orden_numero VARCHAR(50),
+
   fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
   INDEX idx_oc_folio (folio),
+  INDEX idx_oc_orden_id (orden_id),
   INDEX idx_oc_cliente_id (cliente_id),
   INDEX idx_oc_contacto (contacto_id),
   INDEX idx_oc_direccion (direccion_id),
   INDEX idx_oc_estado (estado),
-  FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL
+  FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL,
+  FOREIGN KEY (orden_id) REFERENCES ordenes_trabajo(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Una fila por ítem de la orden de compra; `total` = cantidad × neto con el descuento (porcentaje), en pesos.

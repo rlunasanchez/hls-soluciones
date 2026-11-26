@@ -4,7 +4,7 @@
 import { EMPRESA, EMPRESA_RUT, DATOS_BANCARIOS, CONDICIONES_COTIZACION } from "./empresa";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2, unir } from "./pdfHelpers";
-import { ESTILOS_ITEMS, cabeceraEmpresa, tablaItems, bloqueTotales } from "./pdfDocumento";
+import { ESTILOS_ITEMS, documentoHtml, cabeceraEmpresa, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
 
 // Lo propio de la cotización, encima de los estilos comunes: las fechas de emisión y validez,
 // tabla de ítems, condiciones, totales y datos bancarios.
@@ -61,16 +61,7 @@ function seccionesCliente(cot) {
 export function generarHtmlCotizacion(cot) {
   const items = Array.isArray(cot.items) ? cot.items : [];
 
-  return `<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<title>${esc(tituloDocumentoCotizacion(cot))}</title>
-<style>${ESTILOS}</style>
-</head>
-<body>
-  <div class="page">
-  ${cabeceraEmpresa()}
+  const cuerpo = `${cabeceraEmpresa()}
 
   <div class="titulo-barra">
     <div>
@@ -96,7 +87,7 @@ export function generarHtmlCotizacion(cot) {
       ${campo("Fono Ejecutivo", cot.ejecutivo_fono, true)}
       ${campo("Email Ejecutivo", cot.ejecutivo_email)}
     </div>
-    ${cot.glosa ? `<div class="grid" style="margin-top:2mm"><div class="f" style="grid-column: 1 / -1"><span class="l">Glosa</span><span class="v">${esc(cot.glosa)}</span></div></div>` : ""}
+    ${filaTexto("Glosa", cot.glosa)}
   </section>
 
   <section class="sec">
@@ -117,10 +108,9 @@ export function generarHtmlCotizacion(cot) {
     ${h2("Datos Bancarios")}
     ${esc(DATOS_BANCARIOS.tipoCuenta)} del ${esc(DATOS_BANCARIOS.banco)}, N° ${esc(DATOS_BANCARIOS.numero)}
     a nombre de ${esc(DATOS_BANCARIOS.titular)}<br>Email: ${esc(EMPRESA.email)}; RUT ${esc(EMPRESA_RUT)}
-  </section>
-  </div>
-</body>
-</html>`;
+  </section>`;
+
+  return documentoHtml({ titulo: tituloDocumentoCotizacion(cot), estilos: ESTILOS, cuerpo });
 }
 
 export function tituloDocumentoCotizacion(cot) {

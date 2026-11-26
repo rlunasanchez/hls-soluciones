@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { Link2 } from "lucide-react";
 import CampoCatalogo from "../comunes/CampoCatalogo";
 import OrdenAdjuntos from "./OrdenAdjuntos";
 import OrdenInfoInterna from "./OrdenInfoInterna";
@@ -7,6 +6,7 @@ import OrdenBuscadorCliente from "./OrdenBuscadorCliente";
 import OrdenDatosCliente from "./OrdenDatosCliente";
 import OrdenDatosContacto from "./OrdenDatosContacto";
 import OrdenDatosDireccion from "./OrdenDatosDireccion";
+import OrdenAvisosVinculo from "./OrdenAvisosVinculo";
 import useClienteOT from "./useClienteOT";
 import "../../styles/Clientes.css";
 import "../../styles/campo-catalogo.css";
@@ -14,6 +14,7 @@ import "../../styles/botones.css";
 import { toUpper, normalizarRut } from "../../utils/helpers";
 import api from "../../services/api";
 import { clientePorId } from "../../utils/clientesApi";
+import { contactosDeCliente, direccionesDeCliente } from "../../utils/clienteVinculos";
 
 function OrdenFormCliente({
   busquedaCliente, setBusquedaCliente,
@@ -31,30 +32,7 @@ function OrdenFormCliente({
   soloEmpresa = false,   // Orden de Compra: el proveedor siempre es una empresa
   etiqueta = "Cliente"   // «Proveedor» en la Orden de Compra
 }) {
-  const contactosDisponibles = (() => {
-    if (!clienteSeleccionado) return [];
-    const principalNombre = String(clienteSeleccionado.contacto_nombre || "").toUpperCase().trim();
-    const extras = String(clienteSeleccionado.contactos || "")
-      .split(";;")
-      .map((c) => {
-        const p = c.split("|");
-        return { nombre: (p[0] || "").toUpperCase().trim(), email: p[1] || "", fono: p[2] || "", cargo: p[3] || "" };
-      })
-      .filter((c) => c.nombre)
-      // El principal ya no viene repetido en la lista, pero por si acaso se descarta por NOMBRE.
-      // No por correo: contactos distintos pueden compartir el mismo email.
-      .filter((c) => !(principalNombre && c.nombre.toUpperCase().trim() === principalNombre));
-    const principal = principalNombre
-      ? [{
-          nombre: principalNombre,
-          email: clienteSeleccionado.contacto_email || "",
-          fono: clienteSeleccionado.contacto_fono || "",
-          cargo: clienteSeleccionado.contacto_cargo || "",
-          principal: true
-        }]
-      : [];
-    return [...principal, ...extras];
-  })();
+  const contactosDisponibles = contactosDeCliente(clienteSeleccionado);
 
   const normTxt = (s) => String(s || "").toUpperCase().trim();
 
@@ -104,13 +82,8 @@ function OrdenFormCliente({
   const contactoEditadoEnOT = (c) => { contactoEnOT(c); refrescarClienteSeleccionado(); };
   const direccionEditadaEnOT = (d) => { direccionEnOT(d); refrescarClienteSeleccionado(); };
 
-  // Direcciones vinculadas al cliente (llegan como texto: tipo|direccion|fono|ciudad|comuna)
-  const direccionesDelCliente = clienteSeleccionado
-    ? String(clienteSeleccionado.direcciones || "").split(";;").map((d) => {
-        const p = d.split("|");
-        return { direccion: (p[1] || "").toUpperCase().trim(), ciudad: (p[3] || "").toUpperCase().trim(), comuna: (p[4] || "").toUpperCase().trim() };
-      }).filter((d) => d.direccion)
-    : [];
+  // Direcciones vinculadas al cliente
+  const direccionesDelCliente = direccionesDeCliente(clienteSeleccionado);
 
   // ¿El contacto / la dirección de la OT siguen vinculados a la ficha del cliente?
   const esPersona = nuevaOrden.clienteTipo === "PERSONA";
@@ -118,12 +91,6 @@ function OrdenFormCliente({
     && !contactosDisponibles.some((c) => normTxt(c.nombre) === normTxt(nuevaOrden.contacto));
   const direccionDesvinculada = !!clienteSeleccionado && !!normTxt(nuevaOrden.direccion)
     && !direccionesDelCliente.some((d) => normTxt(d.direccion) === normTxt(nuevaOrden.direccion));
-  const avisoDesvinculado = {
-    display: 'inline-flex', alignItems: 'center', height: '24px', boxSizing: 'border-box',
-    background: 'var(--warning-light)', color: '#8A4B00', border: '1px solid color-mix(in srgb, var(--warning) 45%, white)',
-    borderRadius: 'var(--radius-sm)', padding: '0 10px', fontSize: '.74rem', fontWeight: 600
-  };
-
   // Al abrir la OT (o al volver a la ventana) se vuelve a leer la ficha del cliente: los
   // contactos y direcciones vinculados pueden haber cambiado desde que se cargó la lista,
   // y de eso depende el aviso "ya no está vinculado".
@@ -255,42 +222,11 @@ function OrdenFormCliente({
         />
       </div>
 
-      {/* La OT conserva su copia del contacto y la dirección; si ya no están vinculados al
-          cliente (se quitaron de su ficha) se avisa, sin borrar nada. */}
-      {clienteSeleccionado && (contactoDesvinculado || direccionDesvinculada) && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', marginBottom: '10px' }}>
-          {contactoDesvinculado && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={avisoDesvinculado}>
-                {!readOnly && contactoRegistrado === false
-                  ? "⚠ Este contacto no está vinculado al cliente (primero Regístralo)"
-                  : "⚠ Este contacto ya no está vinculado al cliente"}
-              </span>
-              {!readOnly && contactoRegistrado === true && (
-                <button type="button" className="btn-mini btn-mini--success" disabled={vinculando}
-                  onClick={() => vincularAlCliente("contactos")} title="Vincular este contacto a la ficha del cliente">
-                  <Link2 size={14} /> Vincular al cliente
-                </button>
-              )}
-            </div>
-          )}
-          {direccionDesvinculada && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={avisoDesvinculado}>
-                {!readOnly && direccionRegistrada === false
-                  ? "⚠ Esta dirección no está vinculada al cliente (primero Regístrala)"
-                  : "⚠ Esta dirección ya no está vinculada al cliente"}
-              </span>
-              {!readOnly && direccionRegistrada === true && (
-                <button type="button" className="btn-mini btn-mini--success" disabled={vinculando}
-                  onClick={() => vincularAlCliente("direcciones")} title="Vincular esta dirección a la ficha del cliente">
-                  <Link2 size={14} /> Vincular al cliente
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      <OrdenAvisosVinculo
+        mostrar={!!clienteSeleccionado} readOnly={readOnly} vinculando={vinculando} vincularAlCliente={vincularAlCliente}
+        contactoDesvinculado={contactoDesvinculado} contactoRegistrado={contactoRegistrado}
+        direccionDesvinculada={direccionDesvinculada} direccionRegistrada={direccionRegistrada}
+      />
 
       <OrdenDatosContacto nuevaOrden={nuevaOrden} setNuevaOrden={marcarAMano(setContactoAMano)} deshabilitado={readOnly || esPersona || contactoBloqueado} />
 

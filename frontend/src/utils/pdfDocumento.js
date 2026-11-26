@@ -28,6 +28,26 @@ table.items td.detalle .descripcion { margin-top: .8mm; font-weight: 400; font-s
 .totales .fila span:last-child { font-variant-numeric: tabular-nums; }
 `;
 
+// Esqueleto del documento: <html> con sus estilos y la hoja (.page). `cuerpo` es el HTML de todo lo que va dentro de la hoja.
+export const documentoHtml = ({ titulo, estilos, cuerpo }) => `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>${esc(titulo)}</title>
+<style>${estilos}</style>
+</head>
+<body>
+  <div class="page">
+  ${cuerpo}
+  </div>
+</body>
+</html>`;
+
+// Recuadro de ancho completo con una etiqueta y un texto (Glosa, Comentario / Solicitud). Vacío si no hay texto.
+export const filaTexto = (etiqueta, texto) => (
+  texto ? `<div class="grid" style="margin-top:2mm"><div class="f" style="grid-column: 1 / -1"><span class="l">${esc(etiqueta)}</span><span class="v">${esc(texto)}</span></div></div>` : ""
+);
+
 // Tarjeta del encabezado: logo y datos de HLS. `derecha` es el HTML opcional de la columna derecha (la OC pone ahí su recuadro).
 export const cabeceraEmpresa = (derecha = "") => `
   <div class="header-card">

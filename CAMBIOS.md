@@ -4,6 +4,17 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
+### v2.238: Orden de Compra desde la OT + limpieza del código común — solo local
+
+**Qué es:** (1) Se puede **crear la Orden de Compra desde la OT**, igual que la cotización; (2) se limpió el código común (pedido del dueño: «mientras mejora el código»). La Cotización sigue idéntica.
+
+- **Desde la OT:** nueva opción **«Orden de Compra»** en el menú Acciones de la lista de OT y en el menú «Más» del formulario de la OT. Abre la OC nueva **asociada a esa OT** (`orden_id` y `orden_numero`, columnas nuevas de `ordenes_compra`, con FK a `ordenes_trabajo` y `ON DELETE SET NULL`). **Viajan** los datos de la OT que sirven para comprar: sus **insumos como ítems** (uno por insumo, cantidad 1, unidad UN) y en el «Comentario / Solicitud» el N° de la OT y el equipo (`SOLICITUD PARA OT N° 02800 · EQUIPO MARCA MODELO`). **No viajan** el cliente, el contacto ni la dirección de la OT: el cliente de la OT es quien pidió el servicio, no a quien se le compra, así que el **proveedor se elige** con el buscador. Al cerrar o guardar vuelve a la OT. En el listado de OC aparece el punto «Con OT» y el filtro `?orden_id=`. Pendiente (no pedido): el chip «Órdenes de compra asociadas» dentro de la OT (hoy la cotización lo tiene).
+- **Archivos nuevos:** `hooks/useOrigenOT.js` (compartido por Cotización y OC: «volver a la OT»), `hooks/useOrdenCompraDesdeNavegacion.js`. `formularioDesdeOrden` en `utils/ordenCompraFormato.js`.
+- **Limpieza:** (a) «volver a la OT» salió del hook común `useDocumentoFormulario` a `useOrigenOT`; (b) el esqueleto HTML del PDF y la fila de Glosa/Comentario pasaron a `utils/pdfDocumento.js` (`documentoHtml`, `filaTexto`); (c) `OrdenFormCliente.jsx` bajó de 312 a ~250 líneas: sus cálculos puros están en `utils/clienteVinculos.js` y los avisos «ya no está vinculado» en `components/ordenes/OrdenAvisosVinculo.jsx`.
+- **Prueba:** API de la OC 47 de 47 (MySQL, incluye `orden_id`); flujo en Chrome: menú de la OT → Orden de Compra → formulario con insumos y comentario → Cancelar vuelve a la OT; Cotización idéntica a v2.234 (23 respuestas de API, PDF y capturas; en escritorio una captura parpadea 1 px entre corridas, ruido ya conocido). Build y ESLint (`no-undef`) sin errores.
+- **SQL de Neon:** el de v2.236 ya incluye las dos columnas nuevas (`orden_id`, `orden_numero`) y su índice: **correr ese bloque entero, no hace falta otro**. En tu MySQL local ya están agregadas.
+- **Cómo era antes y cómo volver:** antes la OC no tenía vínculo con la OT ni opción en los menús de la OT. `git revert` de v2.238 (o `git checkout bbd80b1 -- frontend backend`) deja la OC como en v2.237.
+
 ### v2.237: Orden de Compra, pantalla y PDF — solo local
 
 **Qué es:** Paso 3 del plan (`NOTAS-ORDEN-COMPRA.md`). La página «Orden de Compra» (antes vacía) ya funciona: listado, formulario (nueva, ver, editar), eliminar y PDF, con el mismo formato que la Cotización.
@@ -62,9 +73,12 @@ CREATE TABLE IF NOT EXISTS ordenes_compra (
   iva_porcentaje NUMERIC(5,2) NOT NULL DEFAULT 19,
   iva INTEGER NOT NULL DEFAULT 0,
   total INTEGER NOT NULL DEFAULT 0,
+  orden_id INTEGER REFERENCES ordenes_trabajo(id) ON DELETE SET NULL,
+  orden_numero VARCHAR(50),
   fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_oc_orden_id ON ordenes_compra (orden_id);
 CREATE INDEX IF NOT EXISTS idx_oc_cliente_id ON ordenes_compra (cliente_id);
 CREATE INDEX IF NOT EXISTS idx_oc_contacto ON ordenes_compra (contacto_id);
 CREATE INDEX IF NOT EXISTS idx_oc_direccion ON ordenes_compra (direccion_id);

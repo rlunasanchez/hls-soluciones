@@ -27,6 +27,8 @@ export const CAMPOS = [
   ...CAMPOS_TERCERO,
   ...CAMPOS_EJECUTIVO,
   ...CAMPOS_MONTOS,
+  ["orden_id", "ordenId", texto],
+  ["orden_numero", "ordenNumero", texto],
 ];
 
 // INSERT de una orden de compra nueva (el folio va primero) y UPDATE de una existente. Devuelven { sql, params }.

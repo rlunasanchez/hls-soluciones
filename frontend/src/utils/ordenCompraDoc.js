@@ -4,7 +4,7 @@
 import { EMPRESA, EMPRESA_RUT, EMPRESA_RAZON_SOCIAL, EMPRESA_GIRO, EMPRESA_CIUDAD } from "./empresa";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2, unir } from "./pdfHelpers";
-import { ESTILOS_ITEMS, cabeceraEmpresa, tablaItems, bloqueTotales } from "./pdfDocumento";
+import { ESTILOS_ITEMS, documentoHtml, cabeceraEmpresa, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
 
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}
 /* Encabezado: logo y datos de HLS a la izquierda y el recuadro «ORDEN DE COMPRA / Folio» a la derecha. */
@@ -40,16 +40,7 @@ const cajaOC = (oc) => `
 export function generarHtmlOrdenCompra(oc) {
   const items = Array.isArray(oc.items) ? oc.items : [];
 
-  return `<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<title>${esc(tituloDocumentoOrdenCompra(oc))}</title>
-<style>${ESTILOS}</style>
-</head>
-<body>
-  <div class="page">
-  ${cabeceraEmpresa(cajaOC(oc))}
+  const cuerpo = `${cabeceraEmpresa(cajaOC(oc))}
 
   <div class="dos">
     <section class="sec">
@@ -83,7 +74,7 @@ export function generarHtmlOrdenCompra(oc) {
       ${campo("Válido hasta", fecha(oc.fecha_valido_hasta))}
       ${campo("Condición de compra", oc.condicion)}
     </div>
-    ${oc.glosa ? `<div class="grid" style="margin-top:2mm"><div class="f" style="grid-column: 1 / -1"><span class="l">Comentario / Solicitud</span><span class="v">${esc(oc.glosa)}</span></div></div>` : ""}
+    ${filaTexto("Comentario / Solicitud", oc.glosa)}
   </section>
 
   <section class="sec">
@@ -104,10 +95,9 @@ export function generarHtmlOrdenCompra(oc) {
       </div>
       ${bloqueTotales(oc)}
     </div>
-  </section>
-  </div>
-</body>
-</html>`;
+  </section>`;
+
+  return documentoHtml({ titulo: tituloDocumentoOrdenCompra(oc), estilos: ESTILOS, cuerpo });
 }
 
 export function tituloDocumentoOrdenCompra(oc) {

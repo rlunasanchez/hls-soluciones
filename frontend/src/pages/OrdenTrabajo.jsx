@@ -194,11 +194,12 @@ function OrdenTrabajo() {
   const clientesFiltrados = busquedaCliente.length >= 2 ? resultadosCliente : [];
 
   // Guardar la orden, y generar su PDF o ir a crear una cotización
-  const { guardando, guardarOrden, generarPDFOrdenActual, irACotizacionOrdenActual } = useGuardarOrden({
+  const { guardando, guardarOrden, generarPDFOrdenActual, irACotizacionOrdenActual, irAOrdenCompraOrdenActual } = useGuardarOrden({
     nuevaOrden, insumos, clienteSeleccionado, editingId, setEditingId, editarOrden,
     abrirPDF: setOrdenParaPDF,
     subirAdjuntos: adjuntos.subirPendientes,
     irACotizacion: (orden) => navigate('/cotizaciones', { state: { orden } }),
+    irAOrdenCompra: (orden) => navigate('/orden-compra', { state: { orden } }),
     // Guardar (a diferencia de Cancelar/X) siempre deja en el mantenedor de OT, aunque se haya creado
     // desde Clientes — para eso está el listado de OT. Una orden nueva queda primera (el backend ordena
     // por id DESC): saltar a la página 1 para verla. Al editar se conserva la página del usuario.
@@ -277,6 +278,7 @@ function OrdenTrabajo() {
             onEliminar={eliminarOrden}
             onInforme={(orden) => navigate('/informes', { state: { orden } })}
             onCotizacion={(orden) => navigate('/cotizaciones', { state: { orden } })}
+            onOrdenCompra={(orden) => navigate('/orden-compra', { state: { orden } })}
             onPDF={setOrdenParaPDF}
           />
           </div>
@@ -366,7 +368,7 @@ function OrdenTrabajo() {
               <OrdenFormBotones
                 soloLectura={soloLectura} editingId={editingId} guardando={guardando}
                 onCerrar={cerrarFormulario} onGuardarCambios={(e) => guardarOrden(e, true)}
-                onPDF={generarPDFOrdenActual} onCotizacion={irACotizacionOrdenActual}
+                onPDF={generarPDFOrdenActual} onCotizacion={irACotizacionOrdenActual} onOrdenCompra={irAOrdenCompraOrdenActual}
               />
             </form>
             </div>

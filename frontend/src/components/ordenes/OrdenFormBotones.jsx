@@ -3,7 +3,7 @@ import OrdenFormAcciones from "./OrdenFormAcciones";
 
 // Botones al pie del formulario de la OT. "Guardar" guarda y se queda; "Guardar y salir" (submit)
 // guarda y sale; Cancelar/Cerrar solo cierra sin guardar. Con la orden ya guardada suma PDF y Cotización.
-function OrdenFormBotones({ soloLectura, editingId, guardando, onCerrar, onGuardarCambios, onPDF, onCotizacion }) {
+function OrdenFormBotones({ soloLectura, editingId, guardando, onCerrar, onGuardarCambios, onPDF, onCotizacion, onOrdenCompra }) {
   return (
     <div className="of-sub">
       <button type="button" className="of-btn-c" onClick={onCerrar}>
@@ -19,7 +19,7 @@ function OrdenFormBotones({ soloLectura, editingId, guardando, onCerrar, onGuard
           <Save size={16} /> {guardando ? "Guardando..." : "Guardar y salir"}
         </button>
       )}
-      {editingId && <OrdenFormAcciones onPDF={onPDF} onCotizacion={onCotizacion} />}
+      {editingId && <OrdenFormAcciones onPDF={onPDF} onCotizacion={onCotizacion} onOrdenCompra={onOrdenCompra} />}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
 import "../styles/OrdenTrabajo.css";
 import "../styles/ordenes-componentes.css";
@@ -11,6 +11,8 @@ import { ordenCompraVacia, ordenCompraAFormulario, formularioAPayload, itemOC, i
 import useOrdenesCompraListado from "../hooks/useOrdenesCompraListado";
 import useDocumentoFormulario from "../hooks/useDocumentoFormulario";
 import useDocumentoPagina from "../hooks/useDocumentoPagina";
+import useOrigenOT from "../hooks/useOrigenOT";
+import useOrdenCompraDesdeNavegacion from "../hooks/useOrdenCompraDesdeNavegacion";
 
 const TEXTOS_LISTA = {
   nueva: "Nueva Orden de Compra",
@@ -24,7 +26,9 @@ const mayusculaInicial = (t) => String(t || "").charAt(0).toUpperCase() + String
 // cambia el ejecutivo. Mismo formulario, listado y PDF que la Cotización, con las piezas comunes de los documentos comerciales.
 function OrdenCompra() {
   const navigate = useNavigate();
+  const location = useLocation();
   const listado = useOrdenesCompraListado();
+  const { origen, setOrigenOT, setOrdenOrigen } = useOrigenOT(navigate);
   const form = useDocumentoFormulario({
     ruta: "/api/ordenes-compra",
     vacio: ordenCompraVacia,
@@ -36,13 +40,14 @@ function OrdenCompra() {
       actualizada: "Orden de compra actualizada exitosamente",
       errorGuardar: "Error al guardar la orden de compra"
     },
-    navigate,
+    origen,
     // Una orden nueva queda primera en el listado: se salta a la página 1 para verla.
     alGuardar: (eraNueva) => {
       if (eraNueva) listado.setPaginaActual(1);
       listado.fetchOrdenes();
     }
   });
+  useOrdenCompraDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen });
   const { eliminar, generarPDF } = useDocumentoPagina({
     ruta: "/api/ordenes-compra",
     generarHtml: generarHtmlOrdenCompra,
@@ -62,7 +67,7 @@ function OrdenCompra() {
       {!form.mostrarFormulario ? (
         <div className="ot-list-wrap">
           <DocumentoLista
-            filas={listado.ordenes} loading={listado.loading} textos={TEXTOS_LISTA} etiquetaTercero="Proveedor"
+            filas={listado.ordenes} loading={listado.loading} textos={TEXTOS_LISTA} etiquetaTercero="Proveedor" marcaOT
             filtros={[
               { valor: listado.filtroFolio, onChange: listado.setFiltroFolio, placeholder: "Folio" },
               { valor: listado.filtroCliente, onChange: listado.setFiltroCliente, placeholder: "Proveedor" },
@@ -78,6 +83,7 @@ function OrdenCompra() {
       ) : (
         <DocumentoFormulario
           form={form} onPDF={() => generarPDF(form.editingId)} nombre="Orden de Compra" articulo="Nueva"
+          badge={form.documento.ordenId ? `· asociada a OT N° ${String(form.documento.ordenNumero || "").split("-").pop() || "?"}` : ""}
           clienteProps={{ soloEmpresa: true, etiqueta: "Proveedor" }}
           itemsProps={{ conUnidad: true, itemNuevo: itemOC, ivaPorcentaje: ivaDeTipoCompra(form.documento.tipoCompra) }}
         >

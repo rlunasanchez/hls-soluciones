@@ -10,10 +10,11 @@ import useClicFuera from "./useClicFuera";
 // Estado y acciones del formulario de un documento comercial (Cotización u Orden de Compra; nuevo, ver o editar): el formulario, el
 // cliente (o proveedor) elegido con su buscador en el servidor, de dónde se entró (listado u OT) y guardar.
 // cfg = { ruta ("/api/cotizaciones"), vacio(), aFormulario(doc, tipoCliente), aPayload(form), buscarClientes (query del buscador, p. ej. "tipo=EMPRESA"),
-//         invalidarRutas, textos: { guardada, actualizada, errorGuardar }, navigate, alGuardar(eraNuevo) }.
-// `alGuardar` refresca el listado. «Volver a la OT» (origenOT) solo lo usa la Cotización.
+//         invalidarRutas, textos: { guardada, actualizada, errorGuardar }, origen, alGuardar(eraNuevo) }.
+// `alGuardar` refresca el listado. `origen` (opcional) permite que una pantalla vuelva a donde estaba al cerrar (la Cotización vuelve a la OT):
+// { activo, setActivo(bool), limpiar(), alCerrar() -> función que navega, o null }. Ver useCotizacionFormulario.
 export default function useDocumentoFormulario(cfg) {
-  const { ruta, vacio, aFormulario, aPayload, textos, navigate, alGuardar, invalidarRutas = [], buscarClientes = "" } = cfg;
+  const { ruta, vacio, aFormulario, aPayload, textos, alGuardar, origen, invalidarRutas = [], buscarClientes = "" } = cfg;
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [soloLectura, setSoloLectura] = useState(false);
@@ -29,10 +30,6 @@ export default function useDocumentoFormulario(cfg) {
   useClicFuera(clienteDropdownRef, useCallback(() => setMostrarDropdownClientes(false), []));
   const [resultadosCliente] = useBusquedaApi("/api/clientes", busquedaCliente, { extra: buscarClientes });
   const clientesFiltrados = busquedaCliente.length >= 2 ? resultadosCliente : [];
-
-  // "Por dónde entré al formulario": desde la OT (Cancelar/Guardar vuelven a ella) o desde el listado.
-  const [origenOT, setOrigenOT] = useState(false);
-  const [ordenOrigen, setOrdenOrigen] = useState(null);
 
   // Nombre y email del ejecutivo salen de la BD (/perfil) para reflejar los cambios de Usuarios sin
   // cerrar sesión; si falla, del token.
@@ -70,15 +67,14 @@ export default function useDocumentoFormulario(cfg) {
     setClienteSeleccionado(null);
     setClienteInactivo(false);
     setBusquedaCliente("");
-    setOrigenOT(false);
-    setOrdenOrigen(null);
+    origen?.limpiar();
   };
 
-  // Abre el formulario con un documento ya armado y su cliente (nuevo desde la OT o desde Clientes).
-  const abrirConDatos = ({ datos, cliente = null, desdeOT = false }) => {
+  // Abre el formulario con un documento ya armado y su cliente (nuevo desde la OT o desde Clientes). `conOrigen`: al cerrar vuelve al origen.
+  const abrirConDatos = ({ datos, cliente = null, conOrigen = false }) => {
     limpiarFormulario();
     setClienteSeleccionado(cliente);
-    setOrigenOT(desdeOT);
+    origen?.setActivo(conOrigen);
     setDocumento(datos);
     setMostrarFormulario(true);
   };
@@ -112,15 +108,11 @@ export default function useDocumentoFormulario(cfg) {
   };
 
   const cerrarFormulario = () => {
-    const vuelveAOT = origenOT;
-    const destino = ordenOrigen;
+    const volver = origen?.alCerrar();   // se prepara antes de limpiar el origen
     setMostrarFormulario(false);
     setDocumento(vacio());
     limpiarFormulario();
-    if (vuelveAOT) {
-      // Desde el chip "Cotizaciones Asociadas" de una OT puntual se reabre en el mismo modo (Ver/Editar).
-      navigate("/orden-trabajo", destino ? { state: { verOrdenId: destino.id, verOrdenSoloLectura: destino.soloLectura } } : undefined);
-    }
+    volver?.();
   };
 
   const guardarDocumento = async (e, mantener = false) => {
@@ -141,14 +133,14 @@ export default function useDocumentoFormulario(cfg) {
       // Otras listas que dependen de este documento (el listado de OT marca las órdenes con cotizaciones) están en caché: se invalidan.
       invalidarRutas.forEach(invalidar);
       if (mantener) {
-        const origenAntes = origenOT;
+        const origenAntes = !!origen?.activo;
         await cargarDocumento({ id: idActual }, false);
-        setOrigenOT(origenAntes);
+        origen?.setActivo(origenAntes);
       } else {
         alert(eraNuevo ? textos.guardada : textos.actualizada);
-        const vuelveAOT = origenOT;
+        const vuelveAlOrigen = !!origen?.activo;
         cerrarFormulario();
-        if (!vuelveAOT) alGuardar(eraNuevo);
+        if (!vuelveAlOrigen) alGuardar(eraNuevo);
       }
     } catch (err) {
       console.error("Error al guardar:", err);
@@ -165,7 +157,7 @@ export default function useDocumentoFormulario(cfg) {
     clienteSeleccionado, setClienteSeleccionado, clienteInactivo,
     busquedaCliente, setBusquedaCliente, mostrarDropdownClientes, setMostrarDropdownClientes,
     clienteDropdownRef, clientesFiltrados, seleccionarCliente,
-    setOrigenOT, setOrdenOrigen, cargarPerfil, nuevoDocumento,
+    cargarPerfil, nuevoDocumento,
     abrirNuevo, abrirConDatos, cargarDocumento, cerrarFormulario, guardarDocumento
   };
 }

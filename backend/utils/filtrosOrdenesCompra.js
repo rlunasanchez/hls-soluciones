@@ -5,7 +5,7 @@
 import { comoLike, escaparLike } from "./filtrosOrdenes.js";
 
 // ?folio= (el folio contiene el texto), ?cliente= (el proveedor contiene el texto, sin distinguir mayúsculas) y
-// ?estado= (el estado empieza con el texto: "pen" encuentra PENDIENTE). Devuelve { where, params }.
+// ?estado= (el estado empieza con el texto: "pen" encuentra PENDIENTE) y ?orden_id= (las órdenes de compra creadas desde una OT). Devuelve { where, params }.
 export function filtrosOrdenesCompra(query) {
   const condiciones = [];
   const params = [];
@@ -18,6 +18,9 @@ export function filtrosOrdenesCompra(query) {
 
   const estado = String(query.estado || "").trim().toUpperCase();
   if (estado) { condiciones.push("estado LIKE ?"); params.push(`${escaparLike(estado)}%`); }
+
+  const ordenId = parseInt(query.orden_id, 10);
+  if (ordenId) { condiciones.push("orden_id = ?"); params.push(ordenId); }
 
   return { where: condiciones.length ? `WHERE ${condiciones.join(" AND ")}` : "", params };
 }
