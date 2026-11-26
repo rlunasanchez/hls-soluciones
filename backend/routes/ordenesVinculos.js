@@ -29,9 +29,9 @@ export async function resolverVinculos(db, orden) {
 export const sincronizarOrdenesDeEquipo = (db, id, e) => db.query(
   "UPDATE ordenes_trabajo SET equipo = $1, marca = $2, modelo = $3 WHERE equipo_id = $4", [e.equipo, e.marca || "", e.modelo || "", id]);
 
-// Las cotizaciones guardan el contacto y la dirección con las mismas columnas que la OT y se vinculan igual,
-// así que lo que sigue a contactos y direcciones vale para las dos tablas.
-const CON_CONTACTO_Y_DIRECCION = ["ordenes_trabajo", "cotizaciones"];
+// Las cotizaciones y las órdenes de compra guardan el contacto y la dirección con las mismas columnas que la OT y se
+// vinculan igual, así que lo que sigue a contactos y direcciones vale para las tres tablas.
+const CON_CONTACTO_Y_DIRECCION = ["ordenes_trabajo", "cotizaciones", "ordenes_compra"];
 const enAmbas = async (sql, params) => { for (const tabla of CON_CONTACTO_Y_DIRECCION) await sql(tabla, params); };
 
 export const sincronizarOrdenesDeContacto = (db, id, c) => enAmbas(
@@ -61,7 +61,7 @@ export const reenlazarOrdenesDeDireccion = (db, id, direccion) => enAmbas(
 const COLUMNA = { equipo: "equipo_id", contacto: "contacto_id", direccion: "direccion_id" };
 export const desvincularOrdenes = async (db, tipo, id) => {
   if (!COLUMNA[tipo]) throw new Error(`Tipo de vínculo desconocido: ${tipo}`);
-  // El equipo es solo de la OT; el contacto y la dirección también están en las cotizaciones.
+  // El equipo es solo de la OT; el contacto y la dirección también están en las cotizaciones y las órdenes de compra.
   const tablas = tipo === "equipo" ? ["ordenes_trabajo"] : CON_CONTACTO_Y_DIRECCION;
   for (const tabla of tablas) await db.query(`UPDATE ${tabla} SET ${COLUMNA[tipo]} = NULL WHERE ${COLUMNA[tipo]} = $1`, [id]);
 };

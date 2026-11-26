@@ -1,27 +1,10 @@
-import { useState } from "react";
-import { Plus, Trash2, ChevronUp, ChevronDown } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { upperInput } from "../../utils/helpers";
-import { calcularTotales } from "../../utils/cotizacionDoc";
-import { itemVacio } from "../../utils/cotizacionFormato";
+import { clp, soloDigitos, clpInput } from "../../utils/montosDocumento";
 
-const clp = (n) => Math.round(Number(n) || 0).toLocaleString("es-CL");
-const soloDigitos = (v) => String(v || "").replace(/[^0-9]/g, "");
-const clpInput = (v) => {
-  const digitos = soloDigitos(v);
-  return digitos ? Number(digitos).toLocaleString("es-CL") : "";
-};
-
-// El primer ítem siempre se ve completo; con más de uno se puede plegar la lista.
-const LIMITE_ITEMS = 1;
-
-const estiloBotonLinea = (color) => ({
-  display: "inline-flex", alignItems: "center", gap: 4,
-  background: "none", color, border: `1px solid ${color}`,
-  borderRadius: "6px", padding: "3px 12px", cursor: "pointer",
-  fontWeight: 600, fontSize: "0.75rem"
-});
-
-function ItemCard({ item, idx, soloLectura, actualizar, quitar }) {
+// Un ítem de un documento comercial (Cotización u Orden de Compra): SKU, check «Desc.» (descripción larga), Detalle,
+// Cant., Unidad (solo si `conUnidad`), Neto, Descuento y Total de la fila.
+function DocItemCard({ item, idx, soloLectura, conUnidad, actualizar, quitar }) {
   const bruto = (Number(item.cantidad) || 0) * (Number(item.neto) || 0);
   const descuentoPct = Math.min(100, Math.max(0, Number(item.descuento) || 0));
   const totalFila = Math.max(0, bruto * (1 - descuentoPct / 100));
@@ -65,6 +48,12 @@ function ItemCard({ item, idx, soloLectura, actualizar, quitar }) {
           <label>Cant.</label>
           <input type="number" min="0" value={item.cantidad} onChange={(e) => actualizar(idx, "cantidad", e.target.value)} disabled={soloLectura} />
         </div>
+        {conUnidad && (
+          <div className="of-f" style={{ flex: "0 0 55px" }}>
+            <label>Uni.</label>
+            <input type="text" maxLength={20} value={item.unidad || ""} onChange={(e) => actualizar(idx, "unidad", upperInput(e))} disabled={soloLectura} />
+          </div>
+        )}
         <div className="of-f" style={{ flex: "0 0 78px" }}>
           <label>Neto</label>
           <input type="text" inputMode="numeric" value={clpInput(item.neto)} onChange={(e) => actualizar(idx, "neto", soloDigitos(e.target.value))} disabled={soloLectura} />
@@ -108,75 +97,4 @@ function ItemCard({ item, idx, soloLectura, actualizar, quitar }) {
   );
 }
 
-// Sección "Ítems" de la cotización: lista de ítems (agregar, quitar, plegar) y totales.
-function CotizacionFormItems({ cotizacion, setCotizacion, soloLectura }) {
-  const [colapsado, setColapsado] = useState(false);
-  const { items } = cotizacion;
-  const totales = calcularTotales(items);
-
-  const actualizar = (idx, campo, valor) => {
-    setCotizacion((prev) => {
-      const nuevos = [...prev.items];
-      nuevos[idx] = { ...nuevos[idx], [campo]: valor };
-      return { ...prev, items: nuevos };
-    });
-  };
-  const agregar = () => {
-    setCotizacion((prev) => ({ ...prev, items: [...prev.items, itemVacio()] }));
-    setColapsado(false);
-  };
-  const quitar = (idx) => {
-    if (!window.confirm(`¿Eliminar el Ítem ${idx + 1}?`)) return;
-    setCotizacion((prev) => {
-      const restantes = prev.items.filter((_, i) => i !== idx);
-      // Nunca dejar la lista vacía: el formulario siempre muestra el Ítem 1.
-      return { ...prev, items: restantes.length ? restantes : [itemVacio()] };
-    });
-    if (items.length - 1 <= LIMITE_ITEMS) setColapsado(false);
-  };
-
-  const visibles = colapsado ? items.slice(0, 1) : items;
-
-  return (
-    <div className="of-sec primary">
-      <div className="of-st primary">Ítems</div>
-      <div style={{
-        display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center",
-        marginTop: 6, marginBottom: 10, padding: "8px 10px",
-        background: "#f8fafc", border: "1px solid var(--border)", borderRadius: "8px"
-      }}>
-        {!soloLectura && (
-          <button type="button" onClick={agregar} style={estiloBotonLinea("var(--success)")}>
-            <Plus size={14} /> Agregar ítem
-          </button>
-        )}
-        {items.length > LIMITE_ITEMS && (
-          <button type="button" onClick={() => setColapsado((v) => !v)} style={estiloBotonLinea("var(--primary)")}>
-            {colapsado ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
-            {colapsado ? "Ver más" : "Ver menos"}
-          </button>
-        )}
-      </div>
-
-      {visibles.map((item, idx) => (
-        <ItemCard key={idx} item={item} idx={idx} soloLectura={soloLectura} actualizar={actualizar} quitar={quitar} />
-      ))}
-
-      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 14 }}>
-        <div style={{ minWidth: 220 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", fontSize: ".85rem" }}>
-            <span>Neto:</span><span>{clp(totales.neto)} CLP</span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", fontSize: ".85rem" }}>
-            <span>IVA (19%):</span><span>{clp(totales.iva)} CLP</span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontSize: "1rem", fontWeight: 800, color: "var(--primary)", borderTop: "1px solid var(--border)", marginTop: 4 }}>
-            <span>Total:</span><span>{clp(totales.total)} CLP</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default CotizacionFormItems;
+export default DocItemCard;

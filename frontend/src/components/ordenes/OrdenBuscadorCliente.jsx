@@ -8,7 +8,8 @@ function OrdenBuscadorCliente({
   mostrarDropdownClientes, setMostrarDropdownClientes,
   clienteDropdownRef, clientesFiltrados, seleccionarCliente,
   clienteSeleccionado, clienteFijo = false, clienteInactivo = false, readOnly = false,
-  nuevaOrden, abrirDetalleCliente, botonesEditarCliente, abrirRegistrarCliente
+  nuevaOrden, abrirDetalleCliente, botonesEditarCliente, abrirRegistrarCliente,
+  etiqueta = "Cliente"   // «Proveedor» en la Orden de Compra
 }) {
   return (
     <div style={{ marginBottom: '8px' }}>
@@ -16,7 +17,7 @@ function OrdenBuscadorCliente({
       {clienteFijo && clienteSeleccionado && (
         <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--text)' }}>
           <Users size={16} style={{ display: 'inline', marginRight: '6px' }} />
-          Cliente Asignado
+          {etiqueta} Asignado
         </label>
       )}
 
@@ -78,8 +79,8 @@ function OrdenBuscadorCliente({
           <input
             type="text"
             className="ot-search bc-input"
-            placeholder="Buscar y Seleccionar Cliente"
-            aria-label="Buscar y Seleccionar Cliente"
+            placeholder={`Buscar y Seleccionar ${etiqueta}`}
+            aria-label={`Buscar y Seleccionar ${etiqueta}`}
             value={busquedaCliente}
             onChange={(e) => {
               // Si lo escrito parece RUT (puro número/K/guion/puntos) agrega los puntos;

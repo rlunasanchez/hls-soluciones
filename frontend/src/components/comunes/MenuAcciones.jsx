@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { MoreHorizontal, FileDown, Eye, Edit, Trash2 } from "lucide-react";
 
-function CotizacionAcciones({ cotizacion, onVer, onEditar, onEliminar, onPDF }) {
+// Menú "Acciones" de una fila de un listado de documentos (PDF, Ver, Editar, Eliminar). Lo usan Cotizaciones y Orden de Compra.
+function MenuAcciones({ fila, onVer, onEditar, onEliminar, onPDF }) {
   const [abierto, setAbierto] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const btnRef = useRef(null);
@@ -41,16 +42,16 @@ function CotizacionAcciones({ cotizacion, onVer, onEditar, onEliminar, onPDF }) 
       </button>
       {abierto && (
         <div className="acciones-dropdown" ref={menuRef} style={{ position: "fixed", top: pos.top, left: pos.left }}>
-          <button className="acciones-item pdf" onClick={() => { setAbierto(false); onPDF(cotizacion); }}>
+          <button className="acciones-item pdf" onClick={() => { setAbierto(false); onPDF(fila); }}>
             <FileDown size={14} /> PDF
           </button>
-          <button className="acciones-item ver" onClick={() => { setAbierto(false); onVer(cotizacion); }}>
+          <button className="acciones-item ver" onClick={() => { setAbierto(false); onVer(fila); }}>
             <Eye size={14} /> Ver
           </button>
-          <button className="acciones-item edit" onClick={() => { setAbierto(false); onEditar(cotizacion); }}>
+          <button className="acciones-item edit" onClick={() => { setAbierto(false); onEditar(fila); }}>
             <Edit size={14} /> Editar
           </button>
-          <button className="acciones-item delete" onClick={() => { setAbierto(false); onEliminar(cotizacion.id); }}>
+          <button className="acciones-item delete" onClick={() => { setAbierto(false); onEliminar(fila.id); }}>
             <Trash2 size={14} /> Eliminar
           </button>
         </div>
@@ -59,4 +60,4 @@ function CotizacionAcciones({ cotizacion, onVer, onEditar, onEliminar, onPDF }) 
   );
 }
 
-export default CotizacionAcciones;
+export default MenuAcciones;

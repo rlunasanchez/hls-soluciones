@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { MoreHorizontal, FileSpreadsheet, FileDown } from "lucide-react";
+import { MoreHorizontal, FileSpreadsheet, ShoppingCart, FileDown } from "lucide-react";
 
-// Menú "..." con PDF y Cotización para usar dentro del formulario de la OT
+// Menú "..." con PDF, Cotización y Orden de Compra para usar dentro del formulario de la OT
 // (una vez que la orden ya tiene id, es decir, se guardó al menos una vez).
-function OrdenFormAcciones({ onPDF, onCotizacion }) {
+function OrdenFormAcciones({ onPDF, onCotizacion, onOrdenCompra }) {
   const [abierto, setAbierto] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const btnRef = useRef(null);
@@ -51,6 +51,9 @@ function OrdenFormAcciones({ onPDF, onCotizacion }) {
         <div className="acciones-dropdown" ref={menuRef} style={{ position: "fixed", top: pos.top, left: pos.left }}>
           <button className="acciones-item cotizacion" onClick={() => { setAbierto(false); onCotizacion(); }}>
             <FileSpreadsheet size={14} /> Cotización
+          </button>
+          <button className="acciones-item cotizacion" onClick={() => { setAbierto(false); onOrdenCompra(); }}>
+            <ShoppingCart size={14} /> Orden de Compra
           </button>
           <button className="acciones-item pdf" onClick={() => { setAbierto(false); onPDF(); }}>
             <FileDown size={14} /> PDF

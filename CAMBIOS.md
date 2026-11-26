@@ -1,6 +1,128 @@
 # Registro de Cambios - HLS Soluciones
 
-## Fecha: 2026-11-26
+## Fecha: 2026-11-27
+
+(Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
+
+### v2.238: Orden de Compra desde la OT + limpieza del código común — solo local
+
+**Qué es:** (1) Se puede **crear la Orden de Compra desde la OT**, igual que la cotización; (2) se limpió el código común (pedido del dueño: «mientras mejora el código»). La Cotización sigue idéntica.
+
+- **Desde la OT:** nueva opción **«Orden de Compra»** en el menú Acciones de la lista de OT y en el menú «Más» del formulario de la OT. Abre la OC nueva **asociada a esa OT** (`orden_id` y `orden_numero`, columnas nuevas de `ordenes_compra`, con FK a `ordenes_trabajo` y `ON DELETE SET NULL`). **Viajan** los datos de la OT que sirven para comprar: sus **insumos como ítems** (uno por insumo, cantidad 1, unidad UN) y en el «Comentario / Solicitud» el N° de la OT y el equipo (`SOLICITUD PARA OT N° 02800 · EQUIPO MARCA MODELO`). **No viajan** el cliente, el contacto ni la dirección de la OT: el cliente de la OT es quien pidió el servicio, no a quien se le compra, así que el **proveedor se elige** con el buscador. Al cerrar o guardar vuelve a la OT. En el listado de OC aparece el punto «Con OT» y el filtro `?orden_id=`. Pendiente (no pedido): el chip «Órdenes de compra asociadas» dentro de la OT (hoy la cotización lo tiene).
+- **Archivos nuevos:** `hooks/useOrigenOT.js` (compartido por Cotización y OC: «volver a la OT»), `hooks/useOrdenCompraDesdeNavegacion.js`. `formularioDesdeOrden` en `utils/ordenCompraFormato.js`.
+- **Limpieza:** (a) «volver a la OT» salió del hook común `useDocumentoFormulario` a `useOrigenOT`; (b) el esqueleto HTML del PDF y la fila de Glosa/Comentario pasaron a `utils/pdfDocumento.js` (`documentoHtml`, `filaTexto`); (c) `OrdenFormCliente.jsx` bajó de 312 a ~250 líneas: sus cálculos puros están en `utils/clienteVinculos.js` y los avisos «ya no está vinculado» en `components/ordenes/OrdenAvisosVinculo.jsx`.
+- **Prueba:** API de la OC 47 de 47 (MySQL, incluye `orden_id`); flujo en Chrome: menú de la OT → Orden de Compra → formulario con insumos y comentario → Cancelar vuelve a la OT; Cotización idéntica a v2.234 (23 respuestas de API, PDF y capturas; en escritorio una captura parpadea 1 px entre corridas, ruido ya conocido). Build y ESLint (`no-undef`) sin errores.
+- **SQL de Neon:** el de v2.236 ya incluye las dos columnas nuevas (`orden_id`, `orden_numero`) y su índice: **correr ese bloque entero, no hace falta otro**. En tu MySQL local ya están agregadas.
+- **Cómo era antes y cómo volver:** antes la OC no tenía vínculo con la OT ni opción en los menús de la OT. `git revert` de v2.238 (o `git checkout bbd80b1 -- frontend backend`) deja la OC como en v2.237.
+
+### v2.237: Orden de Compra, pantalla y PDF — solo local
+
+**Qué es:** Paso 3 del plan (`NOTAS-ORDEN-COMPRA.md`). La página «Orden de Compra» (antes vacía) ya funciona: listado, formulario (nueva, ver, editar), eliminar y PDF, con el mismo formato que la Cotización.
+
+- **Pantalla** (`pages/OrdenCompra.jsx`, ~100 líneas, sobre las piezas comunes): listado con filtros Folio / Proveedor / Estado y paginación en la fila de filtros; formulario con **Proveedor** (el buscador solo trae empresas; sin selector Empresa/Persona; botones Editar/Registrar como en la OT), Contacto y Dirección, «Ejecutivo y Condiciones» (ejecutivo = usuario logueado, emisión, válido hasta, condición, **estado, tipo de compra, centro de costo**), «Comentario / Solicitud» (600 caracteres) e ítems con **unidad**; tipo de compra EXENTA muestra IVA 0 %.
+- **Archivos nuevos:** `components/comunes/DocEjecutivoCondiciones.jsx` (compartido: la Cotización también lo usa), `components/ordenCompra/OrdenCompraFormEjecutivo.jsx`, `hooks/useOrdenesCompraListado.js`, `utils/ordenCompraFormato.js`, `utils/ordenCompraDoc.js`. `OrdenFormCliente`, `OrdenBuscadorCliente` y `OrdenDatosCliente` aceptan `soloEmpresa` y `etiqueta` («Proveedor»); `utils/empresa.js` suma `EMPRESA_GIRO` y `EMPRESA_CIUDAD`.
+- **PDF** (como la imagen del sistema antiguo): encabezado con el logo y datos de HLS y, a la derecha, el recuadro «ORDEN DE COMPRA / Folio N° / RUT y razón social de HLS»; tarjetas **Ejecutivo comprador** y **Proveedor**; **Otros datos** (estado, emisión, moneda, centro de costo, válido hasta, condición, comentario); tabla SKU / Detalle / Cant. / Uni. / Neto / Desc. / Total; **«Favor facturar a»** (datos fijos de HLS) junto a Neto, IVA y Total. Sin Datos Bancarios. `@page` margen 0.
+- **Prueba:** API 44 de 44 (MySQL); pantalla en escritorio y móvil con Chrome (lista, nueva, editar, sin errores de consola propios); PDF real de 1 página. **La Cotización sigue idéntica** (23 respuestas de API, PDF y 9 capturas, comparadas con la línea base de v2.234). Build y ESLint (`no-undef`) sin errores.
+- **Para verla en tu equipo:** reiniciar el backend (`node server.js` en `backend/`) y Ctrl+F5 en el navegador. Las dos tablas nuevas ya están creadas en tu MySQL local (`CREATE TABLE IF NOT EXISTS`).
+- **Cómo era antes y cómo volver:** antes la página era un esqueleto vacío. `git checkout respaldo-antes-orden-compra -- frontend/src/pages/OrdenCompra.jsx frontend/src/components/ordenes frontend/src/utils/empresa.js frontend/src/components/cotizaciones/CotizacionFormEjecutivo.jsx` y borrar `components/ordenCompra/`, `components/comunes/DocEjecutivoCondiciones.jsx`, `hooks/useOrdenesCompraListado.js`, `utils/ordenCompraFormato.js` y `utils/ordenCompraDoc.js`.
+- **Pendiente para publicar (solo con tu orden):** portar la fábrica de rutas y las rutas de la OC a PostgreSQL en `deploy/cloud` y probarlas con `embedded-postgres`; luego SQL de Neon → push `deploy/cloud` → push `main`.
+
+### v2.236: Orden de Compra, backend (tablas, API `/api/ordenes-compra`, sincronización con los mantenedores) — solo local
+
+**Qué es:** Paso 2 del plan (`NOTAS-ORDEN-COMPRA.md`). La OC se hace siempre a una **empresa** (el proveedor = un cliente de tipo EMPRESA); los datos de quien compra (HLS) no se guardan (son siempre los mismos). **Todavía no hay pantalla** (v2.237); esto es solo servidor y base de datos.
+
+- **Tablas nuevas** (en `crear_tablas.sql`; no se toca ninguna existente): `ordenes_compra` (folio desde **1073**, estado PENDIENTE/APROBADA/RECIBIDA/ANULADA, centro de costo, tipo de compra AFECTA/EXENTA, moneda CLP, glosa = «Comentario / Solicitud», **las mismas columnas de cliente, contacto y dirección que la cotización**, donde «cliente» = proveedor, ejecutivo, `neto/iva_porcentaje/iva/total`) y `ordenes_compra_items` (como `cotizacion_items` más `unidad`).
+- **API** (`routes/ordenesCompra.js`, ~35 líneas de configuración sobre la fábrica `documentoComercial.js`): `GET /api/ordenes-compra?pagina=&limite=&folio=&cliente=&estado=`, `GET /:id`, `POST`, `PUT /:id`, `DELETE /:id`. El servidor calcula los montos; **EXENTA = IVA 0** (`ivaDeCompra`); el ejecutivo es el usuario logueado; el folio es máximo + 1 (mínimo 1073).
+- **Buscador de proveedor:** `GET /api/clientes?q=…&tipo=EMPRESA` (`buscarClientesSql(q, tipo)`; sin `tipo` todo sigue igual).
+- **Sincronización con los mantenedores:** `ordenes_compra` se suma a las tablas que siguen al cliente (`routes/clientes.js`) y al contacto y la dirección (`routes/ordenesVinculos.js`): editar el proveedor, su contacto o su dirección actualiza las OC vinculadas; borrar un contacto o dirección las desvincula conservando la copia.
+- **Prueba (MySQL, base temporal):** 44 casos (folios 1073 y 1074, montos afecta y exenta, ítems con unidad y descripción, estado inválido → PENDIENTE, filtros, editar reemplaza ítems, sincronización con cliente/contacto/dirección, eliminar, folio = máximo + 1, buscador con y sin `tipo`).
+- **SQL de Neon (lo corre el dueño; debe correrse ANTES de desplegar el backend, si no fallan las ediciones de clientes, contactos y direcciones; se puede correr más de una vez):**
+
+```sql
+
+CREATE TABLE IF NOT EXISTS ordenes_compra (
+  id SERIAL PRIMARY KEY,
+  folio INTEGER NOT NULL UNIQUE,
+  fecha_emision DATE NOT NULL,
+  fecha_valido_hasta DATE,
+  condicion VARCHAR(100),
+  estado VARCHAR(10) NOT NULL DEFAULT 'PENDIENTE',
+  centro_costo VARCHAR(100) DEFAULT 'NO ASIGNADO',
+  tipo_compra VARCHAR(10) NOT NULL DEFAULT 'AFECTA',
+  moneda VARCHAR(10) NOT NULL DEFAULT 'CLP',
+  glosa TEXT,
+  cliente VARCHAR(200) NOT NULL,
+  rut VARCHAR(20),
+  fono_principal VARCHAR(50),
+  email VARCHAR(100),
+  cliente_tipo VARCHAR(10) DEFAULT 'EMPRESA',
+  cliente_id INTEGER REFERENCES clientes(id) ON DELETE SET NULL,
+  contacto VARCHAR(200),
+  fono_contacto VARCHAR(50),
+  email_contacto VARCHAR(100),
+  cargo_contacto VARCHAR(100),
+  contacto_id INTEGER,
+  direccion VARCHAR(300),
+  ciudad VARCHAR(100),
+  comuna VARCHAR(100),
+  direccion_id INTEGER,
+  ejecutivo VARCHAR(100),
+  ejecutivo_fono VARCHAR(20),
+  ejecutivo_email VARCHAR(100),
+  neto INTEGER NOT NULL DEFAULT 0,
+  iva_porcentaje NUMERIC(5,2) NOT NULL DEFAULT 19,
+  iva INTEGER NOT NULL DEFAULT 0,
+  total INTEGER NOT NULL DEFAULT 0,
+  orden_id INTEGER REFERENCES ordenes_trabajo(id) ON DELETE SET NULL,
+  orden_numero VARCHAR(50),
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_oc_orden_id ON ordenes_compra (orden_id);
+CREATE INDEX IF NOT EXISTS idx_oc_cliente_id ON ordenes_compra (cliente_id);
+CREATE INDEX IF NOT EXISTS idx_oc_contacto ON ordenes_compra (contacto_id);
+CREATE INDEX IF NOT EXISTS idx_oc_direccion ON ordenes_compra (direccion_id);
+CREATE INDEX IF NOT EXISTS idx_oc_estado ON ordenes_compra (estado);
+
+CREATE TABLE IF NOT EXISTS ordenes_compra_items (
+  id SERIAL PRIMARY KEY,
+  orden_compra_id INTEGER NOT NULL REFERENCES ordenes_compra(id) ON DELETE CASCADE,
+  orden INTEGER NOT NULL DEFAULT 0,
+  sku VARCHAR(100),
+  detalle TEXT,
+  descripcion TEXT,
+  cantidad NUMERIC(12,2) NOT NULL DEFAULT 1,
+  unidad VARCHAR(20),
+  neto INTEGER NOT NULL DEFAULT 0,
+  descuento NUMERIC(5,2) NOT NULL DEFAULT 0,
+  total INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_oc_items_orden_compra ON ordenes_compra_items (orden_compra_id);
+```
+
+- **Cómo era antes y cómo volver:** antes no existía nada de la OC en el servidor. En `main`: `git checkout respaldo-antes-orden-compra -- backend/routes/clientes.js backend/routes/clientesConsulta.js backend/routes/ordenesVinculos.js backend/routes/documentoComercial.js backend/utils/busquedaClientes.js backend/utils/cotizacionTotales.js backend/server.js backend/crear_tablas.sql` y borrar `routes/ordenesCompra.js`, `utils/camposOrdenCompra.js` y `utils/filtrosOrdenesCompra.js`. Las tablas de Neon pueden quedarse (no molestan); para quitarlas ver «Punto de restauración antes de la Orden de Compra» más abajo.
+
+### v2.235: código común de Cotización y Orden de Compra extraído (la Cotización queda IDÉNTICA) — solo local
+
+**Qué es:** Paso 1 del plan de la Orden de Compra (`NOTAS-ORDEN-COMPRA.md`). Lo genérico de la Cotización pasó a archivos compartidos para que la OC los reutilice sin copiarlos. **Para el usuario no cambia nada** (ni pantalla, ni PDF, ni API, ni base de datos).
+
+- **Backend:** `utils/documentoComercial.js` (conversores, grupos de columnas de tercero/ejecutivo/montos y `armarInsert`/`armarUpdate`), `routes/documentoComercial.js` (fábrica `crearRutasDocumento(cfg)`: folio, ítems, montos, vínculos, listado paginado, leer, crear, editar, eliminar; versión MySQL, la de PostgreSQL se porta en `deploy/cloud`). `routes/cotizaciones.js` pasó de 153 a ~30 líneas (solo configuración) y `utils/camposCotizacion.js` usa lo común.
+- **Frontend:** `components/comunes/{DocItems,DocItemCard,MenuAcciones,DocumentoFormulario,DocumentoLista}.jsx`, `hooks/{useDocumentoFormulario,useDocumentoPagina}.js`, `utils/{documentoFormato,montosDocumento,pdfDocumento}.js`. `useBusquedaApi` acepta `{ extra }` (parámetros fijos, p. ej. `tipo=EMPRESA`). Los archivos de Cotización quedan como configuración: `CotizacionFormulario`, `CotizacionLista`, `useCotizacionFormulario`, `cotizacionFormato`, `cotizacionDoc`, `pages/Cotizaciones.jsx`. Se eliminaron `CotizacionAcciones.jsx` y `CotizacionFormItems.jsx` (ahora `MenuAcciones` y `DocItems`).
+- **Prueba (antes y después, base MySQL temporal):** 23 respuestas de la API idénticas (folio, listado y filtros, ítems con descripción, montos, editar reemplaza ítems, sincronización al editar el cliente, eliminar); PDF real idéntico; lista, formulario nuevo/editar/ver y móvil idénticos píxel a píxel. En escritorio, dos corridas del MISMO código difieren 1 px en algunas capturas (ruido del renderizado, ya visto antes); con 1 px de tolerancia el contenido es igual. Build y ESLint (`no-undef`) sin errores.
+- **Cómo era antes y cómo volver:** `git checkout respaldo-antes-orden-compra -- backend/routes/cotizaciones.js backend/utils/camposCotizacion.js frontend/src` deja todo como en v2.234 (también hay que borrar los archivos nuevos listados arriba, que ya no se usarían).
+
+### Punto de restauración antes de la Orden de Compra (sin cambios de código)
+
+**Qué es:** el dueño pidió construir la **Orden de Compra** y dejar «todo documentado hasta aquí, porque todo funciona impecable, para poder volver a esta versión si algo no gusta». Antes de escribir una línea de la OC se dejó este respaldo. **No hay cambios de código ni de base de datos en esta entrada.** El diseño acordado y los pasos están en `NOTAS-ORDEN-COMPRA.md`.
+
+- **Estado respaldado (todo publicado, probado y en línea):** versión **v2.234**. `main` = **`e3a1ce4`** y `deploy/cloud` = **`4faf8ef`** (iguales a GitHub, sin cambios pendientes). Vercel en Production con `e3a1ce4`, Render con `4faf8ef`, Neon con los 23 índices de v2.224 y la columna `cotizacion_items.descripcion` de v2.228. Todos los módulos funcionando: Clientes (ficha Empresa en dos mitades), Contactos, Direcciones, Equipos, Orden de Trabajo, Cotizaciones (con descripción por ítem y PDF centrado y sin el encabezado del navegador) y Usuarios; Informes y Orden de Compra eran páginas vacías.
+- **Etiquetas de git (anotadas, con el comando para volver en su mensaje):**
+  - `respaldo-antes-orden-compra` → `e3a1ce4` (rama `main`, MySQL, Vercel).
+  - `respaldo-nube-antes-orden-compra` → `4faf8ef` (rama `deploy/cloud`, PostgreSQL, Render).
+  - Se suben a GitHub, así existen también en otro PC. Ver los respaldos: `git tag -l "respaldo-*"`.
+- **Cómo volver a un archivo tal como estaba:** `git checkout respaldo-antes-orden-compra -- <archivo>` (en `main`) o `git checkout respaldo-nube-antes-orden-compra -- <archivo>` (en `deploy/cloud`). **Ver todo lo que cambió desde entonces:** `git diff respaldo-antes-orden-compra..main --stat`. **Volver entero** es una decisión grave: pedir permiso, crear una rama desde la etiqueta o deshacer con `git revert` los commits de la OC; sin `--force`.
+- **Base de datos:** la OC **solo agrega** las tablas `ordenes_compra` y `ordenes_compra_items`; no cambia ninguna tabla existente, así que volver atrás no pierde datos y las tablas pueden quedarse sin dañar nada. Para quitarlas (solo si no se van a usar): `DROP TABLE IF EXISTS ordenes_compra_items; DROP TABLE IF EXISTS ordenes_compra;`. **Ojo:** cuando el código de la nube incluya la OC (`routes/clientes.js` y `routes/ordenesVinculos.js`), las tablas deben existir; no borrarlas antes de volver el código.
+- **Versiones previstas:** v2.235 (extraer lo común; la Cotización debe quedar idéntica), v2.236 (OC backend y SQL de Neon), v2.237 (OC frontend y PDF). Cada una documentará «cómo era antes y cómo volver».
 
 ### v2.234: PDF de la cotización: el encabezado vuelve a quedar centrado
 

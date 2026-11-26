@@ -26,7 +26,7 @@ router.get("/", authMiddleware, async (req, res) => {
   try {
     const q = String(req.query.q || "").trim();
     if (q.length >= MIN_BUSQUEDA) {
-      const { where, params } = buscarClientesSql(q);
+      const { where, params } = buscarClientesSql(q, req.query.tipo);
       const result = await pool.query(numerarMarcadores(`SELECT * FROM clientes ${where} ORDER BY id DESC LIMIT ?`), [...params, leerLimiteBusqueda(req.query)]);
       return res.json(await enriquecerClientes(result.rows));
     }
