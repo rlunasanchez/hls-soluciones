@@ -14,7 +14,7 @@
 1. **Neon:** el dueño corre en el SQL Editor **el bloque SQL de v2.236** (crea `ordenes_compra` y `ordenes_compra_items`; empezar con una línea en blanco y revisar la primera palabra; se puede correr más de una vez). **Antes que nada:** si el código nuevo llega a Render sin las tablas, fallan las ediciones de clientes, contactos y direcciones.
 2. `git push origin deploy/cloud` (Render; PowerShell, no Bash). Comprobar que despliegue: `gh api repos/rlunasanchez/hls-soluciones/deployments`.
 3. `git push origin main` (Vercel).
-4. Subir también las etiquetas ya subidas? Ya están en GitHub (`respaldo-antes-orden-compra`, `respaldo-nube-antes-orden-compra`).
+4. Las etiquetas de respaldo (`respaldo-antes-orden-compra` y `respaldo-nube-antes-orden-compra`) ya están en GitHub; no hay que subirlas de nuevo.
 5. Prueba en la web con **registros nuevos**: crear una OC con un proveedor Empresa, abrir su PDF, crear una OC desde una OT, editar un cliente y ver que la OC se actualiza.
 
 **Antes de publicar:** `git status` de las dos ramas; si `main` recibió commits nuevos, `git merge main` en `deploy/cloud` y **revisar a mano los `routes/*.js` que cambiaron** (trampa del merge).
