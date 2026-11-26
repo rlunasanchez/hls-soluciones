@@ -1,6 +1,21 @@
 # Registro de Cambios - HLS Soluciones
 
-## Fecha: 2026-11-26
+## Fecha: 2026-11-27
+
+(Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
+
+### Punto de restauración antes de la Orden de Compra (sin cambios de código)
+
+**Qué es:** el dueño pidió construir la **Orden de Compra** y dejar «todo documentado hasta aquí, porque todo funciona impecable, para poder volver a esta versión si algo no gusta». Antes de escribir una línea de la OC se dejó este respaldo. **No hay cambios de código ni de base de datos en esta entrada.** El diseño acordado y los pasos están en `NOTAS-ORDEN-COMPRA.md`.
+
+- **Estado respaldado (todo publicado, probado y en línea):** versión **v2.234**. `main` = **`e3a1ce4`** y `deploy/cloud` = **`4faf8ef`** (iguales a GitHub, sin cambios pendientes). Vercel en Production con `e3a1ce4`, Render con `4faf8ef`, Neon con los 23 índices de v2.224 y la columna `cotizacion_items.descripcion` de v2.228. Todos los módulos funcionando: Clientes (ficha Empresa en dos mitades), Contactos, Direcciones, Equipos, Orden de Trabajo, Cotizaciones (con descripción por ítem y PDF centrado y sin el encabezado del navegador) y Usuarios; Informes y Orden de Compra eran páginas vacías.
+- **Etiquetas de git (anotadas, con el comando para volver en su mensaje):**
+  - `respaldo-antes-orden-compra` → `e3a1ce4` (rama `main`, MySQL, Vercel).
+  - `respaldo-nube-antes-orden-compra` → `4faf8ef` (rama `deploy/cloud`, PostgreSQL, Render).
+  - Se suben a GitHub, así existen también en otro PC. Ver los respaldos: `git tag -l "respaldo-*"`.
+- **Cómo volver a un archivo tal como estaba:** `git checkout respaldo-antes-orden-compra -- <archivo>` (en `main`) o `git checkout respaldo-nube-antes-orden-compra -- <archivo>` (en `deploy/cloud`). **Ver todo lo que cambió desde entonces:** `git diff respaldo-antes-orden-compra..main --stat`. **Volver entero** es una decisión grave: pedir permiso, crear una rama desde la etiqueta o deshacer con `git revert` los commits de la OC; sin `--force`.
+- **Base de datos:** la OC **solo agrega** las tablas `ordenes_compra` y `ordenes_compra_items`; no cambia ninguna tabla existente, así que volver atrás no pierde datos y las tablas pueden quedarse sin dañar nada. Para quitarlas (solo si no se van a usar): `DROP TABLE IF EXISTS ordenes_compra_items; DROP TABLE IF EXISTS ordenes_compra;`. **Ojo:** cuando el código de la nube incluya la OC (`routes/clientes.js` y `routes/ordenesVinculos.js`), las tablas deben existir; no borrarlas antes de volver el código.
+- **Versiones previstas:** v2.235 (extraer lo común; la Cotización debe quedar idéntica), v2.236 (OC backend y SQL de Neon), v2.237 (OC frontend y PDF). Cada una documentará «cómo era antes y cómo volver».
 
 ### v2.234: PDF de la cotización: el encabezado vuelve a quedar centrado
 

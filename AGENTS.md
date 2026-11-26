@@ -14,7 +14,8 @@ Idioma de trabajo: **español**. Respuestas directas y breves; hacer solo lo que
 | Órdenes de Trabajo (OT) | Completo (PDF de Orden de Servicio, adjuntos imagen/PDF) |
 | Cotizaciones (PDF con folio) | Completo, adaptado como la OT en v2.209: cliente Empresa/Persona, contacto y dirección con los mismos componentes y vínculos, todo en tablas (`cotizacion_items`, montos en columnas), PDF al estilo de la OT. Pendiente: listado en el servidor (hoy carga hasta 10.000 y filtra en el navegador) |
 | Usuarios (admin / técnico) | Completo |
-| Informes y Orden de Compra | **Páginas vacías** (ver `BASE_DATOS_ANTIGUA.md` para el modelo del sistema original) |
+| Orden de Compra | **En diseño (27-nov-2026):** formato de la cotización, proveedor = cliente Empresa; plan, imágenes de referencia y pasos en `NOTAS-ORDEN-COMPRA.md`. Respaldo previo: etiquetas `respaldo-antes-orden-compra` y `respaldo-nube-antes-orden-compra` |
+| Informes | **Página vacía** (ver `BASE_DATOS_ANTIGUA.md` para el modelo del sistema original) |
 
 ## 2. Ramas y despliegue (leer antes de hacer `git push`)
 
@@ -169,4 +170,5 @@ Siguiente alcance (aún no): Clientes y Equipos en el servidor (ver 7a), Cotizac
 | `BASE_DATOS_ANTIGUA.md` | Esquema del sistema original (SQL Server `ods`), hallazgos y equivalencias con el sistema nuevo |
 | `CONTINUAR_EN_OTRO_PC.md` | Montar o actualizar el proyecto en otro equipo |
 | `NOTAS-COTIZACIONES.md` | Relevamiento y pendientes del módulo de Cotizaciones |
+| `NOTAS-ORDEN-COMPRA.md` | Diseño acordado de la Orden de Compra (formulario y PDF de referencia, decisiones, pasos v2.235 a v2.237) y cómo volver a antes de construirla |
 | `backend/crear_tablas.sql` | Esquema MySQL vigente |
