@@ -27,7 +27,9 @@ function OrdenFormCliente({
   clienteFijo = false,
   readOnly = false,
   setClienteSeleccionado,
-  adjuntos
+  adjuntos,
+  soloEmpresa = false,   // Orden de Compra: el proveedor siempre es una empresa
+  etiqueta = "Cliente"   // «Proveedor» en la Orden de Compra
 }) {
   const contactosDisponibles = (() => {
     if (!clienteSeleccionado) return [];
@@ -214,14 +216,14 @@ function OrdenFormCliente({
         clienteDropdownRef={clienteDropdownRef} clientesFiltrados={clientesFiltrados} seleccionarCliente={seleccionarCliente}
         clienteSeleccionado={clienteSeleccionado} clienteFijo={clienteFijo} clienteInactivo={clienteInactivo} readOnly={readOnly}
         nuevaOrden={nuevaOrden} abrirDetalleCliente={abrirDetalleCliente}
-        botonesEditarCliente={botonesEditarCliente} abrirRegistrarCliente={abrirRegistrarCliente}
+        botonesEditarCliente={botonesEditarCliente} abrirRegistrarCliente={abrirRegistrarCliente} etiqueta={etiqueta}
       />
 
       {modalesCliente}
 
       <OrdenDatosCliente
         nuevaOrden={nuevaOrden} setNuevaOrden={setNuevaOrden} readOnly={readOnly} esPersona={esPersona}
-        tieneCliente={!!clienteSeleccionado}
+        tieneCliente={!!clienteSeleccionado} soloEmpresa={soloEmpresa} etiqueta={etiqueta}
         bloqueados={{ cliente: clienteBloqueado, rut: rutBloqueado, fono: fonoBloqueado, email: emailBloqueado }}
       />
 

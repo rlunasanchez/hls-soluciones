@@ -24,6 +24,9 @@ export const CONDICIONES_ORDEN_SERVICIO = [
 // arriba), usados en el encabezado de la Cotización.
 export const EMPRESA_RUT = "78.121.062-5";
 export const EMPRESA_RAZON_SOCIAL = "HLS Soluciones E.I.R.L.";
+// «Favor facturar a» de la Orden de Compra: giro y ciudad de HLS (el resto sale de EMPRESA, EMPRESA_RUT y EMPRESA_RAZON_SOCIAL).
+export const EMPRESA_GIRO = "REPARACION DE COMPONENTES ELECTRONICOS";
+export const EMPRESA_CIUDAD = "SANTIAGO";
 
 export const DATOS_BANCARIOS = {
   banco: "Banco Santander",

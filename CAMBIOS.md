@@ -4,6 +4,18 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
+### v2.237: Orden de Compra, pantalla y PDF — solo local
+
+**Qué es:** Paso 3 del plan (`NOTAS-ORDEN-COMPRA.md`). La página «Orden de Compra» (antes vacía) ya funciona: listado, formulario (nueva, ver, editar), eliminar y PDF, con el mismo formato que la Cotización.
+
+- **Pantalla** (`pages/OrdenCompra.jsx`, ~100 líneas, sobre las piezas comunes): listado con filtros Folio / Proveedor / Estado y paginación en la fila de filtros; formulario con **Proveedor** (el buscador solo trae empresas; sin selector Empresa/Persona; botones Editar/Registrar como en la OT), Contacto y Dirección, «Ejecutivo y Condiciones» (ejecutivo = usuario logueado, emisión, válido hasta, condición, **estado, tipo de compra, centro de costo**), «Comentario / Solicitud» (600 caracteres) e ítems con **unidad**; tipo de compra EXENTA muestra IVA 0 %.
+- **Archivos nuevos:** `components/comunes/DocEjecutivoCondiciones.jsx` (compartido: la Cotización también lo usa), `components/ordenCompra/OrdenCompraFormEjecutivo.jsx`, `hooks/useOrdenesCompraListado.js`, `utils/ordenCompraFormato.js`, `utils/ordenCompraDoc.js`. `OrdenFormCliente`, `OrdenBuscadorCliente` y `OrdenDatosCliente` aceptan `soloEmpresa` y `etiqueta` («Proveedor»); `utils/empresa.js` suma `EMPRESA_GIRO` y `EMPRESA_CIUDAD`.
+- **PDF** (como la imagen del sistema antiguo): encabezado con el logo y datos de HLS y, a la derecha, el recuadro «ORDEN DE COMPRA / Folio N° / RUT y razón social de HLS»; tarjetas **Ejecutivo comprador** y **Proveedor**; **Otros datos** (estado, emisión, moneda, centro de costo, válido hasta, condición, comentario); tabla SKU / Detalle / Cant. / Uni. / Neto / Desc. / Total; **«Favor facturar a»** (datos fijos de HLS) junto a Neto, IVA y Total. Sin Datos Bancarios. `@page` margen 0.
+- **Prueba:** API 44 de 44 (MySQL); pantalla en escritorio y móvil con Chrome (lista, nueva, editar, sin errores de consola propios); PDF real de 1 página. **La Cotización sigue idéntica** (23 respuestas de API, PDF y 9 capturas, comparadas con la línea base de v2.234). Build y ESLint (`no-undef`) sin errores.
+- **Para verla en tu equipo:** reiniciar el backend (`node server.js` en `backend/`) y Ctrl+F5 en el navegador. Las dos tablas nuevas ya están creadas en tu MySQL local (`CREATE TABLE IF NOT EXISTS`).
+- **Cómo era antes y cómo volver:** antes la página era un esqueleto vacío. `git checkout respaldo-antes-orden-compra -- frontend/src/pages/OrdenCompra.jsx frontend/src/components/ordenes frontend/src/utils/empresa.js frontend/src/components/cotizaciones/CotizacionFormEjecutivo.jsx` y borrar `components/ordenCompra/`, `components/comunes/DocEjecutivoCondiciones.jsx`, `hooks/useOrdenesCompraListado.js`, `utils/ordenCompraFormato.js` y `utils/ordenCompraDoc.js`.
+- **Pendiente para publicar (solo con tu orden):** portar la fábrica de rutas y las rutas de la OC a PostgreSQL en `deploy/cloud` y probarlas con `embedded-postgres`; luego SQL de Neon → push `deploy/cloud` → push `main`.
+
 ### v2.236: Orden de Compra, backend (tablas, API `/api/ordenes-compra`, sincronización con los mantenedores) — solo local
 
 **Qué es:** Paso 2 del plan (`NOTAS-ORDEN-COMPRA.md`). La OC se hace siempre a una **empresa** (el proveedor = un cliente de tipo EMPRESA); los datos de quien compra (HLS) no se guardan (son siempre los mismos). **Todavía no hay pantalla** (v2.237); esto es solo servidor y base de datos.
