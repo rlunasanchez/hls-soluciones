@@ -4,6 +4,23 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
+### Orden de Compra (v2.235 a v2.238): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
+
+**Estado (27-nov-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
+
+**Pruebas hechas:** MySQL (base temporal): API de la OC 47 de 47 y Cotización idéntica a v2.234 (23 respuestas de API, PDF y capturas). **PostgreSQL real (`embedded-postgres`) con el SQL de Neon tal cual está abajo en v2.236:** API de la OC 47 de 47 y Cotización de la nube 23 de 23 idéntica a la de antes del merge. Build y ESLint sin errores. Pantallas probadas en Chrome (escritorio y móvil).
+
+**Orden para publicar (solo con orden expresa del dueño):**
+1. **Neon:** el dueño corre en el SQL Editor **el bloque SQL de v2.236** (crea `ordenes_compra` y `ordenes_compra_items`; empezar con una línea en blanco y revisar la primera palabra; se puede correr más de una vez). **Antes que nada:** si el código nuevo llega a Render sin las tablas, fallan las ediciones de clientes, contactos y direcciones.
+2. `git push origin deploy/cloud` (Render; PowerShell, no Bash). Comprobar que despliegue: `gh api repos/rlunasanchez/hls-soluciones/deployments`.
+3. `git push origin main` (Vercel).
+4. Las etiquetas de respaldo (`respaldo-antes-orden-compra` y `respaldo-nube-antes-orden-compra`) ya están en GitHub; no hay que subirlas de nuevo.
+5. Prueba en la web con **registros nuevos**: crear una OC con un proveedor Empresa, abrir su PDF, crear una OC desde una OT, editar un cliente y ver que la OC se actualiza.
+
+**Antes de publicar:** `git status` de las dos ramas; si `main` recibió commits nuevos, `git merge main` en `deploy/cloud` y **revisar a mano los `routes/*.js` que cambiaron** (trampa del merge).
+
+**Si algo no gusta:** etiquetas `respaldo-antes-orden-compra` (`main`, `e3a1ce4`) y `respaldo-nube-antes-orden-compra` (`deploy/cloud`, `4faf8ef`); cada versión tiene su «cómo volver».
+
 ### v2.238: Orden de Compra desde la OT + limpieza del código común — solo local
 
 **Qué es:** (1) Se puede **crear la Orden de Compra desde la OT**, igual que la cotización; (2) se limpió el código común (pedido del dueño: «mientras mejora el código»). La Cotización sigue idéntica.
@@ -25,7 +42,7 @@
 - **Prueba:** API 44 de 44 (MySQL); pantalla en escritorio y móvil con Chrome (lista, nueva, editar, sin errores de consola propios); PDF real de 1 página. **La Cotización sigue idéntica** (23 respuestas de API, PDF y 9 capturas, comparadas con la línea base de v2.234). Build y ESLint (`no-undef`) sin errores.
 - **Para verla en tu equipo:** reiniciar el backend (`node server.js` en `backend/`) y Ctrl+F5 en el navegador. Las dos tablas nuevas ya están creadas en tu MySQL local (`CREATE TABLE IF NOT EXISTS`).
 - **Cómo era antes y cómo volver:** antes la página era un esqueleto vacío. `git checkout respaldo-antes-orden-compra -- frontend/src/pages/OrdenCompra.jsx frontend/src/components/ordenes frontend/src/utils/empresa.js frontend/src/components/cotizaciones/CotizacionFormEjecutivo.jsx` y borrar `components/ordenCompra/`, `components/comunes/DocEjecutivoCondiciones.jsx`, `hooks/useOrdenesCompraListado.js`, `utils/ordenCompraFormato.js` y `utils/ordenCompraDoc.js`.
-- **Pendiente para publicar (solo con tu orden):** portar la fábrica de rutas y las rutas de la OC a PostgreSQL en `deploy/cloud` y probarlas con `embedded-postgres`; luego SQL de Neon → push `deploy/cloud` → push `main`.
+- **Para publicar:** ya está portado y probado en PostgreSQL (ver la entrada «LISTA PARA PUBLICAR» más arriba).
 
 ### v2.236: Orden de Compra, backend (tablas, API `/api/ordenes-compra`, sincronización con los mantenedores) — solo local
 

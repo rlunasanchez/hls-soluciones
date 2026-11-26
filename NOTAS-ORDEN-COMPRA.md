@@ -52,9 +52,9 @@ Una **Orden de Compra (OC)** parecida a la **Cotización** (misma pantalla y mis
 |---|---|---|
 | 0 | Punto de restauración (etiquetas + documentación) | **Hecho** |
 | 1 | Extraer lo común; la Cotización debe quedar IDÉNTICA (API, capturas y PDF antes y después) | **Hecho en local — v2.235** (probado en MySQL) |
-| 2 | OC backend: tablas, rutas finas, SQL de Neon; port a PostgreSQL probado con `embedded-postgres` | **MySQL hecho en local — v2.236**; **falta el port a PostgreSQL** |
+| 2 | OC backend: tablas, rutas finas, SQL de Neon; port a PostgreSQL probado con `embedded-postgres` | **Hecho en local — v2.236**, portado y probado en PostgreSQL (47/47) |
 | 3 | OC frontend y PDF | **Hecho en local — v2.237** |
-| 4 | Publicación: **SQL de Neon (lo corre el dueño) → push `deploy/cloud` → push `main`**, solo con orden expresa; actualizar documentación | Pendiente |
+| 4 | Publicación: **SQL de Neon (lo corre el dueño) → push `deploy/cloud` → push `main`**, solo con orden expresa; actualizar documentación | **Pendiente: semana del 30-nov-2026** (pasos en `CAMBIOS.md`). Además se hizo v2.238: crear la OC desde la OT y limpieza del código común |
 
 **Antes del Paso 1 hay que correr y guardar la línea base de la Cotización** (la comparación «antes y después» depende de ella). Método de prueba habitual: backend contra una base MySQL temporal en el puerto 5099 (preload que cambia el 5001), frontend con `VITE_API_URL`, Chrome headless (`puppeteer-core`), `pixelmatch`, PDF real con `page.pdf` + `pdf-to-img`, PostgreSQL real con `embedded-postgres`. **Probar también la impresión real del PDF** (con encabezados y pies del navegador): `page.pdf()` no los dibuja y ya hubo un error por eso (v2.232).
 

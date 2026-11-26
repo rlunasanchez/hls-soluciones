@@ -9,7 +9,8 @@ Este archivo resume dónde quedó el trabajo al terminar el jueves 26-nov-2026 (
 El dueño pidió construir la **Orden de Compra** con el formato de la cotización (pantalla y PDF), siempre a una empresa (proveedor = cliente tipo Empresa) y con los datos de HLS fijos (solo cambia el ejecutivo). El plan fue aprobado; el diseño, las imágenes de referencia y los pasos están en `NOTAS-ORDEN-COMPRA.md`.
 - **Paso 0 hecho:** punto de restauración con las etiquetas `respaldo-antes-orden-compra` (`main` `e3a1ce4`) y `respaldo-nube-antes-orden-compra` (`deploy/cloud` `4faf8ef`); cómo volver en `CAMBIOS.md` («Punto de restauración antes de la Orden de Compra»).
 - **Hecho en local (commits, sin push):** v2.235 (código común; Cotización idéntica), v2.236 (OC backend MySQL + SQL de Neon en `CAMBIOS.md`) y v2.237 (pantalla y PDF de la OC). Folio inicial supuesto: 1073.
-- **Sigue:** que el dueño pruebe la OC en local; después portar a PostgreSQL en `deploy/cloud` (fábrica `routes/documentoComercial.js`, `routes/cotizaciones.js` y `routes/ordenesCompra.js`, más `ordenesVinculos.js`/`clientes.js`/`clientesConsulta.js`), probar con `embedded-postgres`, y publicar (SQL de Neon → `deploy/cloud` → `main`) solo con su orden.
+- **Además (v2.238):** la OC se crea también desde la OT (menú Acciones y «Más» de la OT; lleva los insumos de la OT como ítems y queda asociada) y se limpió el código común.
+- **Portado a PostgreSQL y probado** (47/47 y Cotización idéntica). **Falta solo publicar, la semana del 30-nov-2026:** SQL de Neon (bloque de v2.236 en `CAMBIOS.md`) → `git push origin deploy/cloud` → `git push origin main`, siguiendo la entrada «LISTA PARA PUBLICAR» de `CAMBIOS.md`. Nada está subido.
 
 ## 0. Resumen del jueves 26-nov-2026 y qué sigue (leer primero)
 
