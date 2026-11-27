@@ -4,6 +4,14 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
+### v2.241: la cabecera de la Orden de Compra muestra quién la hizo — solo local
+
+**Qué es:** en la franja azul del formulario de la OC (nueva, ver y editar) aparece, a la derecha, **«Ejecutivo: Nombre Apellido»** (quien la creó), igual que la OT muestra «Técnico: …». Una OC nueva muestra al usuario logueado; una guardada muestra el ejecutivo que quedó guardado.
+
+- **Código:** `DocumentoFormulario` acepta la prop `autor` ({ etiqueta, nombre }); solo la Orden de Compra la usa, así que la Cotización queda como estaba (sin esa insignia). Si se quiere el mismo dato en la Cotización basta pasarle `autor`.
+- **Prueba:** capturas de la OC nueva y editada en Chrome; build y ESLint sin errores. En la regresión de la Cotización solo cambian la fecha de hoy y los datos que dependen de ella (el día cambió desde la línea base); el flujo no se tocó.
+- **Cómo era antes y cómo volver:** `git checkout e15b1ef -- frontend/src/components/comunes/DocumentoFormulario.jsx frontend/src/pages/OrdenCompra.jsx`.
+
 ### v2.240: punto «Con OC» en la lista de OT — solo local
 
 **Qué es:** la lista de OT (tabla y tarjetas móviles) muestra, junto al punto rosado «Cotizado», un **punto azul «Con OC»** (color del módulo Orden de Compra) cuando la OT tiene órdenes de compra asociadas; el texto al pasar el cursor dice cuántas. Completa el flujo OT ⇄ OC: crear la OC desde la OT (v2.238), chip dentro de la OT (v2.239) y este punto.
@@ -22,7 +30,7 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### Orden de Compra (v2.235 a v2.240): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
+### Orden de Compra (v2.235 a v2.241): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
 
 **Estado (27-nov-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
 

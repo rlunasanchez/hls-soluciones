@@ -1,14 +1,16 @@
 import { X, Save, FileDown } from "lucide-react";
 import OrdenFormCliente from "../ordenes/OrdenFormCliente";
 import DocItems from "./DocItems";
+import { capitalizarNombre } from "../../utils/helpers";
 
 // Formulario de un documento comercial (Cotización u Orden de Compra; nuevo, ver o editar). El cliente (o proveedor), el contacto y
 // la dirección son los mismos componentes de la OT; `form` es lo que devuelve useDocumentoFormulario.
 // - nombre: "Cotización" / "Orden de Compra" (título y botón Guardar); `articulo`: "Nueva" / "Nuevo".
 // - badge: texto opcional junto al título (p. ej. «asociada a OT N° …»).
+// - autor: { etiqueta, nombre } opcional; muestra en la cabecera, a la derecha, quien hizo el documento (como «Técnico: …» en la OT).
 // - clienteProps: props extra del bloque de cliente (la OC: soloEmpresa y etiqueta «Proveedor»).
 // - children: lo que va bajo el cliente en la columna izquierda (Ejecutivo y condiciones); itemsProps: opciones de DocItems.
-function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = "", clienteProps = {}, itemsProps = {}, children }) {
+function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = "", autor = null, clienteProps = {}, itemsProps = {}, children }) {
   const {
     documento, setDocumento, soloLectura, editingId, guardando,
     clienteSeleccionado, setClienteSeleccionado, clienteInactivo,
@@ -30,7 +32,16 @@ function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = 
                 </span>
               )}
             </h2>
-            <button type="button" className="of-head-close" onClick={cerrarFormulario}><X size={18} /></button>
+            {autor?.nombre ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ fontWeight: 600, fontSize: "0.75rem", color: "#fff", background: "rgba(255,255,255,0.22)", padding: "2px 8px", borderRadius: 999 }}>
+                  {autor.etiqueta}: {capitalizarNombre(autor.nombre)}
+                </span>
+                <button type="button" className="of-head-close" onClick={cerrarFormulario}><X size={18} /></button>
+              </div>
+            ) : (
+              <button type="button" className="of-head-close" onClick={cerrarFormulario}><X size={18} /></button>
+            )}
           </div>
 
           <div className="of-cols of-cols-cot">
