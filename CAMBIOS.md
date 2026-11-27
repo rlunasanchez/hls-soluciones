@@ -4,6 +4,15 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
+### v2.240: punto «Con OC» en la lista de OT — solo local
+
+**Qué es:** la lista de OT (tabla y tarjetas móviles) muestra, junto al punto rosado «Cotizado», un **punto azul «Con OC»** (color del módulo Orden de Compra) cuando la OT tiene órdenes de compra asociadas; el texto al pasar el cursor dice cuántas. Completa el flujo OT ⇄ OC: crear la OC desde la OT (v2.238), chip dentro de la OT (v2.239) y este punto.
+
+- **Servidor:** `GET /api/ordenes` suma `ordenes_compra_count` (subconsulta sobre `ordenes_compra.orden_id`, que tiene índice). Versión MySQL en `main` y PostgreSQL en `deploy/cloud`. **No requiere SQL nuevo de Neon** (las columnas ya están en el bloque de v2.236).
+- **Pantalla:** columna «Con OC» en `OrdenLista.jsx` y clase `oc-dot` en `styles/ordenes-componentes.css` (igual a `cot-dot` con el color del módulo).
+- **Prueba:** una OT con 2 OC y 1 cotización muestra los dos puntos (escritorio y móvil); API con `cotizaciones_count` 1 y `ordenes_compra_count` 2. Build y ESLint sin errores.
+- **Cómo era antes y cómo volver:** antes solo existía el punto «Cotizado». `git checkout b10ecd6 -- backend/routes/ordenes.js frontend/src/components/ordenes/OrdenLista.jsx frontend/src/styles/ordenes-componentes.css`.
+
 ### v2.239: chip «Órdenes de Compra Asociadas» dentro de la OT — solo local
 
 **Qué es:** completa la Orden de Compra desde la OT (v2.238). En el formulario de la OT, junto al chip «Cotizaciones Asociadas», aparece **«Órdenes de Compra Asociadas»** con su contador (se despliega; hasta 3 chips y «Ver N más»); cada chip «N° 1075» abre esa OC (Ver o Editar según el modo de la OT) y al cerrar o guardar **vuelve a la OT**. La cabecera azul de la OT suma «Órdenes de compra: N». Solo frontend; el servidor ya tenía el filtro `?orden_id=` (v2.238).
@@ -13,7 +22,7 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### Orden de Compra (v2.235 a v2.239): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
+### Orden de Compra (v2.235 a v2.240): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
 
 **Estado (27-nov-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
 
