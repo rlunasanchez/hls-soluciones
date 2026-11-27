@@ -53,7 +53,7 @@ function OrdenAcciones({ orden, onVer, onEditar, onEliminar, onInforme, onCotiza
           <button className="acciones-item cotizacion" onClick={() => { setAbierto(false); onCotizacion(orden); }}>
             <FileSpreadsheet size={14} /> Cotización
           </button>
-          <button className="acciones-item cotizacion" onClick={() => { setAbierto(false); onOrdenCompra(orden); }}>
+          <button className="acciones-item ordencompra" onClick={() => { setAbierto(false); onOrdenCompra(orden); }}>
             <ShoppingCart size={14} /> Orden de Compra
           </button>
           <button className="acciones-item pdf" onClick={() => { setAbierto(false); onPDF(orden); }}>
