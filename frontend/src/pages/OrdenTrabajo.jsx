@@ -17,10 +17,10 @@ import OrdenFormInsumos from "../components/ordenes/OrdenFormInsumos";
 import OrdenFormAveria from "../components/ordenes/OrdenFormAveria";
 import ModalOpcionesPDF from "../components/ordenes/ModalOpcionesPDF";
 import OrdenFormCabecera from "../components/ordenes/OrdenFormCabecera";
-import OrdenCotizaciones from "../components/ordenes/OrdenCotizaciones";
+import OrdenAsociados from "../components/ordenes/OrdenAsociados";
 import OrdenFormBotones from "../components/ordenes/OrdenFormBotones";
 import OrdenFormObservaciones from "../components/ordenes/OrdenFormObservaciones";
-import useCotizacionesDeOrden from "../hooks/useCotizacionesDeOrden";
+import useAsociadosDeOrden from "../hooks/useAsociadosDeOrden";
 import useEquiposOT from "../hooks/useEquiposOT";
 import useClicFuera from "../hooks/useClicFuera";
 import useOrdenDesdeNavegacion from "../hooks/useOrdenDesdeNavegacion";
@@ -44,9 +44,9 @@ function OrdenTrabajo() {
 
   // Id de la orden abierta en el formulario, tanto en modo Editar como en modo
   // Ver (a diferencia de editingId, que en modo Ver queda en null). Sirve para
-  // consultar las cotizaciones asociadas sin importar el modo.
+  // consultar las cotizaciones y órdenes de compra asociadas sin importar el modo.
   const [ordenIdActual, setOrdenIdActual] = useState(null);
-  const cotizacionesDeOrden = useCotizacionesDeOrden(ordenIdActual);
+  const asociados = useAsociadosDeOrden(ordenIdActual);
 
   const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
   const [clienteFijo, setClienteFijo] = useState(false);
@@ -290,7 +290,7 @@ function OrdenTrabajo() {
               <OrdenFormCabecera
                 soloLectura={soloLectura} editingId={editingId}
                 tecnico={ordenIdActual ? nuevaOrden.tecnicoAsignado : tecnicoDeSesion()}
-                cantidadCotizaciones={cotizacionesDeOrden.length} onCerrar={cerrarFormulario}
+                cantidadCotizaciones={asociados.cotizaciones.length} cantidadOrdenesCompra={asociados.ordenesCompra.length} onCerrar={cerrarFormulario}
               />
             <form onSubmit={guardarOrden} className="of-form" noValidate>
               <div className="of-col-full">
@@ -321,7 +321,7 @@ function OrdenTrabajo() {
                   adjuntos={adjuntos}
                 />
 
-                <OrdenCotizaciones key={ordenIdActual} cotizaciones={cotizacionesDeOrden} ordenIdActual={ordenIdActual} soloLectura={soloLectura} />
+                <OrdenAsociados asociados={asociados} ordenIdActual={ordenIdActual} soloLectura={soloLectura} />
                 </div>
 
                 <div className="of-col-right">

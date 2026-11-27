@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
-// Dentro del bloque expandido se muestran como máximo COTIZ_VISIBLES chips; el resto queda tras un "Ver N más".
-const COTIZ_VISIBLES = 3;
+// Dentro del bloque expandido se muestran como máximo VISIBLES chips; el resto queda tras un "Ver N más".
+const VISIBLES = 3;
 
-// Cotizaciones asociadas a la orden abierta: contador y chips que abren cada cotización.
+// Documentos asociados a la orden abierta (cotizaciones u órdenes de compra): contador y chips que abren cada uno.
+// - titulo: "Cotizaciones Asociadas" / "Órdenes de Compra Asociadas"; ruta: pantalla del documento; tituloChip: "Ver esta cotización".
+// - estadoNavegacion(doc, soloLectura, ordenId): lo que recibe esa pantalla para abrir el documento y volver a la OT.
 // Se monta con key={ordenIdActual}, así vuelve a empezar colapsado al cambiar de orden.
-function OrdenCotizaciones({ cotizaciones, ordenIdActual, soloLectura }) {
+function OrdenDocumentosAsociados({ titulo, documentos: cotizaciones, ruta, tituloChip, estadoNavegacion, ordenIdActual, soloLectura }) {
   const navigate = useNavigate();
   const [mostrarCotizacionesAsociadas, setMostrarCotizacionesAsociadas] = useState(false);
   const [verTodasCotizaciones, setVerTodasCotizaciones] = useState(false);
@@ -20,7 +22,7 @@ function OrdenCotizaciones({ cotizaciones, ordenIdActual, soloLectura }) {
         style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text)', fontWeight: 600, fontSize: '0.8rem', fontFamily: 'inherit' }}
       >
         {mostrarCotizacionesAsociadas ? <ChevronUp size={14} style={{ color: '#B45309', flexShrink: 0 }} /> : <ChevronDown size={14} style={{ color: '#B45309', flexShrink: 0 }} />}
-        Cotizaciones Asociadas
+        {titulo}
         <span style={{
           background: '#B45309', color: 'white', padding: '1px 8px', borderRadius: '10px',
           fontSize: '0.75rem', fontWeight: '700'
@@ -31,10 +33,10 @@ function OrdenCotizaciones({ cotizaciones, ordenIdActual, soloLectura }) {
 
       {mostrarCotizacionesAsociadas && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: '8px', alignItems: 'center' }}>
-          {(verTodasCotizaciones ? cotizaciones : cotizaciones.slice(0, COTIZ_VISIBLES)).map((c) => (
+          {(verTodasCotizaciones ? cotizaciones : cotizaciones.slice(0, VISIBLES)).map((c) => (
             <span key={c.id}
-              onClick={() => navigate('/cotizaciones', { state: { cotizacionId: c.id, cotizacionSoloLectura: soloLectura, volverOrdenId: ordenIdActual, volverOrdenSoloLectura: soloLectura } })}
-              title="Ver esta cotización"
+              onClick={() => navigate(ruta, { state: estadoNavegacion(c, soloLectura, ordenIdActual) })}
+              title={tituloChip}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer',
                 background: 'var(--primary-light)', color: 'var(--primary)',
@@ -45,7 +47,7 @@ function OrdenCotizaciones({ cotizaciones, ordenIdActual, soloLectura }) {
               N° {c.folio}
             </span>
           ))}
-          {cotizaciones.length > COTIZ_VISIBLES && (
+          {cotizaciones.length > VISIBLES && (
             <button
               type="button"
               onClick={() => setVerTodasCotizaciones(!verTodasCotizaciones)}
@@ -54,7 +56,7 @@ function OrdenCotizaciones({ cotizaciones, ordenIdActual, soloLectura }) {
                 color: '#B45309', fontSize: '.75rem', fontWeight: 700, fontFamily: 'inherit'
               }}
             >
-              {verTodasCotizaciones ? 'Ver menos' : `Ver ${cotizaciones.length - COTIZ_VISIBLES} más`}
+              {verTodasCotizaciones ? 'Ver menos' : `Ver ${cotizaciones.length - VISIBLES} más`}
             </button>
           )}
         </div>
@@ -63,4 +65,4 @@ function OrdenCotizaciones({ cotizaciones, ordenIdActual, soloLectura }) {
   );
 }
 
-export default OrdenCotizaciones;
+export default OrdenDocumentosAsociados;
