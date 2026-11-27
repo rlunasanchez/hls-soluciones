@@ -4,6 +4,18 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
+### v2.243: revisión de lo nuevo en otros tamaños de pantalla y navegador del celular — solo local
+
+**Qué se revisó:** Orden de Compra (lista, nueva, editar), la OT (lista con los puntos, formulario con chips, menús Acciones y «Más») en **320, 375, 414, 768, 1024 y 1366 px** (emulación de celular con Chrome) y la anchura de las tablas de OT, Cotizaciones, OC y Clientes entre 769 y 1366 px. 42 vistas medidas (desborde horizontal) y revisadas a ojo. **Se encontraron y corrigieron 4 problemas:**
+
+1. **Encabezado azul de los formularios (OT, OC, Cotización) a 320–375 px:** el título, las insignias («Técnico», «Ejecutivo», contadores, «asociada a OT») y el cierre se apretaban o se salían. Ahora se acomodan en varias líneas (`.of-head` con `flex-wrap`, insignias sin cortar el texto) — `styles/OrdenTrabajo.css`.
+2. **Buscador de cliente/proveedor en el celular:** el campo quedaba recortado («Bús…») por los botones Editar; ahora el campo tiene un ancho mínimo y los botones bajan a la línea siguiente cuando no caben — `OrdenBuscadorCliente.jsx` (lo usan OT, Cotización y OC).
+3. **Tablas entre 769 y 1100 px:** la de OT se cortaba en «Acciones» (ya lo hacía por 5 px a 1024 px y mi columna «Con OC» lo llevó a 64 px; la lista de OC también a 769–800 px). Celdas más compactas en ese rango (`styles/tablas.css`, sobre `.table-wrapper table` por la fuerza de los estilos existentes): ahora las cuatro listas caben sin cortar desde 769 px.
+4. **OT guardada a 320 px:** todo el formulario se ensanchaba ~23 px más que la tarjeta; la columna única usa ahora `minmax(0, 1fr)` en vez de `1fr` (`OrdenTrabajo.css`).
+
+- **Prueba:** tras los arreglos las 42 vistas salen sin desborde horizontal; Cotización en escritorio sin cambios (editar y ver idénticos a la línea base; las otras dos capturas solo difieren por la fecha de hoy); en el celular la Cotización editable queda 32 px más alta porque los botones del buscador bajan de línea (esperado). Build sin errores. **Límite:** es emulación de Chrome, no un teléfono real; conviene mirarlo en el celular del dueño tras publicar.
+- **Cómo era antes y cómo volver:** `git checkout af5f41a -- frontend/src/styles/OrdenTrabajo.css frontend/src/styles/tablas.css frontend/src/components/ordenes/OrdenBuscadorCliente.jsx`.
+
 ### v2.242: «Cotización» y «Orden de Compra» con el color de su módulo en los menús de la OT — solo local
 
 **Qué es:** en el botón «Más» del formulario de la OT y en el menú Acciones de la lista de OT, **Cotización** va en el rosado de su módulo (`#DB2777`) y **Orden de Compra** en el azul del suyo (`#1E40AF`); antes la OC reutilizaba la clase de la cotización y salía rosada. Clase nueva `acciones-item ordencompra` en `styles/tablas.css` (mismo patrón que las demás: color y fondo al pasar el cursor). Verificado en Chrome (colores calculados de ambos menús).
@@ -36,13 +48,13 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### Orden de Compra (v2.235 a v2.242): LISTA PARA PUBLICAR el miércoles 2-dic-2026 — nada está subido
+### Orden de Compra (v2.235 a v2.243): LISTA PARA PUBLICAR el miércoles 2-dic-2026 — nada está subido
 
 **Estado (27-nov-2026; publicación acordada para el miércoles 2-dic-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
 
 **Pruebas hechas:** MySQL (base temporal): API de la OC 47 de 47 y Cotización idéntica a v2.234 (23 respuestas de API, PDF y capturas). **PostgreSQL real (`embedded-postgres`) con el SQL de Neon tal cual está abajo en v2.236:** API de la OC 47 de 47 y Cotización de la nube 23 de 23 idéntica a la de antes del merge. Build y ESLint sin errores. Pantallas probadas en Chrome (escritorio y móvil).
 
-**Resumen de lo que se publica (v2.235 a v2.242):** v2.235 código común (Cotización idéntica); v2.236 OC: tablas, API y SQL de Neon; v2.237 pantalla y PDF de la OC; v2.238 OC desde la OT y limpieza del código; v2.239 chip «Órdenes de Compra Asociadas» en la OT; v2.240 punto «Con OC» en la lista de OT (único cambio de servidor tras v2.236: `routes/ordenes.js`); v2.241 «Ejecutivo: …» en la cabecera de la OC; v2.242 colores de Cotización y OC en los menús de la OT. **Neon: solo el bloque SQL de v2.236** (ya incluye `orden_id` y `orden_numero`).
+**Resumen de lo que se publica (v2.235 a v2.242):** v2.235 código común (Cotización idéntica); v2.236 OC: tablas, API y SQL de Neon; v2.237 pantalla y PDF de la OC; v2.238 OC desde la OT y limpieza del código; v2.239 chip «Órdenes de Compra Asociadas» en la OT; v2.240 punto «Con OC» en la lista de OT (único cambio de servidor tras v2.236: `routes/ordenes.js`); v2.241 «Ejecutivo: …» en la cabecera de la OC; v2.242 colores de Cotización y OC en los menús de la OT; v2.243 revisión en otros tamaños de pantalla y celular (encabezados, buscador, tablas 769–1100 px y OT a 320 px). **Neon: solo el bloque SQL de v2.236** (ya incluye `orden_id` y `orden_numero`).
 
 **Orden para publicar (solo con orden expresa del dueño):**
 1. **Neon:** el dueño corre en el SQL Editor **el bloque SQL de v2.236** (crea `ordenes_compra` y `ordenes_compra_items`; empezar con una línea en blanco y revisar la primera palabra; se puede correr más de una vez). **Antes que nada:** si el código nuevo llega a Render sin las tablas, fallan las ediciones de clientes, contactos y direcciones.

@@ -167,6 +167,29 @@ table tr:last-child td {
   border-bottom: none;
 }
 
+/* Tablet y notebook chico (769 a 1100 px): celdas más compactas para que la tabla quepa sin cortar la columna Acciones.
+   Usa .table-wrapper table (mayor fuerza que las reglas de .table-wrapper th/td de clientes-componentes.css). */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .table-wrapper table th,
+  .table-wrapper table td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .table-wrapper table th {
+    letter-spacing: 0.2px;
+  }
+  .table-wrapper table td {
+    max-width: 130px;
+  }
+}
+
+/* Tablet vertical (769 a 850 px): aún más compactas. */
+@media (min-width: 769px) and (max-width: 850px) {
+  .table-wrapper table td {
+    max-width: 96px;
+  }
+}
+
 .table-btn {
   display: inline-flex;
   align-items: center;

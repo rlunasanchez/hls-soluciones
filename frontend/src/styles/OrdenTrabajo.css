@@ -2,6 +2,11 @@
 .of-wrap table{table-layout:fixed}
 .of-head{background:var(--gradient);padding:8px 16px;display:flex;align-items:center;justify-content:space-between}
 .of-head h2{color:white;margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+/* Pantallas angostas: el título, las insignias (técnico, ejecutivo, contadores) y el cierre se acomodan en varias líneas en vez de apretarse o salirse. */
+.of-head{flex-wrap:wrap;gap:6px 10px}
+.of-head h2{flex-wrap:wrap}
+.of-head>div{flex-wrap:wrap;justify-content:flex-end}
+.of-head span{white-space:nowrap}
 .of-head-close{background:rgba(255,255,255,0.2);border:none;border-radius:6px;padding:5px;cursor:pointer;color:white;display:flex}
 .of-form{padding:6px;display:grid;grid-template-columns:1fr;gap:4px}
 .of-col-full{grid-column:1/-1}
@@ -63,7 +68,7 @@
 .of-btn-a:focus-visible,.of-btn-p:focus-visible,.of-btn-c:focus-visible,.of-head-close:focus-visible,.of-ins-del:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(12,74,140,.15)}
 .of-sub{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:2px}
 @media(max-width:768px){.of-r3,.of-r2,.of-grid,.of-ins{grid-template-columns:1fr}.of-form{padding:8px;gap:6px}.of-f input,.of-f select,.of-f textarea{padding:10px 12px;font-size:.9rem;min-height:44px}.of-sub{flex-direction:column}.of-sub button{width:100%;justify-content:center;min-height:44px}.of-head-row{flex-direction:column;align-items:stretch;gap:6px}.of-head-row .of-st{min-width:0}.of-head-row .of-grid{grid-template-columns:1fr 1fr;gap:8px;width:100%}.of-head-row .of-grid input[type="date"]{width:100%;max-width:none}.of-head-row .of-f-inline{flex-direction:column;align-items:stretch}.of-head-row .of-f-inline input{max-width:none;flex:1;width:100%}.of-head-row .of-dates{width:100%;justify-content:flex-start}}
-@media(max-width:1100px){.of-cols,.of-cols-cot{grid-template-columns:1fr;grid-template-rows:auto}.of-col-left,.of-col-right{grid-column:1;grid-row:auto}.of-col-left{order:1}.of-col-right{order:2}}
+@media(max-width:1100px){.of-cols,.of-cols-cot{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.of-col-left,.of-col-right{grid-column:1;grid-row:auto}.of-col-left{order:1}.of-col-right{order:2}}
 
 /* Vista tabla - mayúsculas */
 .table-wrapper th { text-align: center; }
