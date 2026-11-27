@@ -14,7 +14,7 @@ Idioma de trabajo: **español**. Respuestas directas y breves; hacer solo lo que
 | Órdenes de Trabajo (OT) | Completo (PDF de Orden de Servicio, adjuntos imagen/PDF) |
 | Cotizaciones (PDF con folio) | Completo, adaptado como la OT en v2.209: cliente Empresa/Persona, contacto y dirección con los mismos componentes y vínculos, todo en tablas (`cotizacion_items`, montos en columnas), PDF al estilo de la OT. Pendiente: listado en el servidor (hoy carga hasta 10.000 y filtra en el navegador) |
 | Usuarios (admin / técnico) | Completo |
-| Orden de Compra | **Lista para publicar, sin subir (v2.235 a v2.238, 27-nov-2026):** formato de la cotización, proveedor = cliente Empresa, se crea también desde la OT; portada y probada en PostgreSQL; plan en `NOTAS-ORDEN-COMPRA.md` y pasos de publicación en `CAMBIOS.md` («LISTA PARA PUBLICAR»). Respaldo previo: etiquetas `respaldo-antes-orden-compra` y `respaldo-nube-antes-orden-compra` |
+| Orden de Compra | **Lista para publicar, sin subir (v2.235 a v2.239, 27-nov-2026):** formato de la cotización, proveedor = cliente Empresa, se crea también desde la OT (con chip «Órdenes de Compra Asociadas» en la OT); portada y probada en PostgreSQL; plan en `NOTAS-ORDEN-COMPRA.md` y pasos de publicación en `CAMBIOS.md` («LISTA PARA PUBLICAR»). Respaldo previo: etiquetas `respaldo-antes-orden-compra` y `respaldo-nube-antes-orden-compra` |
 | Informes | **Página vacía** (ver `BASE_DATOS_ANTIGUA.md` para el modelo del sistema original) |
 
 ## 2. Ramas y despliegue (leer antes de hacer `git push`)

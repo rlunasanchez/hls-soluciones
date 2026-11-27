@@ -4,7 +4,16 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
-### Orden de Compra (v2.235 a v2.238): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
+### v2.239: chip «Órdenes de Compra Asociadas» dentro de la OT — solo local
+
+**Qué es:** completa la Orden de Compra desde la OT (v2.238). En el formulario de la OT, junto al chip «Cotizaciones Asociadas», aparece **«Órdenes de Compra Asociadas»** con su contador (se despliega; hasta 3 chips y «Ver N más»); cada chip «N° 1075» abre esa OC (Ver o Editar según el modo de la OT) y al cerrar o guardar **vuelve a la OT**. La cabecera azul de la OT suma «Órdenes de compra: N». Solo frontend; el servidor ya tenía el filtro `?orden_id=` (v2.238).
+
+- **Código:** el chip de cotizaciones se generalizó: `components/ordenes/OrdenDocumentosAsociados.jsx` (un chip de cualquier documento) y `OrdenAsociados.jsx` (los dos chips), con `hooks/useAsociadosDeOrden.js` (cotizaciones y órdenes de compra de la OT). Reemplazan a `OrdenCotizaciones.jsx` y `useCotizacionesDeOrden.js` (borrados); `OrdenTrabajo.jsx` sigue en 384 líneas.
+- **Prueba (MySQL, Chrome):** una OT con 4 OC y 1 cotización asociadas muestra los dos chips con su contador; el chip de OC abre «Editar Orden de Compra · asociada a OT N° 02800» y Cancelar vuelve a la OT; el chip de cotización sigue abriendo la cotización. ESLint (`no-undef`) y build sin errores.
+- **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
+- **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
+
+### Orden de Compra (v2.235 a v2.239): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
 
 **Estado (27-nov-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
 
