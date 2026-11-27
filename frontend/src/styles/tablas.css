@@ -241,6 +241,8 @@ table tr:last-child td {
 .acciones-item.ot:hover { background: #6366f1; color: #fff; }
 .acciones-item.cotizacion { color: #DB2777; }
 .acciones-item.cotizacion:hover { background: #DB2777; color: #fff; }
+.acciones-item.ordencompra { color: #1E40AF; }
+.acciones-item.ordencompra:hover { background: #1E40AF; color: #fff; }
 .acciones-item.informe { color: #EA580C; }
 .acciones-item.informe:hover { background: #EA580C; color: #fff; }
 .acciones-item.reset { color: var(--warning); }

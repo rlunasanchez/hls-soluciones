@@ -4,6 +4,12 @@
 
 (Las versiones v2.231 a v2.234, de este día, están más abajo bajo la fecha anterior.)
 
+### v2.242: «Cotización» y «Orden de Compra» con el color de su módulo en los menús de la OT — solo local
+
+**Qué es:** en el botón «Más» del formulario de la OT y en el menú Acciones de la lista de OT, **Cotización** va en el rosado de su módulo (`#DB2777`) y **Orden de Compra** en el azul del suyo (`#1E40AF`); antes la OC reutilizaba la clase de la cotización y salía rosada. Clase nueva `acciones-item ordencompra` en `styles/tablas.css` (mismo patrón que las demás: color y fondo al pasar el cursor). Verificado en Chrome (colores calculados de ambos menús).
+
+- **Cómo era antes y cómo volver:** `git checkout 05f37bc -- frontend/src/styles/tablas.css frontend/src/components/ordenes/OrdenAcciones.jsx frontend/src/components/ordenes/OrdenFormAcciones.jsx`.
+
 ### v2.241: la cabecera de la Orden de Compra muestra quién la hizo — solo local
 
 **Qué es:** en la franja azul del formulario de la OC (nueva, ver y editar) aparece, a la derecha, **«Ejecutivo: Nombre Apellido»** (quien la creó), igual que la OT muestra «Técnico: …». Una OC nueva muestra al usuario logueado; una guardada muestra el ejecutivo que quedó guardado.
@@ -30,7 +36,7 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### Orden de Compra (v2.235 a v2.241): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
+### Orden de Compra (v2.235 a v2.242): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
 
 **Estado (27-nov-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
 
