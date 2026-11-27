@@ -74,8 +74,8 @@ function OrdenBuscadorCliente({
           {!readOnly && botonesEditarCliente}
         </div>
       ) : (
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-          <div ref={clienteDropdownRef} style={{ position: 'relative', flex: 1 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'flex-start' }}>
+          <div ref={clienteDropdownRef} style={{ position: 'relative', flex: '1 1 180px', minWidth: 0 }}>
           <input
             type="text"
             className="ot-search bc-input"
