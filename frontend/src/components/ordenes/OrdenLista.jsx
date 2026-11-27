@@ -116,6 +116,7 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                   <th>Técnico</th>
                   <th>Estado</th>
                   <th className="col-cot-dot" title="Tiene cotizaciones asociadas">Cotizado</th>
+                  <th className="col-cot-dot" title="Tiene órdenes de compra asociadas">Con OC</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -148,6 +149,14 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                         />
                       )}
                     </td>
+                    <td className="col-cot-dot" data-label="Orden de Compra">
+                      {orden.ordenes_compra_count > 0 && (
+                        <span
+                          className="oc-dot"
+                          title={`${orden.ordenes_compra_count} orden(es) de compra asociada(s)`}
+                        />
+                      )}
+                    </td>
                     <td data-label="Acciones">
                       <OrdenAcciones
                         orden={orden}
@@ -175,6 +184,12 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                       <span
                         className="cot-dot"
                         title={`${orden.cotizaciones_count} cotización(es) asociada(s)`}
+                      />
+                    )}
+                    {orden.ordenes_compra_count > 0 && (
+                      <span
+                        className="oc-dot"
+                        title={`${orden.ordenes_compra_count} orden(es) de compra asociada(s)`}
                       />
                     )}
                   </span>
