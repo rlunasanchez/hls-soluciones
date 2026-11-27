@@ -36,11 +36,13 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### Orden de Compra (v2.235 a v2.242): LISTA PARA PUBLICAR la semana del 30-nov-2026 — nada está subido
+### Orden de Compra (v2.235 a v2.242): LISTA PARA PUBLICAR el miércoles 2-dic-2026 — nada está subido
 
-**Estado (27-nov-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
+**Estado (27-nov-2026; publicación acordada para el miércoles 2-dic-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
 
 **Pruebas hechas:** MySQL (base temporal): API de la OC 47 de 47 y Cotización idéntica a v2.234 (23 respuestas de API, PDF y capturas). **PostgreSQL real (`embedded-postgres`) con el SQL de Neon tal cual está abajo en v2.236:** API de la OC 47 de 47 y Cotización de la nube 23 de 23 idéntica a la de antes del merge. Build y ESLint sin errores. Pantallas probadas en Chrome (escritorio y móvil).
+
+**Resumen de lo que se publica (v2.235 a v2.242):** v2.235 código común (Cotización idéntica); v2.236 OC: tablas, API y SQL de Neon; v2.237 pantalla y PDF de la OC; v2.238 OC desde la OT y limpieza del código; v2.239 chip «Órdenes de Compra Asociadas» en la OT; v2.240 punto «Con OC» en la lista de OT (único cambio de servidor tras v2.236: `routes/ordenes.js`); v2.241 «Ejecutivo: …» en la cabecera de la OC; v2.242 colores de Cotización y OC en los menús de la OT. **Neon: solo el bloque SQL de v2.236** (ya incluye `orden_id` y `orden_numero`).
 
 **Orden para publicar (solo con orden expresa del dueño):**
 1. **Neon:** el dueño corre en el SQL Editor **el bloque SQL de v2.236** (crea `ordenes_compra` y `ordenes_compra_items`; empezar con una línea en blanco y revisar la primera palabra; se puede correr más de una vez). **Antes que nada:** si el código nuevo llega a Render sin las tablas, fallan las ediciones de clientes, contactos y direcciones.
