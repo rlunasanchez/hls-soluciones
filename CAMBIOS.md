@@ -48,6 +48,11 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
+### v2.252: orden de «Favor facturar a» en el PDF de la OC — solo local
+
+**Qué cambia:** el recuadro **«Favor facturar a»** ahora va así, sin líneas: **RUT** con la **razón social al lado**; abajo el **giro**; abajo la **dirección** (la de HLS ya incluye la ciudad: «Garcia Reyes 55-F, Santiago»); y abajo el **email** con el **teléfono al lado**. Antes iba todo en una columna (RUT, nombre, dirección, giro, ciudad, email, teléfono). La etiqueta «Nombre» pasa a «Razón social» y la «Ciudad» ya no sale aparte (está en la dirección). Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
+- **Cómo volver:** `git checkout 99de385 -- frontend/src/utils/ordenCompraDoc.js`.
+
 ### v2.251: «Favor facturar a» de la OC con los datos uno bajo el otro y sin líneas — publicada el 2-dic-2026
 
 **Qué cambia:** en el recuadro **«Favor facturar a»** del PDF de la OC, los datos (RUT, nombre, dirección, giro, ciudad, email y teléfono) van **en una sola columna, uno bajo el otro**, y **sin la línea** bajo cada valor (antes iban de a dos por fila con línea). El recuadro y su ubicación junto a los totales no cambian. Solo CSS en `utils/ordenCompraDoc.js` (`.facturar .grid`, `.facturar .f .v`). Verificado con un PDF real: cabe en la hoja.
