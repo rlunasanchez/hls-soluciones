@@ -3,10 +3,9 @@
 // una empresa): las columnas se llaman igual que en la cotización para reutilizar los vínculos con los mantenedores.
 // Los datos de quien compra (HLS) son siempre los mismos y no se guardan: salen de frontend/src/utils/empresa.js.
 // Este archivo es idéntico en `main` (MySQL) y en `deploy/cloud` (PostgreSQL).
-import { tal, texto, CAMPOS_TERCERO, CAMPOS_EJECUTIVO, CAMPOS_MONTOS, armarInsert, armarUpdate } from "./documentoComercial.js";
+import { tal, texto, CAMPOS_TERCERO, CAMPOS_EJECUTIVO, CAMPOS_MONTOS } from "./documentoComercial.js";
 
-export const ESTADOS = ["PENDIENTE", "APROBADA", "RECIBIDA", "ANULADA"];
-export const TIPOS_COMPRA = ["AFECTA", "EXENTA"];
+const ESTADOS = ["PENDIENTE", "APROBADA", "RECIBIDA", "ANULADA"];
 
 const estado = (v) => (ESTADOS.includes(v) ? v : "PENDIENTE");
 const tipoCompra = (v) => (v === "EXENTA" ? "EXENTA" : "AFECTA");
@@ -30,7 +29,3 @@ export const CAMPOS = [
   ["orden_id", "ordenId", texto],
   ["orden_numero", "ordenNumero", texto],
 ];
-
-// INSERT de una orden de compra nueva (el folio va primero) y UPDATE de una existente. Devuelven { sql, params }.
-export const armarInsertOrdenCompra = (body, folio) => armarInsert("ordenes_compra", CAMPOS, body, folio);
-export const armarUpdateOrdenCompra = (body, id) => armarUpdate("ordenes_compra", CAMPOS, body, id);

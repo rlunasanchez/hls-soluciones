@@ -53,6 +53,16 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
+### v2.256: auditoría de código y limpieza (menús unificados, código sin uso borrado) — solo local
+
+**Qué se hizo:** auditoría de tamaño, duplicación y código sin usar, y la limpieza que salió de ella. **No cambia nada de lo que ve el usuario.**
+- **Auditoría:** ningún archivo pasa de ~400 líneas (el mayor: `OrdenTrabajo.jsx` 384). La OC propia son 466 líneas en 14 archivos; las piezas comunes de documentos 1.194; la cotización 345 (copiarla habría sumado unas 1.150 líneas para la OC). Ningún nombre sin definir (ESLint `no-undef` y `react/jsx-no-undef`: 0 errores) y el build compila.
+- **Menús «Acciones» unificados:** la lógica de abrir, cerrar al hacer clic fuera y posicionar el desplegable estaba **copiada idéntica en 7 componentes** (Cliente, Contacto, Dirección, Equipo, OT, el «Más» de la OT y el común de Cotización/OC). Ahora vive en un solo hook, `hooks/useMenuFlotante.js` (38 líneas); los 7 menús bajaron de 481 a 303 líneas. Para un menú nuevo basta usar el hook.
+- **Código sin usar borrado (servidor):** `armarInsertCotizacion`, `armarUpdateCotizacion`, `armarInsertOrdenCompra`, `armarUpdateOrdenCompra` (las reemplazó la fábrica de rutas) y la lista `TIPOS_COMPRA` del servidor; `ESTADOS` quedó privada.
+- **Prueba:** build y ESLint sin errores; las rutas del servidor cargan; **42 de 42 pruebas** de los 7 menús en un DOM simulado (abre, cierra fuera, ejecuta la opción y se cierra, alterna) y el bloque reemplazado era idéntico byte a byte en las 7 copias. No se probó en el navegador real.
+- **Pendiente menor (no tocado):** los hooks `useCotizacionDesdeNavegacion` y `useOrdenCompraDesdeNavegacion` (30 líneas cada uno) se parecen, pero tienen reglas distintas; 4 avisos antiguos de variables sin usar (`ordenes` en `OrdenTrabajo.jsx`, `adjuntosAntiguos` en `validarOrden.js`, `label` y `_delCatalogo`).
+- **Cómo volver:** `git revert` del commit de v2.256.
+
 ### v2.255: «Favor facturar a» de la OC vuelve a como estaba en v2.253 — publicada el 2-dic-2026
 
 **Qué cambia:** a pedido del dueño, el recuadro **«Favor facturar a»** del PDF de la OC se devuelve a la versión anterior a v2.254: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, sin líneas y con las segundas columnas alineadas. Se deja de usar la columna única con poca separación de v2.254. La web tuvo v2.254 hasta esta publicación.
