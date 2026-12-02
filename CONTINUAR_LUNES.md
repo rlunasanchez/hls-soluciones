@@ -4,6 +4,15 @@ Este archivo resume dónde quedó el trabajo al terminar el jueves 26-nov-2026 (
 
 **Frase para retomar:** "Lee AGENTS.md, CAMBIOS.md y CONTINUAR_LUNES.md; seguimos con …"
 
+## 0b. IDEA PARA LA PRÓXIMA SEMANA: Calendario en el inicio (consulta del 2-dic-2026, sin construir)
+
+El dueño preguntó si se puede agregar un **calendario en español al inicio** del programa (sección «Calendario» en `Home`). **No se tocó código**; solo se conversó. Para retomarlo:
+- **Librería recomendada:** `react-big-calendar` (compatible con React 18; español con `date-fns` o `moment` y la propiedad `messages` para Hoy, Anterior, Siguiente, Mes, Semana, Día, Agenda). Alternativas vistas: FullCalendar (más pesada, vistas por técnico de pago), Schedule-X, `react-calendar` (solo selector de fecha, no sirve para eventos) y un calendario propio de mes con CSS (sin dependencias, pero hay que programar la vista de agenda y el celular).
+- **Qué mostraría (primera versión, sin tabla nueva ni SQL):** de la OT, el ingreso, el término y la entrega (`fecha_ingreso`, `fecha_termino`, `fecha_entrega`; solo las que tengan la fecha llenada); de cotizaciones y OC, el «válido hasta» (`fecha_valido_hasta`). Cada etiqueta con el color de su módulo (OT naranja `--warning`, cotización `#DB2777`, OC `#1E40AF`), con el texto «Entrega · OT 02800 · Cliente» y un clic que abre el documento (se puede reutilizar el estado de navegación que ya usan los chips «Asociadas»).
+- **Diseño acordado:** Mes en escritorio y vista «Agenda» (lista por día) en celular; el servidor entrega solo el mes visible (endpoint nuevo, filtrado por rango de fechas, con tope, como los listados); código repartido (componente, hook y una consulta), colores del sistema (no fijos), y probar antes en local.
+- **Lo que NO haría la primera versión:** crear citas o recordatorios propios, enviar avisos, mostrar fechas no llenadas ni mover documentos arrastrando. Si se quieren citas propias hay que sumar una tabla nueva (y su SQL en Neon) y una pantalla para crearlas.
+- **Pendiente de confirmar con el dueño:** qué fechas mostrar y si quiere citas propias. También se redactó un texto para explicárselo al cliente (en el historial de la conversación del 2-dic-2026).
+
 ## 0a. NUEVO TRABAJO: Orden de Compra (27-nov-2026) — leer `NOTAS-ORDEN-COMPRA.md` — PUBLICADA EL 2-DIC-2026 (falta probarla en la web)
 
 El dueño pidió construir la **Orden de Compra** con el formato de la cotización (pantalla y PDF), siempre a una empresa (proveedor = cliente tipo Empresa) y con los datos de HLS fijos (solo cambia el ejecutivo). El plan fue aprobado; el diseño, las imágenes de referencia y los pasos están en `NOTAS-ORDEN-COMPRA.md`.
