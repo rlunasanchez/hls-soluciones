@@ -48,6 +48,13 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
+### v2.245: los PDF de OT, cotización y Orden de Compra salen en MAYÚSCULAS (salvo los correos) — solo local
+
+**Qué cambia:** en los tres PDF todo lo que el usuario escribe (cliente, contacto, dirección, glosa/comentario, SKU, detalle y descripción de los ítems, averías, observaciones, insumos, etc.) se imprime en mayúscula, **también lo guardado antes en minúscula**. Los **correos** (cliente, contacto y ejecutivo) se muestran exactamente como se escribieron. Los datos fijos de HLS del encabezado y los textos legales no cambian.
+- **Cómo:** una sola regla CSS en la base común de los PDF: `pdfEstilos.js` (`.f .v`, `.txt`, `.chip` en mayúscula; `.f .v.email` sin transformar) y `pdfDocumento.js` (celdas de la tabla de ítems); `pdfHelpers.campo` marca con la clase `email` los campos cuya etiqueta lleva «mail». Es solo presentación: no cambia lo guardado en la base.
+- **Prueba:** PDF real de una OC con datos en minúscula (cliente, contacto, dirección, comentario, ítem y descripción salen en mayúscula; `CValdes@brother.cl` y `felipe@hls.cl` quedan tal cual). **No se vieron aún** los PDF de la OT y de la cotización en pantalla (comparten la misma regla).
+- **Cómo volver:** `git checkout e39ebf0 -- frontend/src/utils/pdfEstilos.js frontend/src/utils/pdfHelpers.js frontend/src/utils/pdfDocumento.js`.
+
 ### v2.244: la Orden de Compra creada desde la OT lleva el cliente de la OT como proveedor — publicada el 2-dic-2026
 
 **Qué cambia:** al usar «Orden de Compra» en el menú de una OT, el formulario ahora trae, además de los insumos y el comentario, **el cliente de la OT cargado como proveedor**: razón social, RUT, fono principal, email, **contacto** (nombre, cargo, fono, email) y **dirección** (dirección, ciudad, comuna), con sus vínculos (`cliente_id`, `contacto_id`, `direccion_id`). El proveedor queda elegido igual que en la cotización y se puede cambiar con el buscador. **Antes** (v2.238) esos datos no viajaban porque el cliente de la OT es quien pidió el servicio; el dueño pidió que viajen (el mismo registro puede ser cliente y proveedor, como Brother International de Chile).

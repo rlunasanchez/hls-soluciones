@@ -57,4 +57,8 @@ img.logo { max-width: 100%; max-height: 100%; object-fit: contain; }
 .f .v.num { font-variant-numeric: tabular-nums; }
 
 .sub { margin-top: 2.5mm; font-size: 6pt; text-transform: uppercase; letter-spacing: .06em; color: #6B7280; }
+
+/* Todo lo que se escribe en el sistema sale en MAYÚSCULAS en el PDF (también lo guardado antes en minúscula), salvo los correos. */
+.f .v, .txt, .chip { text-transform: uppercase; }
+.f .v.email { text-transform: none; }
 `;
