@@ -1,5 +1,5 @@
 import { toUpper } from "./helpers";
-import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, formularioAPayload } from "./documentoFormato";
+import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroDesdeOrden, formularioAPayload } from "./documentoFormato";
 
 // Formato del formulario de la cotización. Lo común a los documentos comerciales (ítems, cliente, contacto, dirección, ejecutivo y el
 // payload) está en documentoFormato.js; aquí queda lo propio de la cotización: sus fechas, condición, glosa y la OT asociada.
@@ -34,21 +34,7 @@ export function cotizacionAFormulario(c, tipoCliente) {
 export function formularioDesdeOrden(base, orden, cliente) {
   return {
     ...base,
-    clienteId: orden.cliente_id || cliente?.id || null,
-    clienteTipo: orden.cliente_tipo === "PERSONA" ? "PERSONA" : "EMPRESA",
-    cliente: toUpper(orden.cliente || ""),
-    rut: orden.rut || cliente?.rut || "",
-    email: orden.email || cliente?.email || "",
-    fonoPrincipal: orden.fono_principal || cliente?.telefono || "",
-    contacto: toUpper(orden.contacto || ""),
-    emailContacto: orden.email_contacto || "",
-    fonoContacto: orden.fono_contacto || "",
-    cargoContacto: toUpper(orden.cargo_contacto || ""),
-    contactoId: orden.contacto_id || null,
-    direccion: toUpper(orden.direccion || ""),
-    ciudad: toUpper(orden.ciudad || ""),
-    comuna: toUpper(orden.comuna || ""),
-    direccionId: orden.direccion_id || null,
+    ...terceroDesdeOrden(orden, cliente),
     ordenId: orden.id,
     ordenNumero: orden.numero_orden || ""
   };

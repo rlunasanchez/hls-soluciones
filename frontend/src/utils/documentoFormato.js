@@ -1,5 +1,5 @@
 import { EMPRESA } from "./empresa";
-import { parseToken } from "./helpers";
+import { parseToken, toUpper } from "./helpers";
 
 // Formato del formulario común a los documentos comerciales (Cotización y Orden de Compra). El formulario usa los mismos nombres que
 // la OT para el cliente (o proveedor), el contacto y la dirección (cliente, rut, email, fonoPrincipal, contacto, direccion…), así se
@@ -69,6 +69,26 @@ export const terceroAFormulario = (c, tipoCliente) => ({
   ejecutivo: c.ejecutivo || "",
   ejecutivoFono: c.ejecutivo_fono || "",
   ejecutivoEmail: c.ejecutivo_email || ""
+});
+
+// Cliente, contacto y dirección de una OT -> campos del formulario (la cotización los lleva como cliente y la orden de compra como
+// proveedor). `cliente` es el cliente del mantenedor (si existe) y completa RUT, email y fono cuando la OT no los trae.
+export const terceroDesdeOrden = (orden, cliente) => ({
+  clienteId: orden.cliente_id || cliente?.id || null,
+  clienteTipo: orden.cliente_tipo === "PERSONA" ? "PERSONA" : "EMPRESA",
+  cliente: toUpper(orden.cliente || ""),
+  rut: orden.rut || cliente?.rut || "",
+  email: orden.email || cliente?.email || "",
+  fonoPrincipal: orden.fono_principal || cliente?.telefono || "",
+  contacto: toUpper(orden.contacto || ""),
+  emailContacto: orden.email_contacto || "",
+  fonoContacto: orden.fono_contacto || "",
+  cargoContacto: toUpper(orden.cargo_contacto || ""),
+  contactoId: orden.contacto_id || null,
+  direccion: toUpper(orden.direccion || ""),
+  ciudad: toUpper(orden.ciudad || ""),
+  comuna: toUpper(orden.comuna || ""),
+  direccionId: orden.direccion_id || null
 });
 
 // Formulario -> lo que espera el servidor. El formulario ya usa los nombres de la OT, así que viaja tal cual; el servidor enlaza el
