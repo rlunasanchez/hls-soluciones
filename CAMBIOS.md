@@ -48,7 +48,7 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### v2.244: la Orden de Compra creada desde la OT lleva el cliente de la OT como proveedor — solo local (sin publicar)
+### v2.244: la Orden de Compra creada desde la OT lleva el cliente de la OT como proveedor — publicada el 2-dic-2026
 
 **Qué cambia:** al usar «Orden de Compra» en el menú de una OT, el formulario ahora trae, además de los insumos y el comentario, **el cliente de la OT cargado como proveedor**: razón social, RUT, fono principal, email, **contacto** (nombre, cargo, fono, email) y **dirección** (dirección, ciudad, comuna), con sus vínculos (`cliente_id`, `contacto_id`, `direccion_id`). El proveedor queda elegido igual que en la cotización y se puede cambiar con el buscador. **Antes** (v2.238) esos datos no viajaban porque el cliente de la OT es quien pidió el servicio; el dueño pidió que viajen (el mismo registro puede ser cliente y proveedor, como Brother International de Chile).
 - **Regla:** el proveedor es siempre una empresa, así que si el cliente de la OT es una **Persona** esos datos no viajan (se elige el proveedor con el buscador); los insumos y el comentario sí.
