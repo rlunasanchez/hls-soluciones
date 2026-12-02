@@ -48,7 +48,7 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### v2.246: misma letra y tamaño en los tres PDF (estandarizar) — solo local
+### v2.246: misma letra y tamaño en los tres PDF (estandarizar) — publicada el 2-dic-2026
 
 **Qué cambia:** todo lo que se escribe usa **la misma letra a 9 pt** en la Orden de Servicio, la Cotización y la Orden de Compra. Ya compartían la familia de letra; se igualaron los tamaños: textos largos de la OT (falla, informe técnico, observaciones) de 8,5 a **9 pt**, cápsulas de insumos de 7,5 a **9 pt**, y en cotización y OC el **SKU** y la **descripción** del ítem de 7,5 a **9 pt** (se siguen distinguiendo por el color gris). No cambian los títulos, las etiquetas, el recuadro «ORDEN DE COMPRA», las leyendas ni los textos legales (jerarquía propia).
 - **Archivos:** `pdfEstilos.js` (comentario del estándar), `pdfDocumento.js`, `ordenServicioDoc.js`.
@@ -56,7 +56,7 @@
 - **Pendiente a decidir:** el nombre del técnico en la firma de la OT se imprime «Felipe Caceres» (capitalizado), no en mayúscula; se dejó así.
 - **Cómo volver:** `git checkout 9a707ab -- frontend/src/utils/pdfEstilos.js frontend/src/utils/pdfDocumento.js frontend/src/utils/ordenServicioDoc.js`.
 
-### v2.245: los PDF de OT, cotización y Orden de Compra salen en MAYÚSCULAS (salvo los correos) — solo local
+### v2.245: los PDF de OT, cotización y Orden de Compra salen en MAYÚSCULAS (salvo los correos) — publicada el 2-dic-2026
 
 **Qué cambia:** en los tres PDF todo lo que el usuario escribe (cliente, contacto, dirección, glosa/comentario, SKU, detalle y descripción de los ítems, averías, observaciones, insumos, etc.) se imprime en mayúscula, **también lo guardado antes en minúscula**. Los **correos** (cliente, contacto y ejecutivo) se muestran exactamente como se escribieron. Los datos fijos de HLS del encabezado y los textos legales no cambian.
 - **Cómo:** una sola regla CSS en la base común de los PDF: `pdfEstilos.js` (`.f .v`, `.txt`, `.chip` en mayúscula; `.f .v.email` sin transformar) y `pdfDocumento.js` (celdas de la tabla de ítems); `pdfHelpers.campo` marca con la clase `email` los campos cuya etiqueta lleva «mail». Es solo presentación: no cambia lo guardado en la base.
