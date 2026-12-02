@@ -53,9 +53,9 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
-### v2.255: «Favor facturar a» de la OC vuelve a como estaba en v2.253 — solo local
+### v2.255: «Favor facturar a» de la OC vuelve a como estaba en v2.253 — publicada el 2-dic-2026
 
-**Qué cambia:** a pedido del dueño, el recuadro **«Favor facturar a»** del PDF de la OC se devuelve a la versión anterior a v2.254: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, sin líneas y con las segundas columnas alineadas. Se deja de usar la columna única con poca separación de v2.254. **La web todavía tiene v2.254** hasta que se publique esto.
+**Qué cambia:** a pedido del dueño, el recuadro **«Favor facturar a»** del PDF de la OC se devuelve a la versión anterior a v2.254: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, sin líneas y con las segundas columnas alineadas. Se deja de usar la columna única con poca separación de v2.254. La web tuvo v2.254 hasta esta publicación.
 - **Cómo volver a v2.254:** `git checkout c2e6fba -- frontend/src/utils/ordenCompraDoc.js`.
 
 ### v2.254: «Favor facturar a» de la OC en una sola columna, con poca separación — publicada el 2-dic-2026
