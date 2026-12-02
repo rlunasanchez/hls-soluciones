@@ -48,10 +48,15 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### v2.253: «Favor facturar a» de la OC con la Ciudad otra vez como campo — solo local
+### v2.253: «Favor facturar a» de la OC con la Ciudad otra vez como campo — publicada el 2-dic-2026 (reemplazada por v2.254)
 
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
+
+### v2.254: «Favor facturar a» de la OC en una sola columna, con poca separación — publicada el 2-dic-2026
+
+**Qué cambia:** el recuadro **«Favor facturar a»** del PDF de la OC lleva los mismos datos (RUT, razón social, giro, dirección, ciudad, email y teléfono) **uno bajo el otro**, sin líneas y con **mucha menos separación vertical** entre campos (espacio entre filas de 0,3 mm y etiqueta más pegada a su valor). Reemplaza el orden en dos columnas de v2.252/v2.253. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
+- **Cómo volver:** `git checkout 4566680 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.253).
 
 ### v2.252: orden de «Favor facturar a» en el PDF de la OC — publicada el 2-dic-2026
 

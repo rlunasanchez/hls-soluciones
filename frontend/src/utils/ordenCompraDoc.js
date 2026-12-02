@@ -25,9 +25,9 @@ table.items th:nth-child(7), table.items td:nth-child(7) { width: 20mm; }
 .sin-linea .f .v { border-bottom: 0; padding-bottom: 0; }
 /* «Favor facturar a» dentro de un recuadro cerrado, con el mismo borde y esquinas de las demás tarjetas. */
 .facturar { flex: 1 1 auto; box-shadow: 0 0 0 .4pt #64748B; border-radius: 7pt; padding: 2.2mm 4mm; break-inside: avoid; }
-/* Sin líneas. Orden: RUT con la razón social al lado; Giro; Dirección con la Ciudad al lado; Email con el teléfono al lado. */
-.facturar .grid { grid-template-columns: 1fr; row-gap: 1.2mm; margin-bottom: 1.2mm; }
-.facturar .grid.fac-2, .facturar .grid.fac-dir { grid-template-columns: 1.2fr 1.8fr; column-gap: 4mm; }
+/* Los datos van uno bajo el otro, sin líneas y con poca separación entre cada uno. */
+.facturar .grid { grid-template-columns: 1fr; row-gap: .3mm; }
+.facturar .f .l { line-height: 1.1; }
 .facturar .f .v { border-bottom: 0; padding-bottom: 0; }
 .facturar .sub { margin: 0 0 1.5mm; font-weight: 700; color: #0C4A8C; }
 `;
@@ -92,18 +92,12 @@ export function generarHtmlOrdenCompra(oc) {
     <div class="pie-tabla">
       <div class="facturar">
         <div class="sub">Favor facturar a:</div>
-        <div class="grid fac-2">
+        <div class="grid">
           ${campo("RUT", EMPRESA_RUT, true)}
           ${campo("Razón social", EMPRESA_RAZON_SOCIAL)}
-        </div>
-        <div class="grid">
           ${campo("Giro", EMPRESA_GIRO)}
-        </div>
-        <div class="grid fac-dir">
           ${campo("Dirección", EMPRESA.direccion.split(",")[0].trim())}
           ${campo("Ciudad", EMPRESA_CIUDAD)}
-        </div>
-        <div class="grid fac-2">
           ${campo("Email", EMPRESA.email)}
           ${campo("Teléfono", EMPRESA.fono, true)}
         </div>
