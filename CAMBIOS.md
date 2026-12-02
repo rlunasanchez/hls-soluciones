@@ -48,7 +48,9 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### Orden de Compra (v2.235 a v2.243): LISTA PARA PUBLICAR el miércoles 2-dic-2026 — nada está subido
+### Orden de Compra (v2.235 a v2.243): PUBLICADA el miércoles 2-dic-2026
+
+**Publicado:** SQL de Neon corrido por el dueño (36 y 11 columnas verificadas), `deploy/cloud` `b5bbcb0` (Render; `/api/ordenes-compra` responde 401, no 404) y `main` `fd58e14` (Vercel, Production). Falta que el dueño pruebe en la web con registros nuevos (ver la lista de abajo). Lo que sigue describía el plan previo a publicar.
 
 **Estado (27-nov-2026; publicación acordada para el miércoles 2-dic-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
 
