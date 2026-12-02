@@ -48,7 +48,7 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### v2.251: «Favor facturar a» de la OC con los datos uno bajo el otro y sin líneas — solo local
+### v2.251: «Favor facturar a» de la OC con los datos uno bajo el otro y sin líneas — publicada el 2-dic-2026
 
 **Qué cambia:** en el recuadro **«Favor facturar a»** del PDF de la OC, los datos (RUT, nombre, dirección, giro, ciudad, email y teléfono) van **en una sola columna, uno bajo el otro**, y **sin la línea** bajo cada valor (antes iban de a dos por fila con línea). El recuadro y su ubicación junto a los totales no cambian. Solo CSS en `utils/ordenCompraDoc.js` (`.facturar .grid`, `.facturar .f .v`). Verificado con un PDF real: cabe en la hoja.
 - **Cómo volver:** `git checkout ab8df85 -- frontend/src/utils/ordenCompraDoc.js`.
