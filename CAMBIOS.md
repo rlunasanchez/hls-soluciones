@@ -48,7 +48,7 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### v2.249: fono y correo del proveedor lado a lado en el PDF de la OC — solo local
+### v2.249: fono y correo del proveedor lado a lado en el PDF de la OC — publicada el 2-dic-2026
 
 **Qué cambia:** en la tarjeta **Proveedor** del PDF de la Orden de Compra, el **Fono** y el **Email** van en la misma fila (el correo con más ancho que el fono) en vez de uno bajo el otro; el resto de la tarjeta no cambia. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 33b02b5 -- frontend/src/utils/ordenCompraDoc.js`.
