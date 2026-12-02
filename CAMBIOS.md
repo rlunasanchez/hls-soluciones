@@ -48,7 +48,17 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### Orden de Compra (v2.235 a v2.243): LISTA PARA PUBLICAR el miércoles 2-dic-2026 — nada está subido
+### v2.244: la Orden de Compra creada desde la OT lleva el cliente de la OT como proveedor — publicada el 2-dic-2026
+
+**Qué cambia:** al usar «Orden de Compra» en el menú de una OT, el formulario ahora trae, además de los insumos y el comentario, **el cliente de la OT cargado como proveedor**: razón social, RUT, fono principal, email, **contacto** (nombre, cargo, fono, email) y **dirección** (dirección, ciudad, comuna), con sus vínculos (`cliente_id`, `contacto_id`, `direccion_id`). El proveedor queda elegido igual que en la cotización y se puede cambiar con el buscador. **Antes** (v2.238) esos datos no viajaban porque el cliente de la OT es quien pidió el servicio; el dueño pidió que viajen (el mismo registro puede ser cliente y proveedor, como Brother International de Chile).
+- **Regla:** el proveedor es siempre una empresa, así que si el cliente de la OT es una **Persona** esos datos no viajan (se elige el proveedor con el buscador); los insumos y el comentario sí.
+- **Código:** `terceroDesdeOrden` en `utils/documentoFormato.js` (la usan cotización y OC; la cotización da el mismo resultado de siempre), `formularioDesdeOrden(base, orden, cliente)` en `ordenCompraFormato.js` y `useOrdenCompraDesdeNavegacion.js` (busca el cliente con `clienteDeOrden`). Solo frontend; sin SQL.
+- **Prueba:** build sin errores; la función con una OT de empresa (Brother) devuelve todos los datos y con una Persona no carga proveedor. **No se probó en pantalla**: falta crear una OC desde una OT en el navegador (el entorno de pruebas de esta sesión ya no estaba disponible).
+- **Cómo volver:** `git checkout 0449047 -- frontend/src`.
+
+### Orden de Compra (v2.235 a v2.243): PUBLICADA el miércoles 2-dic-2026
+
+**Publicado:** SQL de Neon corrido por el dueño (36 y 11 columnas verificadas), `deploy/cloud` `b5bbcb0` (Render; `/api/ordenes-compra` responde 401, no 404) y `main` `fd58e14` (Vercel, Production). Falta que el dueño pruebe en la web con registros nuevos (ver la lista de abajo). Lo que sigue describía el plan previo a publicar.
 
 **Estado (27-nov-2026; publicación acordada para el miércoles 2-dic-2026):** todo está en **commits locales de las dos ramas**; no se hizo `git push` de ninguna rama (solo se subieron las etiquetas de respaldo). `main` tiene el MySQL y `deploy/cloud` (rama de la nube) tiene el mismo código con el servidor portado a PostgreSQL y **ya fusionado con `main`**.
 

@@ -4,7 +4,7 @@ Este archivo resume dónde quedó el trabajo al terminar el jueves 26-nov-2026 (
 
 **Frase para retomar:** "Lee AGENTS.md, CAMBIOS.md y CONTINUAR_LUNES.md; seguimos con …"
 
-## 0a. NUEVO TRABAJO: Orden de Compra (27-nov-2026) — leer `NOTAS-ORDEN-COMPRA.md` — SE PUBLICA EL MIÉRCOLES 2-DIC-2026
+## 0a. NUEVO TRABAJO: Orden de Compra (27-nov-2026) — leer `NOTAS-ORDEN-COMPRA.md` — PUBLICADA EL 2-DIC-2026 (falta probarla en la web)
 
 El dueño pidió construir la **Orden de Compra** con el formato de la cotización (pantalla y PDF), siempre a una empresa (proveedor = cliente tipo Empresa) y con los datos de HLS fijos (solo cambia el ejecutivo). El plan fue aprobado; el diseño, las imágenes de referencia y los pasos están en `NOTAS-ORDEN-COMPRA.md`.
 - **Paso 0 hecho:** punto de restauración con las etiquetas `respaldo-antes-orden-compra` (`main` `e3a1ce4`) y `respaldo-nube-antes-orden-compra` (`deploy/cloud` `4faf8ef`); cómo volver en `CAMBIOS.md` («Punto de restauración antes de la Orden de Compra»).

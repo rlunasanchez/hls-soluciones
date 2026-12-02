@@ -1,5 +1,5 @@
 import { toUpper } from "./helpers";
-import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, formularioAPayload } from "./documentoFormato";
+import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroDesdeOrden, formularioAPayload } from "./documentoFormato";
 
 // Formato del formulario de la Orden de Compra. Lo común a los documentos comerciales (cliente = proveedor, contacto, dirección,
 // ejecutivo, ítems y payload) está en documentoFormato.js; aquí queda lo propio de la OC: estado, centro de costo, tipo de compra
@@ -46,15 +46,17 @@ export const ordenCompraAFormulario = (c, tipoCliente) => ({
   ordenNumero: c.orden_numero || ""
 });
 
-// Orden de compra que se crea desde una OT (menú de la OT): queda asociada a ella (ordenId). Viajan los datos de la OT que sirven
-// para comprar: sus insumos como ítems (uno por insumo, cantidad 1) y, en el comentario, la OT y el equipo. El proveedor, el contacto y la
-// dirección NO viajan: el cliente de la OT es quien pidió el servicio, no a quien se le compra; se elige con el buscador.
-export function formularioDesdeOrden(base, orden) {
+// Orden de compra que se crea desde una OT (menú de la OT): queda asociada a ella (ordenId). Viajan los datos de la OT: el cliente
+// con su RUT, fono, email, contacto y dirección pasan a ser el proveedor (se puede cambiar con el buscador; el proveedor es siempre una
+// empresa, así que un cliente Persona no viaja), sus insumos como ítems (uno por insumo, cantidad 1) y, en el comentario, la OT y el equipo.
+export function formularioDesdeOrden(base, orden, cliente) {
+  const proveedor = orden.cliente_tipo === "PERSONA" ? {} : terceroDesdeOrden(orden, cliente);
   const insumos = Array.from({ length: 12 }, (_, i) => String(orden[`insumo${i + 1}`] || "").trim()).filter(Boolean);
   const equipo = [orden.equipo, orden.marca, orden.modelo].map((v) => String(v || "").trim()).filter(Boolean).join(" ");
   const numero = String(orden.numero_orden || "");
   return {
     ...base,
+    ...proveedor,
     glosa: toUpper(`SOLICITUD PARA OT N° ${numero.split("-").pop() || numero}${equipo ? ` · ${equipo}` : ""}`),
     items: insumos.length ? insumos.map((nombre) => itemOC({ detalle: toUpper(nombre) })) : base.items,
     ordenId: orden.id,
