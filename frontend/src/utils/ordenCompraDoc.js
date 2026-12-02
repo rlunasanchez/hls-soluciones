@@ -13,7 +13,8 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}
 .caja-oc .t { font-size: 10pt; font-weight: 800; letter-spacing: .04em; color: #0C4A8C; }
 .caja-oc .n { font-size: 11pt; font-weight: 800; color: #111827; font-variant-numeric: tabular-nums; }
 .caja-oc .r { font-size: 7.5pt; color: #6B7280; margin-top: .6mm; }
-.dos { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; }
+/* La división entre «Ejecutivo comprador» y «Proveedor» va 2 cm más a la izquierda que el centro: el proveedor gana ese ancho. */
+.dos { display: grid; grid-template-columns: calc(50% - 22mm) 1fr; column-gap: 4mm; }
 .grid-1 { grid-template-columns: 1fr; }
 /* Con la columna «Uni.» (7 columnas): SKU, Detalle, Cant., Uni., Neto, Desc., Total. */
 table.items th:nth-child(4), table.items td:nth-child(4) { width: 14mm; }
