@@ -20,6 +20,8 @@ table.items th:nth-child(4), table.items td:nth-child(4) { width: 14mm; }
 table.items th:nth-child(5), table.items td:nth-child(5) { width: 18mm; }
 table.items th:nth-child(6), table.items td:nth-child(6) { width: 14mm; }
 table.items th:nth-child(7), table.items td:nth-child(7) { width: 20mm; }
+/* «Otros datos» sin la línea bajo cada valor. */
+.sin-linea .f .v { border-bottom: 0; padding-bottom: 0; }
 /* «Favor facturar a» dentro de un recuadro cerrado, con el mismo borde y esquinas de las demás tarjetas. */
 .facturar { flex: 1 1 auto; box-shadow: 0 0 0 .4pt #64748B; border-radius: 7pt; padding: 2.2mm 4mm; break-inside: avoid; }
 .facturar .grid { grid-template-columns: 1fr 1fr; }
@@ -65,7 +67,7 @@ export function generarHtmlOrdenCompra(oc) {
     </section>
   </div>
 
-  <section class="sec">
+  <section class="sec sin-linea">
     ${h2("Otros datos")}
     <div class="grid grid-3">
       ${campo("Estado del documento", mayusculaInicial(oc.estado))}
