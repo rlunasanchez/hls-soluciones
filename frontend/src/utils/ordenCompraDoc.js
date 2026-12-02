@@ -1,7 +1,7 @@
 // Generador del documento "Orden de Compra" (HTML listo para imprimir/guardar como PDF). Función pura: no toca el DOM ni React.
 // Mismo estilo que la Cotización (cotizacionDoc.js): comparten pdfEstilos.js, pdfHelpers.js y los bloques de pdfDocumento.js.
 // El comprador (HLS) es siempre el mismo (utils/empresa.js); el proveedor es el «cliente» de la orden (siempre una empresa).
-import { EMPRESA, EMPRESA_RUT, EMPRESA_RAZON_SOCIAL, EMPRESA_GIRO } from "./empresa";
+import { EMPRESA, EMPRESA_RUT, EMPRESA_RAZON_SOCIAL, EMPRESA_GIRO, EMPRESA_CIUDAD } from "./empresa";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2, unir } from "./pdfHelpers";
 import { ESTILOS_ITEMS, documentoHtml, cabeceraEmpresa, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
@@ -25,9 +25,9 @@ table.items th:nth-child(7), table.items td:nth-child(7) { width: 20mm; }
 .sin-linea .f .v { border-bottom: 0; padding-bottom: 0; }
 /* «Favor facturar a» dentro de un recuadro cerrado, con el mismo borde y esquinas de las demás tarjetas. */
 .facturar { flex: 1 1 auto; box-shadow: 0 0 0 .4pt #64748B; border-radius: 7pt; padding: 2.2mm 4mm; break-inside: avoid; }
-/* Sin líneas. Orden: RUT con la razón social al lado; Giro; Dirección; Email con el teléfono al lado. */
+/* Sin líneas. Orden: RUT con la razón social al lado; Giro; Dirección con la Ciudad al lado; Email con el teléfono al lado. */
 .facturar .grid { grid-template-columns: 1fr; row-gap: 1.2mm; margin-bottom: 1.2mm; }
-.facturar .grid.fac-2 { grid-template-columns: 1fr 2fr; column-gap: 4mm; }
+.facturar .grid.fac-2, .facturar .grid.fac-dir { grid-template-columns: 1.2fr 1.8fr; column-gap: 4mm; }
 .facturar .f .v { border-bottom: 0; padding-bottom: 0; }
 .facturar .sub { margin: 0 0 1.5mm; font-weight: 700; color: #0C4A8C; }
 `;
@@ -98,7 +98,10 @@ export function generarHtmlOrdenCompra(oc) {
         </div>
         <div class="grid">
           ${campo("Giro", EMPRESA_GIRO)}
-          ${campo("Dirección", EMPRESA.direccion)}
+        </div>
+        <div class="grid fac-dir">
+          ${campo("Dirección", EMPRESA.direccion.split(",")[0].trim())}
+          ${campo("Ciudad", EMPRESA_CIUDAD)}
         </div>
         <div class="grid fac-2">
           ${campo("Email", EMPRESA.email)}
