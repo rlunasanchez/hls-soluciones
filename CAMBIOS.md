@@ -48,7 +48,7 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### v2.250: división Ejecutivo comprador / Proveedor 2 cm a la izquierda en el PDF de la OC — solo local
+### v2.250: división Ejecutivo comprador / Proveedor 2 cm a la izquierda en el PDF de la OC — publicada el 2-dic-2026
 
 **Qué cambia:** en el PDF de la Orden de Compra, la división entre las tarjetas **Ejecutivo comprador** y **Proveedor** se corrió **2 cm a la izquierda** del centro: «Ejecutivo comprador» queda 2 cm más angosta y «Proveedor» 2 cm más ancha (columnas `calc(50% - 22mm) 1fr` en `.dos`, `utils/ordenCompraDoc.js`). Verificado con un PDF real: caben el fono y el correo del ejecutivo.
 - **Cómo volver:** `git checkout 53d2122 -- frontend/src/utils/ordenCompraDoc.js` (o poner `1fr 1fr` en `.dos`).
