@@ -48,7 +48,7 @@
 - **Pendiente (opcional, no pedido):** punto «Con OC» en la lista de OT (como el de «Cotizado»).
 - **Cómo era antes y cómo volver:** antes la OT solo mostraba el chip de cotizaciones. `git checkout 8ce6b76 -- frontend/src` y borrar los 3 archivos nuevos de arriba.
 
-### v2.247: «Favor facturar a» de la OC en un recuadro cerrado — solo local
+### v2.247: «Favor facturar a» de la OC en un recuadro cerrado — publicada el 2-dic-2026
 
 **Qué cambia:** en el PDF de la Orden de Compra, el bloque **«Favor facturar a»** (datos fijos de HLS) queda dentro de un **recuadro cerrado**, con el mismo borde y esquinas redondeadas de las demás tarjetas, en el mismo lugar (a la izquierda de los totales, dentro de «Detalle»). Antes era texto suelto sin borde. Solo CSS: `.facturar` en `utils/ordenCompraDoc.js`. Verificado con un PDF real (cabe en una hoja y queda alineado con los totales).
 - **Cómo volver:** `git checkout a78e9e6 -- frontend/src/utils/ordenCompraDoc.js`.
