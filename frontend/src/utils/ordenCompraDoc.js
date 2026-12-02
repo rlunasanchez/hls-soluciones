@@ -25,7 +25,9 @@ table.items th:nth-child(7), table.items td:nth-child(7) { width: 20mm; }
 .sin-linea .f .v { border-bottom: 0; padding-bottom: 0; }
 /* «Favor facturar a» dentro de un recuadro cerrado, con el mismo borde y esquinas de las demás tarjetas. */
 .facturar { flex: 1 1 auto; box-shadow: 0 0 0 .4pt #64748B; border-radius: 7pt; padding: 2.2mm 4mm; break-inside: avoid; }
-.facturar .grid { grid-template-columns: 1fr 1fr; }
+/* Los datos van uno bajo el otro, sin líneas. */
+.facturar .grid { grid-template-columns: 1fr; row-gap: 1.2mm; }
+.facturar .f .v { border-bottom: 0; padding-bottom: 0; }
 .facturar .sub { margin: 0 0 1.5mm; font-weight: 700; color: #0C4A8C; }
 `;
 
