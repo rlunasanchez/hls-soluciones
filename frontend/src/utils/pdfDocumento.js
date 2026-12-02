@@ -17,9 +17,10 @@ table.items th:nth-child(5), table.items td:nth-child(5) { width: 16mm; }
 table.items th:nth-child(6), table.items td:nth-child(6) { width: 20mm; }
 table.items td { padding: 2mm; border-bottom: .5pt solid #E2E8F0; vertical-align: top; overflow-wrap: anywhere; }
 table.items td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-table.items td.sku { color: #6B7280; font-size: 7.5pt; word-break: break-all; }
+table.items td.sku { color: #6B7280; word-break: break-all; }
 table.items td.detalle { font-weight: 600; color: #111827; white-space: pre-wrap; }
-table.items td.detalle .descripcion { margin-top: .8mm; font-weight: 400; font-size: 7.5pt; color: #4B5563; }
+table.items td { text-transform: uppercase; }
+table.items td.detalle .descripcion { margin-top: .8mm; font-weight: 400; color: #4B5563; }
 
 .pie-tabla { display: flex; gap: 6mm; margin-top: 3mm; }
 .totales { flex: 0 0 55mm; }

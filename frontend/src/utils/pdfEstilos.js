@@ -57,4 +57,10 @@ img.logo { max-width: 100%; max-height: 100%; object-fit: contain; }
 .f .v.num { font-variant-numeric: tabular-nums; }
 
 .sub { margin-top: 2.5mm; font-size: 6pt; text-transform: uppercase; letter-spacing: .06em; color: #6B7280; }
+
+/* ESTÁNDAR: todo lo que se escribe (datos, textos largos, insumos, SKU, detalle y descripción de los ítems, cantidades y montos) usa la misma
+   letra a 9 pt en los tres PDF (Orden de Servicio, Cotización y Orden de Compra); el SKU y la descripción solo se distinguen por el color gris.
+   Todo lo que se escribe en el sistema sale en MAYÚSCULAS en el PDF (también lo guardado antes en minúscula), salvo los correos. */
+.f .v, .txt, .chip { text-transform: uppercase; }
+.f .v.email { text-transform: none; }
 `;

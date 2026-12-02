@@ -80,10 +80,10 @@ const ESTILOS = `${ESTILOS_COMUNES}
 .emitida { margin: 2pt 0 0; font-size: 7pt; color: #6B7280; }
 .garantia-chip { display: inline-block; margin-left: 8pt; background: #0C4A8C; border-radius: 999px; padding: 2pt 9pt; font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #fff; vertical-align: middle; }
 .chips { margin-top: .8mm; }
-.chip { display: inline-block; max-width: 100%; overflow-wrap: anywhere; background: #E8F1FB; border: .5pt solid rgba(12,74,140,.15); border-radius: 999px; padding: 1.5pt 7pt; font-size: 7.5pt; font-weight: 600; color: #0C4A8C; margin: 0 3pt 2pt 0; }
-.txt { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; font-size: 8.5pt; orphans: 3; widows: 3; }
+.chip { display: inline-block; max-width: 100%; overflow-wrap: anywhere; background: #E8F1FB; border: .5pt solid rgba(12,74,140,.15); border-radius: 999px; padding: 1.5pt 7pt; font-size: 9pt; font-weight: 600; color: #0C4A8C; margin: 0 3pt 2pt 0; }
+.txt { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; font-size: 9pt; orphans: 3; widows: 3; }
 .sec-grande { padding: 5mm 4mm 4.5mm; }
-.txt-grande { font-size: 8.5pt; line-height: 1.6; min-height: 18mm; }
+.txt-grande { font-size: 9pt; line-height: 1.6; min-height: 18mm; }
 .pie { margin-top: auto; padding-top: 2.5mm; break-inside: avoid; border-top: .5pt solid #CBD5E1; }
 .firmas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14mm; }
 .firma-linea { border-top: .5pt solid #9CA3AF; width: 60mm; margin-top: 7mm; padding-top: 1.5mm; text-align: center; }

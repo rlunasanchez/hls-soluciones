@@ -15,8 +15,9 @@ export const fecha = (v) => {
 
 // Campo de la grilla "label arriba, valor abajo". Si no hay valor, no se
 // imprime nada: así los campos vacíos desaparecen solos y la grilla se recompone.
+// Los correos (etiqueta con «mail») llevan la clase `email`: el PDF pasa a mayúscula lo que se escribe (ver pdfEstilos.js) salvo los correos.
 export const campo = (label, valor, numerico = false) => (
-  valor ? `<div class="f"><span class="l">${esc(label)}</span><span class="v${numerico ? " num" : ""}">${esc(valor)}</span></div>` : ""
+  valor ? `<div class="f"><span class="l">${esc(label)}</span><span class="v${numerico ? " num" : ""}${/mail/i.test(label) ? " email" : ""}">${esc(valor)}</span></div>` : ""
 );
 
 export const h2 = (titulo, extraHtml = "") => (
