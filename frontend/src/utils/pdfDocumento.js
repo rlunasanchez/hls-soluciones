@@ -10,7 +10,7 @@ export const ESTILOS_ITEMS = `
 table.items { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1mm; }
 table.items thead th { text-align: left; font-size: 7pt; text-transform: uppercase; letter-spacing: .06em; color: #6B7280; border-bottom: 1pt solid #0C4A8C; padding: 2mm 2mm 1.5mm; }
 table.items thead th.num { text-align: right; }
-table.items th:nth-child(1), table.items td:nth-child(1) { width: 22mm; }
+table.items th:nth-child(1), table.items td:nth-child(1) { width: 30mm; }   /* SKU: caben 12 caracteres */
 table.items th:nth-child(3), table.items td:nth-child(3) { width: 12mm; }
 table.items th:nth-child(4), table.items td:nth-child(4) { width: 18mm; }
 table.items th:nth-child(5), table.items td:nth-child(5) { width: 16mm; }

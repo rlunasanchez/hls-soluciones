@@ -58,6 +58,15 @@
 **Qué cambia:** en el PDF del Informe Técnico, el sello automático quedaba pegado a la línea de la firma; ahora flota unos 6 mm por encima (`.firma .sello-pos`, `top: -34mm`, y el bloque de firma baja 4 mm). Solo CSS en `utils/informeDoc.js`. Si se quiere más cerca o más lejos, se cambia ese `top`.
 - **Cómo volver:** `git checkout 35c3acf -- frontend/src/utils/informeDoc.js`.
 
+### v2.262: SKU de 12 caracteres, Descuento angosto y RUT del proveedor como campo propio — solo local
+
+**Qué cambia** (frontend, sin servidor ni SQL):
+- **SKU de 12 caracteres visibles** en el formulario de la cotización y de la OC (ancho de 70 a 128 px, `DocItemCard.jsx`) y **en todos los PDF con SKU** (cotización y OC, que comparten `tablaItems`: columna de 22 a 30 mm en `pdfDocumento.js`). No se limita lo que se escribe (la base admite 100). Un SKU de 12 a 13 caracteres normales se ve completo; 12 letras muy anchas seguidas (WWWWWWWWWWWW) se parten en dos líneas.
+- **Descuento más angosto** (de 78 a 58 px): cabe «100» y el «%» con un pequeño espacio al lado, y la etiqueta «Descuento» sigue completa. Medido en Chrome: sin texto recortado.
+- **OC, tarjeta Proveedor del PDF:** el RUT pasa a ser un campo propio con su etiqueta «RUT» arriba, al lado de la razón social, y desaparece el punto «·» que los unía (`ordenCompraDoc.js`).
+- **Prueba:** Chrome (cotización y OC en 1366, 768 y 375 px: 24 comprobaciones del SKU completo y sin desborde) y PDF reales; build y ESLint sin errores.
+- **Cómo volver:** `git checkout b42cd34 -- frontend/src/components/comunes/DocItemCard.jsx frontend/src/utils/pdfDocumento.js frontend/src/utils/ordenCompraDoc.js`.
+
 ### Informes Técnicos (v2.257 a v2.261): PUBLICADOS el 3-dic-2026
 
 **Estado (3-dic-2026): PUBLICADO.** El dueño corrió el SQL en Neon (la tabla `informes_tecnicos` tiene **35 columnas**: las 33 de la definición más `fecha_creacion` y `fecha_actualizacion`), se subió `deploy/cloud` (Render) y luego `main` (Vercel), con las etiquetas `respaldo-antes-informes` y `respaldo-nube-antes-informes`. Falta que el dueño pruebe con registros nuevos en la web. Lo que sigue describe el plan previo a publicar.

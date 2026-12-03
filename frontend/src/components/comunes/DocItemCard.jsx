@@ -15,7 +15,8 @@ function DocItemCard({ item, idx, soloLectura, conUnidad, actualizar, quitar }) 
         <span style={{ flex: "0 0 18px", alignSelf: "flex-end", paddingBottom: 4, textAlign: "center", fontSize: ".8rem", fontWeight: 700, color: "var(--primary)" }}>
           {idx + 1}
         </span>
-        <div className="of-f" style={{ flex: "0 0 70px" }}>
+        {/* SKU con ancho para 12 caracteres visibles */}
+        <div className="of-f" style={{ flex: "0 0 128px" }}>
           <label>SKU</label>
           <input type="text" value={item.sku} onChange={(e) => actualizar(idx, "sku", e.target.value)} disabled={soloLectura} />
         </div>
@@ -58,7 +59,8 @@ function DocItemCard({ item, idx, soloLectura, conUnidad, actualizar, quitar }) 
           <label>Neto</label>
           <input type="text" inputMode="numeric" value={clpInput(item.neto)} onChange={(e) => actualizar(idx, "neto", soloDigitos(e.target.value))} disabled={soloLectura} />
         </div>
-        <div className="of-f" style={{ flex: "0 0 78px", position: "relative" }}>
+        {/* Descuento angosto: lo justo para «100%» con un pequeño espacio al lado */}
+        <div className="of-f" style={{ flex: "0 0 58px", position: "relative" }}>
           <label>Descuento</label>
           <input
             type="text"
