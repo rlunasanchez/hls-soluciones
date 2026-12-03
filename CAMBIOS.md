@@ -53,7 +53,7 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
-### v2.256: auditoría de código y limpieza (menús unificados, código sin uso borrado) — solo local
+### v2.256: auditoría de código y limpieza (menús unificados, código sin uso borrado) — publicada el 3-dic-2026
 
 **Qué se hizo:** auditoría de tamaño, duplicación y código sin usar, y la limpieza que salió de ella. **No cambia nada de lo que ve el usuario.**
 - **Auditoría:** ningún archivo pasa de ~400 líneas (el mayor: `OrdenTrabajo.jsx` 384). La OC propia son 466 líneas en 14 archivos; las piezas comunes de documentos 1.194; la cotización 345 (copiarla habría sumado unas 1.150 líneas para la OC). Ningún nombre sin definir (ESLint `no-undef` y `react/jsx-no-undef`: 0 errores) y el build compila.
