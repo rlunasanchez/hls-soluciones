@@ -53,6 +53,22 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
+### Informes Técnicos (v2.257 a v2.260): LISTA PARA PUBLICAR — nada está subido
+
+**Estado (3-dic-2026):** todo está en **commits locales de las dos ramas** (`main` y `deploy/cloud`, ya fusionadas y con el servidor portado a PostgreSQL); no se hizo `git push` (las etiquetas `respaldo-antes-informes` y `respaldo-nube-antes-informes` también son solo locales).
+
+**Resumen:** v2.257 fábrica de rutas con ítems opcionales (Cotización y OC idénticas); v2.258 backend (tabla `informes_tecnicos`, API `/api/informes`, sincronización con los mantenedores); v2.259 pantalla y PDF tipo carta con sello automático; v2.260 flujo desde la OT (botón, chip «Informes Asociados», punto en la lista). El informe **solo se crea desde la OT**, lleva el cliente (empresa o persona) con su contacto y dirección y los 9 datos de la OT, y la conclusión la escribe el usuario.
+
+**Pruebas hechas:** MySQL (base temporal): API de informes 39 de 39, Cotización y OC idénticas (36 respuestas), recorrido en Chrome 30 de 30 (sin «Nuevo» suelto, los 9 datos viajan, guarda y vuelve a la OT, chip, punto, «Más» del formulario, sin desborde a 320/375/768/1024 px, sin errores de JavaScript) y PDF real con el sello; los PDF de OC, cotización y OT no cambian. **PostgreSQL real (`embedded-postgres`) con el SQL de Neon tal cual está en v2.258:** API de informes 39 de 39, Cotización y OC de la nube idénticas (36 respuestas antes y después del merge) y la consulta `informes_count` correcta. Build y ESLint (`no-undef`) sin errores.
+
+**Orden para publicar (solo con orden expresa del dueño):**
+1. **Neon:** el dueño corre en el SQL Editor **el bloque SQL de v2.258** (crea `informes_tecnicos`; empezar con una línea en blanco y revisar la primera palabra; se puede correr más de una vez). **Antes que nada:** si el código llega a Render sin la tabla, fallan las ediciones de clientes, contactos y direcciones y el listado de OT.
+2. `git push origin deploy/cloud` (Render) y comprobar que despliegue (`/api/informes` debe dar 401, no 404).
+3. `git push origin main` (Vercel). Subir también las etiquetas: `git push origin respaldo-antes-informes respaldo-nube-antes-informes`.
+4. Probar en la web con **registros nuevos**: desde una OT usar Acciones → Informe, escribir la conclusión, guardar, abrir el PDF y revisar el sello; ver el chip y el punto en la OT; editar el cliente y comprobar que el informe se actualiza; mirar en el celular.
+
+**Si algo no gusta:** etiquetas `respaldo-antes-informes` (`main`, `2edd096`) y `respaldo-nube-antes-informes` (`deploy/cloud`, `a5b6ea4`); cada versión tiene su «cómo volver».
+
 ### v2.260: Informes Técnicos desde la OT (botón, chip «Informes Asociados» y punto en la lista) — solo local
 
 **Qué es:** el informe se crea **solo desde la OT** (no hay «nuevo informe» suelto). En el menú **Acciones** de la lista de OT (ya existía «Informe») y en el menú **«Más» del formulario de la OT** (nuevo) se elige **Informe**: abre el informe con los datos de esa OT y, al guardar o cancelar, vuelve a la OT. En la OT aparece el chip **«Informes Asociados»** (cada «N° 1» abre ese informe), el contador **«Informes: N»** en la cabecera azul y, en la lista de OT, el punto naranja de la columna **«Informe»** (color del módulo, `inf-dot`).
