@@ -37,6 +37,12 @@ export const CAMPOS_EJECUTIVO = [
   ["ejecutivo_email", "ejecutivoEmail", texto],
 ];
 
+// Guía de despacho y factura: se escriben en la OT y viajan (se copian) a la cotización, la orden de compra y el informe.
+export const CAMPOS_GUIA_FACTURA = [
+  ["guia", "guia", texto],
+  ["factura", "factura", texto],
+];
+
 // Los montos los calcula el servidor a partir de los ítems (utils/cotizacionTotales.js).
 export const CAMPOS_MONTOS = [
   ["neto", "neto", tal],

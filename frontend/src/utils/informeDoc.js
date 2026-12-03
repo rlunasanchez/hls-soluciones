@@ -53,6 +53,8 @@ export function generarHtmlInforme(inf) {
       ${fila("Contador de páginas", inf.contador_paginas)}
       ${fila("Nivel de tinta", inf.nivel_tinta)}
       ${fila("Ingreso", fecha(inf.fecha_ingreso))}
+      ${fila("Guía", inf.guia)}
+      ${fila("Factura", inf.factura)}
       ${fila("Falla reportada", inf.falla)}
     </div>
     ${String(inf.conclusion || "").trim() ? `<div class="conclusion">${esc(inf.conclusion)}</div>` : ""}

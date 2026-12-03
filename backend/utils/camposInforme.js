@@ -3,7 +3,7 @@
 // creada desde una OT: guarda una copia (snapshot) del cliente (empresa o persona) con su contacto y dirección y de los 9 datos
 // de la OT que lleva: equipo, marca, modelo, serie, nivel de tinta, contador de páginas, N° de OT, fecha de ingreso y falla.
 // No tiene ítems ni montos. Este archivo es idéntico en `main` (MySQL) y en `deploy/cloud` (PostgreSQL).
-import { tal, texto, CAMPOS_TERCERO, CAMPOS_EJECUTIVO } from "./documentoComercial.js";
+import { tal, texto, CAMPOS_TERCERO, CAMPOS_EJECUTIVO, CAMPOS_GUIA_FACTURA } from "./documentoComercial.js";
 
 export const CAMPOS = [
   ["fecha_emision", "fechaEmision", tal],
@@ -19,6 +19,7 @@ export const CAMPOS = [
   ["falla", "falla", texto],
   ["conclusion", "conclusion", texto],
   ...CAMPOS_EJECUTIVO,
+  ...CAMPOS_GUIA_FACTURA,
   ["orden_id", "ordenId", texto],
   ["orden_numero", "ordenNumero", texto],
 ];

@@ -98,6 +98,8 @@ export function generarHtmlCotizacion(cot) {
         ${CONDICIONES_COTIZACION.map((t) => `<p>${esc(t)}</p>`).join("")}
         <div class="grid cond-pie">
           ${campo("Condición", cot.condicion)}
+          ${campo("Guía", cot.guia, true)}
+          ${campo("Factura", cot.factura, true)}
         </div>
       </div>
       ${bloqueTotales(cot)}

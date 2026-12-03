@@ -67,6 +67,24 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
+### v2.268: campos Guía y Factura en la OT, que viajan a Cotización, Orden de Compra e Informe — solo local (falta el SQL de Neon)
+
+**Qué cambia (pedido del dueño):**
+- **OT:** dos campos nuevos, **Guía** y **Factura** (texto en mayúsculas, hasta 30 caracteres), en la fila del buscador de equipo, al lado del botón; el botón «Registrar en Equipos» pasó a decir solo **«Registrar»** para ganar espacio (mismo ancho de fila; en móvil quedan debajo del buscador). Sin título: llevan el nombre como texto de ayuda y como tooltip. Salen en el PDF de la OT (en «Datos de Equipo»).
+- **Viajan al crear desde la OT** (se copian, y después se pueden corregir en cada documento): **Cotización** y **Orden de Compra** (dos campos en «Ejecutivo y Condiciones», componente común `DocEjecutivoCondiciones`; en la OC también cuando el proveedor es Persona) e **Informe técnico** (en «Datos del equipo»). Salen en los cuatro PDF: OT, cotización (junto a la Condición), OC («Otros datos») e informe (dentro de «En revisión efectuada a:», entre Ingreso y Falla reportada). Si están vacíos no se imprime nada.
+- **Base de datos:** columnas `guia` y `factura` (`VARCHAR(30)`) en `ordenes_trabajo`, `cotizaciones`, `ordenes_compra` e `informes_tecnicos` (en `crear_tablas.sql`). Backend: `CAMPOS_GUIA_FACTURA` en `utils/documentoComercial.js` (compartido por los tres documentos) y dos líneas en `utils/camposOrden.js`. **El listado de la OT (`GET /api/ordenes`) también las trae** (sin eso, crear un documento o el PDF desde el menú «Acciones» de la lista salía sin Guía ni Factura; la prueba lo detectó). Frontend: `guiaFacturaDeOrden` en `utils/documentoFormato.js`; nueva clase `of-col-23` (columnas 2 y 3 de la fila; en móvil una columna) en `styles/OrdenTrabajo.css`.
+- **Prueba (MySQL temporal + Chrome):** 16 comprobaciones en pantalla (OT con los campos en la misma línea del buscador, escribir en mayúsculas y guardar, Cotización, OC e Informe reciben los datos desde el menú de la lista, el informe se guarda con ellos, móvil sin scroll horizontal, sin errores de JavaScript); API de cotización y OC: crear, editar y vaciar; los 4 PDF imprimen los datos y no imprimen nada si están vacíos; build y ESLint sin errores nuevos.
+- **Neon — lo corre el dueño en el SQL Editor** (línea en blanco al inicio; repetible). **Va ANTES de publicar** `deploy/cloud` (sin las columnas, guardar una OT daría error 500):
+```sql
+
+ALTER TABLE ordenes_trabajo ADD COLUMN IF NOT EXISTS guia VARCHAR(30), ADD COLUMN IF NOT EXISTS factura VARCHAR(30);
+ALTER TABLE cotizaciones ADD COLUMN IF NOT EXISTS guia VARCHAR(30), ADD COLUMN IF NOT EXISTS factura VARCHAR(30);
+ALTER TABLE ordenes_compra ADD COLUMN IF NOT EXISTS guia VARCHAR(30), ADD COLUMN IF NOT EXISTS factura VARCHAR(30);
+ALTER TABLE informes_tecnicos ADD COLUMN IF NOT EXISTS guia VARCHAR(30), ADD COLUMN IF NOT EXISTS factura VARCHAR(30);
+```
+- **MySQL local del dueño:** las 8 columnas ya se agregaron (4 de `guia` y 4 de `factura`) con un `ALTER TABLE ... ADD COLUMN` comprobando antes que no existieran.
+- **Cómo volver:** `git revert` del commit de la versión. Las columnas pueden quedarse sin uso (ver «Cómo eliminar un campo» más arriba).
+
 ### v2.267: auditoría de consultas de Orden de Compra e Informes — publicada el 4-dic-2026 (SQL de Neon ya corrido por el dueño)
 
 **Alcance:** backend (MySQL en `main`, portado a PostgreSQL en `deploy/cloud`) y SQL de índices para Neon. Mismo criterio de la auditoría de v2.223 a v2.225.

@@ -152,6 +152,8 @@ function OrdenFormEquipo({
             )}
           </div>
         </div>
+        {/* Botones del equipo (Registrar / Editar / Cambiar / Ver) y, al lado, Guía y Factura de la OT */}
+        <div className="of-col-23" style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
         {!readOnly && onRegistrarEquipo && !equipoExistente && (
           <button
             type="button"
@@ -165,7 +167,7 @@ function OrdenFormEquipo({
               flexShrink: 0, height: '24px', alignSelf: 'end'
             }}
           >
-            <PackagePlus size={14} /> Registrar en Equipos
+            <PackagePlus size={14} /> Registrar
           </button>
         )}
         {!readOnly && equipoExistente && (
@@ -215,6 +217,22 @@ function OrdenFormEquipo({
             <Eye size={14} /> Ver
           </button>
         )}
+        {['guia', 'factura'].map((clave) => (
+          <input
+            key={clave}
+            type="text"
+            className="ot-search"
+            placeholder={clave === 'guia' ? 'Guía' : 'Factura'}
+            aria-label={clave === 'guia' ? 'Guía' : 'Factura'}
+            title={clave === 'guia' ? 'Guía de despacho' : 'Factura'}
+            value={nuevaOrden[clave] || ''}
+            onChange={(e) => setNuevaOrden({ ...nuevaOrden, [clave]: upperInput(e) })}
+            disabled={readOnly}
+            maxLength={30}
+            style={{ flex: 1, minWidth: 0, padding: '2px 8px', border: '1.5px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '.82rem', background: 'white' }}
+          />
+        ))}
+        </div>
       </div>
       )}
 

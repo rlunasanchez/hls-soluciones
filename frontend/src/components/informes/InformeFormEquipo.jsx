@@ -37,6 +37,10 @@ function InformeFormEquipo({ informe, setInforme, soloLectura }) {
             onChange={(e) => setInforme((prev) => ({ ...prev, fechaIngreso: e.target.value }))} />
         </div>
       </div>
+      <div className="of-r3">
+        {campo("guia", "Guía", { maxLength: 30 })}
+        {campo("factura", "Factura", { maxLength: 30 })}
+      </div>
       <div className="of-f">
         <label>Falla reportada</label>
         <textarea

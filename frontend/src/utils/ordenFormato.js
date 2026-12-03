@@ -63,6 +63,8 @@ export function ordenAFormulario(orden) {
     serie: toUpper(orden.serie),
     contadorPagOut: orden.contador_pag_out || "",
     nivelTinta: toUpper(orden.nivel_tinta),
+    guia: toUpper(orden.guia),
+    factura: toUpper(orden.factura),
     averia: toUpper(orden.averia),
     actividad: toUpper(orden.actividad),
     observaciones: toUpper(orden.observaciones),
@@ -99,6 +101,7 @@ export function ordenVacia(tecnicoAsignado = "") {
     contacto: "", fonoContacto: "", emailContacto: "", cargoContacto: "",
     tecnicoAsignado,
     equipo: "", modelo: "", marca: "", serie: "", contadorPagOut: "", nivelTinta: "",
+    guia: "", factura: "",
     averia: "", actividad: "", observaciones: "", infoInterna: "",
     clienteTipo: "EMPRESA",
     adjuntosAntiguos: [], contactosExtra: [], direccionesExtra: []

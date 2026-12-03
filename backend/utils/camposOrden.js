@@ -56,6 +56,8 @@ export const CAMPOS = [
   ["actividad", "actividad", texto],
   ["observaciones", "observaciones", texto],
   ["info_interna", "infoInterna", texto],
+  ["guia", "guia", texto],
+  ["factura", "factura", texto],
   ["contactos_extra", "contactosExtra", objetoJson],
   ["direcciones_extra", "direccionesExtra", objetoJson],
   ["cliente_id", "clienteId", texto],
