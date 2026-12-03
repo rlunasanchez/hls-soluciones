@@ -67,6 +67,21 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
+### CALENDARIO DE PUBLICACIÓN acordado el 3-dic-2026 (todo se prueba y deja primero en local; no se sube nada sin orden expresa)
+
+| Qué | Versión | Cuándo se sube | Antes de subir |
+|---|---|---|---|
+| **1° Calendario y apuntes del inicio** | v2.269 y v2.270 (ya hechos y probados en local) | **Miércoles 9-dic-2026** | El dueño lo prueba lunes y martes con sus datos; **corre en Neon el SQL de la entrada «v2.269 y v2.270»** (tabla `apuntes` + 5 índices) |
+| **2° Trazabilidad (historial de todo el programa)** | v2.271 a v2.273 (en construcción en local) | **Miércoles 16-dic-2026** | Una semana de margen con el calendario ya estable; probarla en local con los usuarios de prueba; **crear el punto de restauración** (abajo) y correr en Neon su SQL |
+
+- **No subir la trazabilidad el 23-dic** (semana de Navidad: si algo falla nadie lo prueba con calma). Si el 16 se atrasa, pasar al 30-dic o a enero.
+- **Orden de cada publicación (el de siempre):** 1) SQL de Neon (lo corre el dueño), 2) `git push` de `deploy/cloud` (Render), 3) `git push` de `main` (Vercel); verificar con `gh api repos/rlunasanchez/hls-soluciones/deployments` y que las rutas nuevas den 401 (no 404 ni 500). No publicar en viernes.
+- **Puntos de restauración:**
+  - **Antes del calendario (ya creados, locales):** `respaldo-antes-calendario` (= `main` publicado `c0a4f8a`) y `respaldo-nube-antes-calendario` (= `deploy/cloud` publicado `5510491`): es la web tal como estaba el 3-dic-2026.
+  - **Antes de la trazabilidad (se crean el 16-dic, ya con el calendario publicado y comprobado, justo antes de subir):** `git tag respaldo-antes-trazabilidad origin/main` y `git tag respaldo-nube-antes-trazabilidad origin/deploy/cloud`. La trazabilidad modifica el guardado de todos los módulos, por eso el respaldo es obligatorio.
+  - **Cómo volver:** en `main`, `git checkout <etiqueta> -- frontend backend` (o `git revert` de los commits de la versión) y publicar en el orden de siempre; en Neon las tablas nuevas (`apuntes`, `historial`, `historial_cambios`) pueden quedarse sin uso: no estorban (ver «Cómo eliminar un campo»).
+  - Las etiquetas son locales; para guardarlas también en GitHub hay que subirlas con `git push origin <etiqueta>` (solo con orden expresa).
+
 ### v2.269 y v2.270: calendario y apuntes en el inicio — SOLO LOCAL (se sube la semana del 7-dic-2026; falta el SQL de Neon)
 
 **Qué es (pedido del dueño, 3-dic-2026):** un widget «Calendario» en el inicio (`Home`): un mes en español con un punto de color por cada tipo de fecha del día, y al elegir un día, un panel con sus fechas (un clic abre el documento en modo Ver) y los **apuntes personales** de ese día (agregar, editar y eliminar). Escritorio: columna a la derecha de las tarjetas (340 px); menos de 1000 px y celular: debajo de las tarjetas, a todo el ancho, con casillas de 44 px.

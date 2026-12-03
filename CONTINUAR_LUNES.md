@@ -8,7 +8,9 @@ Este archivo resume dónde quedó el trabajo al terminar el jueves 26-nov-2026 (
 
 Neon con `informes_tecnicos`; `deploy/cloud` y `main` subidas. El informe solo se crea desde la OT; el sello es automático (SVG). El dueño avisará si quiere cambios más adelante (texto fijo, orden de los datos, distancia del sello, logo Brother, etc.). Detalle y cómo volver en `CAMBIOS.md`.
 
-## 0b. HECHO EN LOCAL (3-dic-2026): calendario y apuntes en el inicio — SE SUBE LA SEMANA DEL 7-DIC (v2.269 y v2.270)
+## 0b. HECHO EN LOCAL (3-dic-2026): calendario y apuntes en el inicio — SE SUBE EL MIÉRCOLES 9-DIC-2026 (v2.269 y v2.270); LA TRAZABILIDAD SE SUBE EL MIÉRCOLES 16-DIC-2026 (v2.271 a v2.273)
+
+**Calendario de publicación y puntos de restauración (`respaldo-antes-calendario`, `respaldo-nube-antes-calendario` ya creados; `respaldo-antes-trazabilidad` se crea el 16-dic antes de subir):** ver `CAMBIOS.md`, «CALENDARIO DE PUBLICACIÓN». Primero el calendario, después la trazabilidad; nunca en viernes ni en la semana de Navidad.
 
 El calendario que se conversó el 2-dic ya está construido **solo en local** (nada subido): widget en el `Home` con un mes propio en español (sin librería), las fechas de la OT (ingreso, término y entrega, con su casilla marcada), el «válido hasta» de cotizaciones y OC, y **apuntes personales por día**. Detalle, pruebas y cómo volver en `CAMBIOS.md` («v2.269 y v2.270»).
 - **Para publicar (orden habitual, con orden expresa del dueño):** 1) el dueño corre en Neon el SQL de `CAMBIOS.md` v2.269 (tabla `apuntes` + 5 índices; repetible), 2) merge de `main` en `deploy/cloud` **conservando la versión de `deploy/cloud` de `routes/apuntes.js` y `routes/calendario.js`** y push, 3) push de `main`. Verificar con `gh api …/deployments` y que `/api/calendario` y `/api/apuntes` den 401 (no 404 ni 500).
