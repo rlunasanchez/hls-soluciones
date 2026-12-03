@@ -4,9 +4,9 @@ Este archivo resume dónde quedó el trabajo al terminar el jueves 26-nov-2026 (
 
 **Frase para retomar:** "Lee AGENTS.md, CAMBIOS.md y CONTINUAR_LUNES.md; seguimos con …"
 
-## 0a2. Informes Técnicos (3-dic-2026): hechos en local, falta PUBLICAR
+## 0a2. Informes Técnicos (3-dic-2026): PUBLICADOS (v2.257 a v2.261); falta probarlos en la web
 
-v2.257 a v2.260 comiteadas en `main` y `deploy/cloud`, sin push. Pasos exactos (SQL de Neon → `deploy/cloud` → `main` → probar) en `CAMBIOS.md`, entrada «Informes Técnicos (v2.257 a v2.260): LISTA PARA PUBLICAR». El informe solo se crea desde la OT; el sello es automático (SVG).
+Neon con `informes_tecnicos`; `deploy/cloud` y `main` subidas. El informe solo se crea desde la OT; el sello es automático (SVG). El dueño avisará si quiere cambios más adelante (texto fijo, orden de los datos, distancia del sello, logo Brother, etc.). Detalle y cómo volver en `CAMBIOS.md`.
 
 ## 0b. IDEA PARA LA PRÓXIMA SEMANA: Calendario en el inicio (consulta del 2-dic-2026, sin construir)
 

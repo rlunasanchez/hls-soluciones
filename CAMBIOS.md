@@ -53,14 +53,14 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
-### v2.261: sello del informe separado de la línea de firma — solo local
+### v2.261: sello del informe separado de la línea de firma — publicada el 3-dic-2026
 
 **Qué cambia:** en el PDF del Informe Técnico, el sello automático quedaba pegado a la línea de la firma; ahora flota unos 6 mm por encima (`.firma .sello-pos`, `top: -34mm`, y el bloque de firma baja 4 mm). Solo CSS en `utils/informeDoc.js`. Si se quiere más cerca o más lejos, se cambia ese `top`.
 - **Cómo volver:** `git checkout 35c3acf -- frontend/src/utils/informeDoc.js`.
 
-### Informes Técnicos (v2.257 a v2.261): LISTA PARA PUBLICAR — nada está subido
+### Informes Técnicos (v2.257 a v2.261): PUBLICADOS el 3-dic-2026
 
-**Estado (3-dic-2026):** todo está en **commits locales de las dos ramas** (`main` y `deploy/cloud`, ya fusionadas y con el servidor portado a PostgreSQL); no se hizo `git push` (las etiquetas `respaldo-antes-informes` y `respaldo-nube-antes-informes` también son solo locales).
+**Estado (3-dic-2026): PUBLICADO.** El dueño corrió el SQL en Neon (la tabla `informes_tecnicos` tiene **35 columnas**: las 33 de la definición más `fecha_creacion` y `fecha_actualizacion`), se subió `deploy/cloud` (Render) y luego `main` (Vercel), con las etiquetas `respaldo-antes-informes` y `respaldo-nube-antes-informes`. Falta que el dueño pruebe con registros nuevos en la web. Lo que sigue describe el plan previo a publicar.
 
 **Resumen:** v2.257 fábrica de rutas con ítems opcionales (Cotización y OC idénticas); v2.258 backend (tabla `informes_tecnicos`, API `/api/informes`, sincronización con los mantenedores); v2.259 pantalla y PDF tipo carta con sello automático; v2.260 flujo desde la OT (botón, chip «Informes Asociados», punto en la lista). El informe **solo se crea desde la OT**, lleva el cliente (empresa o persona) con su contacto y dirección y los 9 datos de la OT, y la conclusión la escribe el usuario.
 
@@ -74,14 +74,14 @@
 
 **Si algo no gusta:** etiquetas `respaldo-antes-informes` (`main`, `2edd096`) y `respaldo-nube-antes-informes` (`deploy/cloud`, `a5b6ea4`); cada versión tiene su «cómo volver».
 
-### v2.260: Informes Técnicos desde la OT (botón, chip «Informes Asociados» y punto en la lista) — solo local
+### v2.260: Informes Técnicos desde la OT (botón, chip «Informes Asociados» y punto en la lista) — publicada el 3-dic-2026
 
 **Qué es:** el informe se crea **solo desde la OT** (no hay «nuevo informe» suelto). En el menú **Acciones** de la lista de OT (ya existía «Informe») y en el menú **«Más» del formulario de la OT** (nuevo) se elige **Informe**: abre el informe con los datos de esa OT y, al guardar o cancelar, vuelve a la OT. En la OT aparece el chip **«Informes Asociados»** (cada «N° 1» abre ese informe), el contador **«Informes: N»** en la cabecera azul y, en la lista de OT, el punto naranja de la columna **«Informe»** (color del módulo, `inf-dot`).
 - **Reutilización:** `OrdenAsociados.jsx` pasó a una lista de tipos (cotizaciones, órdenes de compra, informes): para otro documento asociado basta una línea; el punto de la lista es el componente `PuntoAsociado.jsx` (reemplaza el código repetido de cotización y OC); `useAsociadosDeOrden` suma `informes`; `GET /api/ordenes` suma `informes_count` (subconsulta con índice `idx_inf_orden_id`).
 - **Prueba (MySQL + Chrome, base temporal):** el recorrido completo de v2.259 más el punto, el chip, el contador, «Cancelar vuelve a la OT» y el «Más» del formulario; ESLint (`no-undef`) y build sin errores.
 - **Cómo volver:** `git revert` de este commit (deja v2.259).
 
-### v2.259: Informes Técnicos, pantalla y PDF con sello automático — solo local
+### v2.259: Informes Técnicos, pantalla y PDF con sello automático — publicada el 3-dic-2026
 
 **Qué es:** la página **Informes Técnicos** (antes vacía) y el **PDF tipo carta** (formato de tu ejemplo, con el encabezado de la Orden de Compra).
 - **Pantalla** (`pages/Informes.jsx`, 100 líneas): listado con filtros Folio / Cliente / N° de OT, columna Equipo, punto «Con OT», **sin botón «Nuevo»** (el mensaje vacío explica que se crean desde la OT) y sin columna Total. Formulario: el cliente (**empresa o persona**) con su contacto y dirección (los componentes de la OT) y a la derecha los **9 datos de la OT** (equipo, marca, modelo, serie, nivel de tinta, contador de páginas, N° de OT, fecha de ingreso y falla), más fecha, atención, ejecutivo y la **conclusión, que escribe el usuario** (parte vacía, sin plantilla).
@@ -90,7 +90,7 @@
 - **Prueba (MySQL + Chrome):** 30 comprobaciones del recorrido (lista sin «Nuevo»; Acciones → Informe trae los 9 datos, el cliente, el contacto y la dirección; conclusión vacía; guardar crea el folio 1 y vuelve a la OT; la lista muestra la fila; sin desborde a 320, 375, 768 y 1024 px; sin errores de JavaScript) y el PDF con el informe real guardado. **Los PDF de OC, cotización y OT no cambian** (HTML idéntico, salvo un comentario del CSS de la OC). No se probó el diálogo de impresión real.
 - **Cómo volver:** `git revert` de este commit (deja v2.258, con el backend sin pantalla).
 
-### v2.258: Informes Técnicos, backend (tabla, API `/api/informes`, sincronización con los mantenedores) — solo local
+### v2.258: Informes Técnicos, backend (tabla, API `/api/informes`, sincronización con los mantenedores) — publicada el 3-dic-2026
 
 **Qué es:** servidor y base de datos del módulo de Informes Técnicos (carta al cliente que se crea **solo desde una OT**). La pantalla y el PDF vienen en v2.259; el flujo desde la OT en v2.260.
 - **Tabla nueva** `informes_tecnicos` (en `crear_tablas.sql`; no se toca ninguna existente): folio desde **1**, fecha, «atención», el **cliente (empresa o persona)** con su contacto y dirección (mismas columnas y vínculos que cotización y OC), los **9 datos de la OT** (equipo, marca, modelo, serie, nivel de tinta, contador de páginas, N° de OT, fecha de ingreso y falla), la conclusión (texto que escribe el usuario) y el ejecutivo que firma. Sin ítems ni montos; `orden_id` con `ON DELETE SET NULL` (si se borra la OT, el informe conserva su copia).
@@ -146,7 +146,7 @@ CREATE INDEX IF NOT EXISTS idx_inf_orden_id ON informes_tecnicos (orden_id);
 
 - **Cómo volver:** `git checkout respaldo-antes-informes -- backend/server.js backend/routes/clientes.js backend/routes/ordenesVinculos.js backend/crear_tablas.sql` y borrar `routes/informes.js`, `utils/camposInforme.js` y `utils/filtrosInformes.js`. La tabla puede quedarse sin dañar nada.
 
-### v2.257: la fábrica de rutas de documentos admite documentos sin ítems ni montos — solo local
+### v2.257: la fábrica de rutas de documentos admite documentos sin ítems ni montos — publicada el 3-dic-2026
 
 **Qué es:** primer paso de Informes Técnicos. `routes/documentoComercial.js` (la fábrica de Cotización y OC) ahora trata los ítems y los montos como **opcionales**: si el documento no define `tablaItems` (el informe técnico), no lee, guarda ni calcula ítems/montos. **Cotización y OC no cambian:** 36 respuestas de su API (crear, leer, listar, filtros, editar, eliminar, sincronización con el cliente, OC exenta) idénticas antes y después, en MySQL. La versión PostgreSQL se porta con el backend de informes (v2.258).
 - **Cómo volver:** `git checkout respaldo-antes-informes -- backend/routes/documentoComercial.js`.
