@@ -67,7 +67,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
-### v2.266: «Favor facturar a» de la OC con letra de 8 pt — solo local
+### v2.266: «Favor facturar a» de la OC con letra de 8 pt — publicada el 4-dic-2026
 
 **Qué cambia:** los datos del recuadro «Favor facturar a» del PDF de la OC bajan de 9 pt a 8 pt (`.facturar .f .v` en `utils/ordenCompraDoc.js`); el resto del PDF queda en 9 pt.
 - **Cómo volver:** quitar `font-size: 8pt;` de esa línea, o `git revert` del commit.
