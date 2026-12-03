@@ -284,7 +284,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
       if (cambio(email, antes.email)) agregar("email", email);
       params.push(id);
       // La OT y la cotización guardan el cliente con las mismas columnas: las dos se sincronizan igual.
-      for (const tabla of ["ordenes_trabajo", "cotizaciones", "ordenes_compra"]) {
+      for (const tabla of ["ordenes_trabajo", "cotizaciones", "ordenes_compra", "informes_tecnicos"]) {
         await client.query(`UPDATE ${tabla} SET ${sets.join(", ")} WHERE cliente_id = $${params.length}`, params);
       }
       // Vínculos: solo si el formulario los envía (así otros llamados al PUT no los borran)

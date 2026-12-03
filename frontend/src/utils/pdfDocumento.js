@@ -1,6 +1,6 @@
 // Bloques de PDF comunes a los documentos comerciales (Cotización y Orden de Compra), encima de pdfEstilos.js y pdfHelpers.js:
 // encabezado con los datos de HLS, tabla de ítems y totales. Son funciones puras: devuelven HTML en texto.
-import { EMPRESA, LOGO_HLS } from "./empresa";
+import { EMPRESA, EMPRESA_RUT, EMPRESA_RAZON_SOCIAL, LOGO_HLS } from "./empresa";
 import { esc, slotLogo } from "./pdfHelpers";
 import { clp } from "./montosDocumento";
 
@@ -48,6 +48,45 @@ export const documentoHtml = ({ titulo, estilos, cuerpo }) => `<!DOCTYPE html>
 export const filaTexto = (etiqueta, texto) => (
   texto ? `<div class="grid" style="margin-top:2mm"><div class="f" style="grid-column: 1 / -1"><span class="l">${esc(etiqueta)}</span><span class="v">${esc(texto)}</span></div></div>` : ""
 );
+
+// Recuadro de la derecha del encabezado (Orden de Compra e Informe Técnico): título del documento, su folio y el RUT y la razón social de
+// HLS. Va como `derecha` de cabeceraEmpresa; ESTILOS_CAJA_TITULO le da la tercera columna al encabezado y el estilo al recuadro.
+export const ESTILOS_CAJA_TITULO = `
+/* Encabezado: logo y datos de HLS a la izquierda y el recuadro con el título y el folio del documento a la derecha. */
+.enc { grid-template-columns: 28mm 1fr 50mm; }
+.caja-oc { border: .75pt solid #0C4A8C; border-radius: 6pt; padding: 2mm 3mm; text-align: center; }
+.caja-oc .t { font-size: 10pt; font-weight: 800; letter-spacing: .04em; color: #0C4A8C; }
+.caja-oc .n { font-size: 11pt; font-weight: 800; color: #111827; font-variant-numeric: tabular-nums; }
+.caja-oc .r { font-size: 7.5pt; color: #6B7280; margin-top: .6mm; }
+`;
+
+export const cajaTitulo = (titulo, folio) => `
+      <div class="caja-oc">
+        <div class="t">${esc(titulo)}</div>
+        <div class="n">Folio N° ${esc(folio)}</div>
+        <div class="r">${esc(EMPRESA_RUT)}</div>
+        <div class="r">${esc(EMPRESA_RAZON_SOCIAL)}</div>
+      </div>`;
+
+// Sello automático de la empresa (timbre circular dibujado con SVG, sin imágenes) y marca de agua con el logo. Los usan los documentos que se
+// entregan al cliente (Informe Técnico). El sello va dentro de un contenedor con position: relative (ver .firma en informeDoc.js).
+export const ESTILOS_SELLO = `
+.sello { width: 30mm; height: 30mm; opacity: .85; transform: rotate(-8deg); }
+.marca-agua { position: fixed; top: 50%; left: 50%; width: 120mm; transform: translate(-50%, -50%); opacity: .05; z-index: 0; pointer-events: none; }
+`;
+
+export const selloSvg = (fechaTexto) => `<svg class="sello" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><path id="arco-sello" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
+  <circle cx="60" cy="60" r="57" fill="none" stroke="#0C4A8C" stroke-width="2.2"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#0C4A8C" stroke-width=".8"/>
+  <circle cx="60" cy="60" r="31" fill="none" stroke="#0C4A8C" stroke-width=".8"/>
+  <text font-size="8.6" font-weight="700" fill="#0C4A8C" font-family="Arial, sans-serif"><textPath href="#arco-sello" textLength="276" lengthAdjust="spacing">${esc(EMPRESA_RAZON_SOCIAL.toUpperCase())} · RUT ${esc(EMPRESA_RUT)} ·</textPath></text>
+  <text x="60" y="52" text-anchor="middle" font-size="9" font-weight="800" fill="#0C4A8C" font-family="Arial, sans-serif">SERVICIO</text>
+  <text x="60" y="63" text-anchor="middle" font-size="9" font-weight="800" fill="#0C4A8C" font-family="Arial, sans-serif">TÉCNICO</text>
+  <text x="60" y="76" text-anchor="middle" font-size="6.5" fill="#0C4A8C" font-family="Arial, sans-serif">${esc(fechaTexto)}</text>
+</svg>`;
+
+export const marcaAgua = () => `<img class="marca-agua" src="${LOGO_HLS}" alt="">`;
 
 // Tarjeta del encabezado: logo y datos de HLS. `derecha` es el HTML opcional de la columna derecha (la OC pone ahí su recuadro).
 export const cabeceraEmpresa = (derecha = "") => `

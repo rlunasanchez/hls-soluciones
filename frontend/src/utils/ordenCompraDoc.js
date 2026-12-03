@@ -4,16 +4,9 @@
 import { EMPRESA, EMPRESA_RUT, EMPRESA_RAZON_SOCIAL, EMPRESA_GIRO, EMPRESA_CIUDAD } from "./empresa";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2, unir } from "./pdfHelpers";
-import { ESTILOS_ITEMS, documentoHtml, cabeceraEmpresa, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
+import { ESTILOS_ITEMS, ESTILOS_CAJA_TITULO, documentoHtml, cabeceraEmpresa, cajaTitulo, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
 
-const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}
-/* Encabezado: logo y datos de HLS a la izquierda y el recuadro «ORDEN DE COMPRA / Folio» a la derecha. */
-.enc { grid-template-columns: 28mm 1fr 50mm; }
-.caja-oc { border: .75pt solid #0C4A8C; border-radius: 6pt; padding: 2mm 3mm; text-align: center; }
-.caja-oc .t { font-size: 10pt; font-weight: 800; letter-spacing: .04em; color: #0C4A8C; }
-.caja-oc .n { font-size: 11pt; font-weight: 800; color: #111827; font-variant-numeric: tabular-nums; }
-.caja-oc .r { font-size: 7.5pt; color: #6B7280; margin-top: .6mm; }
-/* La división entre «Ejecutivo comprador» y «Proveedor» va 2 cm más a la izquierda que el centro: el proveedor gana ese ancho. */
+const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}/* La división entre «Ejecutivo comprador» y «Proveedor» va 2 cm más a la izquierda que el centro: el proveedor gana ese ancho. */
 .dos { display: grid; grid-template-columns: calc(50% - 22mm) 1fr; column-gap: 4mm; }
 .grid-1 { grid-template-columns: 1fr; }
 /* Con la columna «Uni.» (7 columnas): SKU, Detalle, Cant., Uni., Neto, Desc., Total. */
@@ -34,20 +27,12 @@ table.items th:nth-child(7), table.items td:nth-child(7) { width: 20mm; }
 
 const mayusculaInicial = (t) => String(t || "").charAt(0).toUpperCase() + String(t || "").slice(1).toLowerCase();
 
-const cajaOC = (oc) => `
-      <div class="caja-oc">
-        <div class="t">ORDEN DE COMPRA</div>
-        <div class="n">Folio N° ${esc(oc.folio)}</div>
-        <div class="r">${esc(EMPRESA_RUT)}</div>
-        <div class="r">${esc(EMPRESA_RAZON_SOCIAL)}</div>
-      </div>`;
-
 // oc: la orden de compra completa del servidor (GET /api/ordenes-compra/:id): sus columnas, los montos guardados
 // (neto, iva, total) y `items`, la lista de filas de ordenes_compra_items.
 export function generarHtmlOrdenCompra(oc) {
   const items = Array.isArray(oc.items) ? oc.items : [];
 
-  const cuerpo = `${cabeceraEmpresa(cajaOC(oc))}
+  const cuerpo = `${cabeceraEmpresa(cajaTitulo("ORDEN DE COMPRA", oc.folio))}
 
   <div class="dos">
     <section class="sec">

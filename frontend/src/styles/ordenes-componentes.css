@@ -40,6 +40,16 @@ td.col-cot-dot {
   flex-shrink: 0;
 }
 
+/* Punto indicador: la OT tiene informes técnicos asociados (color del modulo Informes Técnicos) */
+.inf-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #EA580C;
+  flex-shrink: 0;
+}
+
 th.col-ot-dot,
 td.col-ot-dot {
   text-align: center;

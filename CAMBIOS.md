@@ -53,6 +53,91 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
+### v2.260: Informes Técnicos desde la OT (botón, chip «Informes Asociados» y punto en la lista) — solo local
+
+**Qué es:** el informe se crea **solo desde la OT** (no hay «nuevo informe» suelto). En el menú **Acciones** de la lista de OT (ya existía «Informe») y en el menú **«Más» del formulario de la OT** (nuevo) se elige **Informe**: abre el informe con los datos de esa OT y, al guardar o cancelar, vuelve a la OT. En la OT aparece el chip **«Informes Asociados»** (cada «N° 1» abre ese informe), el contador **«Informes: N»** en la cabecera azul y, en la lista de OT, el punto naranja de la columna **«Informe»** (color del módulo, `inf-dot`).
+- **Reutilización:** `OrdenAsociados.jsx` pasó a una lista de tipos (cotizaciones, órdenes de compra, informes): para otro documento asociado basta una línea; el punto de la lista es el componente `PuntoAsociado.jsx` (reemplaza el código repetido de cotización y OC); `useAsociadosDeOrden` suma `informes`; `GET /api/ordenes` suma `informes_count` (subconsulta con índice `idx_inf_orden_id`).
+- **Prueba (MySQL + Chrome, base temporal):** el recorrido completo de v2.259 más el punto, el chip, el contador, «Cancelar vuelve a la OT» y el «Más» del formulario; ESLint (`no-undef`) y build sin errores.
+- **Cómo volver:** `git revert` de este commit (deja v2.259).
+
+### v2.259: Informes Técnicos, pantalla y PDF con sello automático — solo local
+
+**Qué es:** la página **Informes Técnicos** (antes vacía) y el **PDF tipo carta** (formato de tu ejemplo, con el encabezado de la Orden de Compra).
+- **Pantalla** (`pages/Informes.jsx`, 100 líneas): listado con filtros Folio / Cliente / N° de OT, columna Equipo, punto «Con OT», **sin botón «Nuevo»** (el mensaje vacío explica que se crean desde la OT) y sin columna Total. Formulario: el cliente (**empresa o persona**) con su contacto y dirección (los componentes de la OT) y a la derecha los **9 datos de la OT** (equipo, marca, modelo, serie, nivel de tinta, contador de páginas, N° de OT, fecha de ingreso y falla), más fecha, atención, ejecutivo y la **conclusión, que escribe el usuario** (parte vacía, sin plantilla).
+- **PDF** (`utils/informeDoc.js`, 74 líneas): recuadro «INFORME TÉCNICO / Folio N° / RUT y razón social de HLS», «Santiago, 3 de diciembre de 2026», «Sr. (es): cliente», «Atención», «De nuestra consideración…», «En revisión efectuada a:» con los datos, la conclusión tal como se escribió, «Saludos cordiales», y la **firma con el sello automático** (timbre circular SVG con la razón social, el RUT y la fecha, más una marca de agua suave con el logo). Letra de 9 pt como los demás PDF, `@page` margen 0, sin logo Brother (decisión del dueño por ahora).
+- **Reutilización:** `DocumentoLista` (opciones `sinTotal` y sin botón «Nuevo»), `DocumentoFormulario` (prop `derecha` para reemplazar la columna de ítems), `useDocumentoFormulario/Pagina`, `useListadoPaginado`, `useOrigenOT`, `terceroDesdeOrden`; `pdfDocumento.js` suma `cajaTitulo` y `ESTILOS_CAJA_TITULO` (el recuadro de título y folio, que ahora usan la OC y el informe), `selloSvg` y `marcaAgua`. Archivos nuevos: `components/informes/{InformeFormEquipo,InformeFormTexto}.jsx`, `hooks/{useInformesListado,useInformeDesdeNavegacion}.js`, `utils/{informeFormato,informeDoc}.js` (357 líneas en total para todo el módulo en el frontend).
+- **Prueba (MySQL + Chrome):** 30 comprobaciones del recorrido (lista sin «Nuevo»; Acciones → Informe trae los 9 datos, el cliente, el contacto y la dirección; conclusión vacía; guardar crea el folio 1 y vuelve a la OT; la lista muestra la fila; sin desborde a 320, 375, 768 y 1024 px; sin errores de JavaScript) y el PDF con el informe real guardado. **Los PDF de OC, cotización y OT no cambian** (HTML idéntico, salvo un comentario del CSS de la OC). No se probó el diálogo de impresión real.
+- **Cómo volver:** `git revert` de este commit (deja v2.258, con el backend sin pantalla).
+
+### v2.258: Informes Técnicos, backend (tabla, API `/api/informes`, sincronización con los mantenedores) — solo local
+
+**Qué es:** servidor y base de datos del módulo de Informes Técnicos (carta al cliente que se crea **solo desde una OT**). La pantalla y el PDF vienen en v2.259; el flujo desde la OT en v2.260.
+- **Tabla nueva** `informes_tecnicos` (en `crear_tablas.sql`; no se toca ninguna existente): folio desde **1**, fecha, «atención», el **cliente (empresa o persona)** con su contacto y dirección (mismas columnas y vínculos que cotización y OC), los **9 datos de la OT** (equipo, marca, modelo, serie, nivel de tinta, contador de páginas, N° de OT, fecha de ingreso y falla), la conclusión (texto que escribe el usuario) y el ejecutivo que firma. Sin ítems ni montos; `orden_id` con `ON DELETE SET NULL` (si se borra la OT, el informe conserva su copia).
+- **API** `routes/informes.js` (~25 líneas de configuración sobre la fábrica, que desde v2.257 admite documentos sin ítems): `GET /api/informes?pagina=&limite=&folio=&cliente=&orden=&orden_id=`, `GET /:id`, `POST`, `PUT /:id`, `DELETE /:id`. Folio = máximo + 1; el ejecutivo es el usuario logueado.
+- **Sincronización:** `informes_tecnicos` se suma a las tablas que siguen al cliente (`routes/clientes.js`) y al contacto y la dirección (`routes/ordenesVinculos.js`): editar el cliente, el contacto o la dirección actualiza los informes vinculados; borrar un contacto o dirección los desvincula conservando la copia.
+- **Prueba (MySQL, base temporal):** 39 casos de la API de informes (folios, los 9 datos, empresa y persona, sin ítems ni montos, listado, filtros, editar, sincronización con cliente/contacto/dirección, desvincular, OT eliminada, eliminar y folio) y **la regresión de Cotización y OC idéntica** (36 respuestas, antes y después de agregar informes).
+- **SQL de Neon (lo corre el dueño ANTES de desplegar el backend; si no, fallan las ediciones de clientes, contactos y direcciones; empezar con una línea en blanco, se puede correr más de una vez):**
+
+```sql
+
+CREATE TABLE IF NOT EXISTS informes_tecnicos (
+  id SERIAL PRIMARY KEY,
+  folio INTEGER NOT NULL UNIQUE,
+  fecha_emision DATE NOT NULL,
+  atencion VARCHAR(200),
+  cliente VARCHAR(200) NOT NULL,
+  rut VARCHAR(20),
+  fono_principal VARCHAR(50),
+  email VARCHAR(100),
+  cliente_tipo VARCHAR(10) DEFAULT 'EMPRESA',
+  cliente_id INTEGER REFERENCES clientes(id) ON DELETE SET NULL,
+  contacto VARCHAR(200),
+  fono_contacto VARCHAR(50),
+  email_contacto VARCHAR(100),
+  cargo_contacto VARCHAR(100),
+  contacto_id INTEGER,
+  direccion VARCHAR(300),
+  ciudad VARCHAR(100),
+  comuna VARCHAR(100),
+  direccion_id INTEGER,
+  equipo VARCHAR(100),
+  marca VARCHAR(100),
+  modelo VARCHAR(100),
+  serie VARCHAR(100),
+  nivel_tinta VARCHAR(100),
+  contador_paginas VARCHAR(50),
+  fecha_ingreso DATE,
+  falla TEXT,
+  conclusion TEXT,
+  ejecutivo VARCHAR(100),
+  ejecutivo_fono VARCHAR(20),
+  ejecutivo_email VARCHAR(100),
+  orden_id INTEGER REFERENCES ordenes_trabajo(id) ON DELETE SET NULL,
+  orden_numero VARCHAR(50),
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_inf_cliente_id ON informes_tecnicos (cliente_id);
+CREATE INDEX IF NOT EXISTS idx_inf_contacto ON informes_tecnicos (contacto_id);
+CREATE INDEX IF NOT EXISTS idx_inf_direccion ON informes_tecnicos (direccion_id);
+CREATE INDEX IF NOT EXISTS idx_inf_orden_id ON informes_tecnicos (orden_id);
+```
+
+- **Cómo volver:** `git checkout respaldo-antes-informes -- backend/server.js backend/routes/clientes.js backend/routes/ordenesVinculos.js backend/crear_tablas.sql` y borrar `routes/informes.js`, `utils/camposInforme.js` y `utils/filtrosInformes.js`. La tabla puede quedarse sin dañar nada.
+
+### v2.257: la fábrica de rutas de documentos admite documentos sin ítems ni montos — solo local
+
+**Qué es:** primer paso de Informes Técnicos. `routes/documentoComercial.js` (la fábrica de Cotización y OC) ahora trata los ítems y los montos como **opcionales**: si el documento no define `tablaItems` (el informe técnico), no lee, guarda ni calcula ítems/montos. **Cotización y OC no cambian:** 36 respuestas de su API (crear, leer, listar, filtros, editar, eliminar, sincronización con el cliente, OC exenta) idénticas antes y después, en MySQL. La versión PostgreSQL se porta con el backend de informes (v2.258).
+- **Cómo volver:** `git checkout respaldo-antes-informes -- backend/routes/documentoComercial.js`.
+
+### Punto de restauración antes de Informes Técnicos (3-dic-2026, sin cambios de código)
+
+**Qué es:** antes de construir el módulo **Informes Técnicos** (carta al cliente creada desde la OT; plan aprobado el 3-dic-2026) se dejó este respaldo. Estado respaldado: todo publicado hasta **v2.256**, `main` = `2edd096` y `deploy/cloud` = `a5b6ea4`, iguales a GitHub.
+- **Etiquetas (solo locales por ahora; se suben con la publicación):** `respaldo-antes-informes` (→ `2edd096`, `main`) y `respaldo-nube-antes-informes` (→ `a5b6ea4`, `deploy/cloud`).
+- **Cómo volver a un archivo:** `git checkout respaldo-antes-informes -- <archivo>` (en `main`) o `git checkout respaldo-nube-antes-informes -- <archivo>` (en `deploy/cloud`). Ver todo lo cambiado: `git diff respaldo-antes-informes..main --stat`.
+- **Base de datos:** el módulo solo **agrega** la tabla `informes_tecnicos`; no cambia ninguna tabla existente. Para quitarla (solo si no se usa y el código de la nube ya no la referencia): `DROP TABLE IF EXISTS informes_tecnicos;`.
+- **Versiones previstas:** v2.257 fábrica con ítems opcionales (Cotización y OC idénticas), v2.258 backend de informes y SQL de Neon, v2.259 pantalla y PDF con sello, v2.260 flujo desde la OT (menú, chip y punto).
+
 ### v2.256: auditoría de código y limpieza (menús unificados, código sin uso borrado) — publicada el 3-dic-2026
 
 **Qué se hizo:** auditoría de tamaño, duplicación y código sin usar, y la limpieza que salió de ella. **No cambia nada de lo que ve el usuario.**

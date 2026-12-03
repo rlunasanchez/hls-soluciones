@@ -8,10 +8,11 @@ const fechaCorta = (v) => (v ? new Date(v).toLocaleDateString() : "-");
 // - textos: { nueva ("Nueva Cotización"), cargando, vacio, Icono }; etiquetaTercero: "Cliente" / "Proveedor".
 // - filtros: [{ valor, onChange, placeholder }]; marcaOT: muestra el punto «Con OT» (solo cotizaciones).
 // - columnaExtra: { titulo, valor(fila) } para una columna propia (la OC: su Estado).
+// - sinTotal: sin la columna Total (el Informe Técnico no tiene montos). Sin `textos.nueva` no hay botón «Nuevo» (el informe se crea desde la OT).
 function DocumentoLista({
   filas, loading, textos, etiquetaTercero = "Cliente", filtros, onLimpiar, onNueva,
   paginaActual, totalPaginas, onPageChange, onVer, onEditar, onEliminar, onPDF,
-  marcaOT = false, columnaExtra = null
+  marcaOT = false, columnaExtra = null, sinTotal = false
 }) {
   const { Icono } = textos;
   const acciones = (fila) => <MenuAcciones fila={fila} onVer={onVer} onEditar={onEditar} onEliminar={onEliminar} onPDF={onPDF} />;
@@ -22,7 +23,7 @@ function DocumentoLista({
   return (
     <>
       <BarraFiltros
-        acciones={[{ texto: textos.nueva, onClick: onNueva }]}
+        acciones={textos.nueva ? [{ texto: textos.nueva, onClick: onNueva }] : []}
         campos={filtros}
         onLimpiar={onLimpiar} paginaActual={paginaActual} totalPaginas={totalPaginas} onPageChange={onPageChange}
       />
@@ -48,7 +49,7 @@ function DocumentoLista({
                   <th>Emisión</th>
                   <th>Ejecutivo</th>
                   {columnaExtra && <th>{columnaExtra.titulo}</th>}
-                  <th>Total</th>
+                  {!sinTotal && <th>Total</th>}
                   {marcaOT && <th className="col-ot-dot" title="Tiene una OT asociada">Con OT</th>}
                   <th>Acciones</th>
                 </tr>
@@ -61,7 +62,7 @@ function DocumentoLista({
                     <td data-label="Emisión">{fechaCorta(fila.fecha_emision)}</td>
                     <td data-label="Ejecutivo">{fila.ejecutivo}</td>
                     {columnaExtra && <td data-label={columnaExtra.titulo}>{columnaExtra.valor(fila)}</td>}
-                    <td data-label="Total">{clp(fila.total)} CLP</td>
+                    {!sinTotal && <td data-label="Total">{clp(fila.total)} CLP</td>}
                     {marcaOT && <td className="col-ot-dot" data-label="OT">{fila.orden_id && puntoOT(fila)}</td>}
                     <td data-label="Acciones">{acciones(fila)}</td>
                   </tr>
@@ -97,10 +98,12 @@ function DocumentoLista({
                     <span className="value">{columnaExtra.valor(fila)}</span>
                   </div>
                 )}
-                <div className="data-card-row">
-                  <span className="label">Total</span>
-                  <span className="value">{clp(fila.total)} CLP</span>
-                </div>
+                {!sinTotal && (
+                  <div className="data-card-row">
+                    <span className="label">Total</span>
+                    <span className="value">{clp(fila.total)} CLP</span>
+                  </div>
+                )}
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px' }}>
                   {acciones(fila)}
                 </div>

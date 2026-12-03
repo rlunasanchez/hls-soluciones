@@ -12,11 +12,13 @@ import { resolverVinculos } from "./ordenesVinculos.js";
 // Columnas de cada ítem, con su conversión (vacío -> NULL en los textos). La FK y el orden se agregan solos.
 export const ITEM_BASE = [["sku", texto], ["detalle", texto], ["descripcion", texto], ["cantidad", tal], ["neto", tal], ["descuento", tal], ["total", tal]];
 
+// Un documento SIN ítems ni montos (el informe técnico) no define `tablaItems`: no se leen, guardan ni calculan.
 // cfg = { ivaPorcentaje(body) (opcional: IVA según los datos; la OC exenta usa 0), tabla, tablaItems, fkItems, folioInicial, clave (nombre de la lista en la respuesta; por defecto la tabla), columnasLista, columnasItems, campos, filtros, textos: { creada, noEncontrada, actualizada, eliminada } }
 export function crearRutasDocumento(cfg) {
   const router = express.Router();
   const { ivaPorcentaje, tabla, tablaItems, fkItems, folioInicial, clave = tabla, columnasLista, columnasItems = ITEM_BASE, campos, filtros, textos } = cfg;
   const nombresItems = columnasItems.map(([columna]) => columna);
+  const conItems = !!tablaItems;
 
   async function calcularSiguienteFolio(db) {
     const result = await db.query(`SELECT MAX(folio) AS maximo FROM ${tabla}`);
@@ -35,7 +37,7 @@ export function crearRutasDocumento(cfg) {
   // Datos que se guardan: lo que manda el formulario + los vínculos con el mantenedor (como la OT) + los
   // montos, que calcula el servidor a partir de los ítems.
   async function datosAGuardar(db, body) {
-    const montos = calcularMontos(body.items, ivaPorcentaje?.(body));
+    const montos = conItems ? calcularMontos(body.items, ivaPorcentaje?.(body)) : { items: [] };
     const vinculos = await resolverVinculos(db, { contacto: body.contacto, direccion: body.direccion });
     return {
       montos,
@@ -44,13 +46,14 @@ export function crearRutasDocumento(cfg) {
         clienteId: await clienteIdExistente(db, body.clienteId),
         contactoId: vinculos.contactoId,
         direccionId: vinculos.direccionId,
-        neto: montos.neto, iva: montos.iva, total: montos.total, ivaPorcentaje: montos.ivaPorcentaje,
+        ...(conItems ? { neto: montos.neto, iva: montos.iva, total: montos.total, ivaPorcentaje: montos.ivaPorcentaje } : {}),
       },
     };
   }
 
   // Reemplaza los ítems del documento por los que llegan (una fila por ítem, en una sola consulta).
   async function guardarItems(db, documentoId, items) {
+    if (!conItems) return;
     await db.query(`DELETE FROM ${tablaItems} WHERE ${fkItems} = $1`, [documentoId]);
     if (!items.length) return;
     const columnas = nombresItems.length + 2;   // la FK, el orden y las columnas de cada ítem
@@ -81,6 +84,7 @@ export function crearRutasDocumento(cfg) {
     try {
       const result = await pool.query(`SELECT * FROM ${tabla} WHERE id = $1`, [req.params.id]);
       if (result.rows.length === 0) return res.status(404).json({ msg: textos.noEncontrada });
+      if (!conItems) return res.json(result.rows[0]);
       const items = await pool.query(
         `SELECT ${nombresItems.join(", ")} FROM ${tablaItems} WHERE ${fkItems} = $1 ORDER BY orden, id`,
         [req.params.id]
