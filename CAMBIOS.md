@@ -65,7 +65,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 2. **Borrar la columna después (opcional, solo con el código nuevo ya desplegado en Render):** en el SQL Editor de Neon `ALTER TABLE ordenes_compra_items DROP COLUMN IF EXISTS unidad;` y, para el MySQL local, `ALTER TABLE ordenes_compra_items DROP COLUMN unidad;`. **Nunca antes de desplegar:** el servidor viejo todavía escribe esa columna y daría error 500 al guardar una orden de compra. **Es irreversible:** se pierden los datos de esa columna (en `unidad` no hay datos útiles: el campo estaba vacío o en «UN»). Si no hay apuro, conviene dejarla: no cuesta nada.
 3. **Agregar** una columna es al revés: primero el SQL en Neon y después el código (como en Informes y Orden de Compra).
 
-Para borrar la columna `unidad` hoy: confirmar que Render ya sirve v2.263 o posterior y correr los dos `DROP COLUMN` de arriba. **No se ha corrido en ninguna base.**
+**Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
 ### v2.265: recuadro «Favor facturar a» de la OC más angosto — publicada el 4-dic-2026
 
