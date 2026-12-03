@@ -53,6 +53,14 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
+### Punto de restauración antes de Informes Técnicos (3-dic-2026, sin cambios de código)
+
+**Qué es:** antes de construir el módulo **Informes Técnicos** (carta al cliente creada desde la OT; plan aprobado el 3-dic-2026) se dejó este respaldo. Estado respaldado: todo publicado hasta **v2.256**, `main` = `2edd096` y `deploy/cloud` = `a5b6ea4`, iguales a GitHub.
+- **Etiquetas (solo locales por ahora; se suben con la publicación):** `respaldo-antes-informes` (→ `2edd096`, `main`) y `respaldo-nube-antes-informes` (→ `a5b6ea4`, `deploy/cloud`).
+- **Cómo volver a un archivo:** `git checkout respaldo-antes-informes -- <archivo>` (en `main`) o `git checkout respaldo-nube-antes-informes -- <archivo>` (en `deploy/cloud`). Ver todo lo cambiado: `git diff respaldo-antes-informes..main --stat`.
+- **Base de datos:** el módulo solo **agrega** la tabla `informes_tecnicos`; no cambia ninguna tabla existente. Para quitarla (solo si no se usa y el código de la nube ya no la referencia): `DROP TABLE IF EXISTS informes_tecnicos;`.
+- **Versiones previstas:** v2.257 fábrica con ítems opcionales (Cotización y OC idénticas), v2.258 backend de informes y SQL de Neon, v2.259 pantalla y PDF con sello, v2.260 flujo desde la OT (menú, chip y punto).
+
 ### v2.256: auditoría de código y limpieza (menús unificados, código sin uso borrado) — publicada el 3-dic-2026
 
 **Qué se hizo:** auditoría de tamaño, duplicación y código sin usar, y la limpieza que salió de ella. **No cambia nada de lo que ve el usuario.**
