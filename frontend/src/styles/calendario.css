@@ -3,10 +3,6 @@
 /* Inicio: las tarjetas a la izquierda y el calendario a la derecha; en pantallas angostas y en el celular, debajo de las tarjetas */
 .home-layout { display: flex; align-items: flex-start; gap: 16px; max-width: 1500px; margin: 24px auto; padding: 0 clamp(12px, 3vw, 24px); }
 .home-layout .home-grid { flex: 1 1 auto; min-width: 0; max-width: none; margin: 0; padding: 0; }
-@media (max-width: 1000px) {
-  .home-layout { flex-direction: column; align-items: stretch; margin: 16px auto; }
-  .cal-widget { width: 100%; max-width: none; }
-}
 
 .cal-widget { flex: 0 0 340px; width: 340px; box-sizing: border-box; background: white; border-radius: 12px; box-shadow: var(--shadow); border-top: 3px solid var(--primary); padding: 12px; }
 .cal-cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
@@ -47,6 +43,13 @@
 .cal-form-botones { display: flex; gap: 6px; }
 .cal-form .btn-mini:disabled { opacity: .5; cursor: not-allowed; }
 .cal-error { font-size: .74rem; color: var(--danger, #DC2626); }
+
+@media (max-width: 1000px) {
+  /* Pantalla angosta: el calendario va debajo de las tarjetas y CENTRADO (ancho completo hasta 440 px; más ancho no se estira) */
+  .home-layout { flex-direction: column; align-items: center; margin: 16px auto; }
+  .home-layout .home-grid { width: 100%; }
+  .cal-widget { flex: 0 0 auto; width: 100%; max-width: 440px; margin: 0 auto; }
+}
 
 @media (max-width: 768px) {
   .cal-dia { min-height: 44px; }
