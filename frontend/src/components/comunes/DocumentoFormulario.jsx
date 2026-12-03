@@ -10,7 +10,8 @@ import { capitalizarNombre } from "../../utils/helpers";
 // - autor: { etiqueta, nombre } opcional; muestra en la cabecera, a la derecha, quien hizo el documento (como «Técnico: …» en la OT).
 // - clienteProps: props extra del bloque de cliente (la OC: soloEmpresa y etiqueta «Proveedor»).
 // - children: lo que va bajo el cliente en la columna izquierda (Ejecutivo y condiciones); itemsProps: opciones de DocItems.
-function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = "", autor = null, clienteProps = {}, itemsProps = {}, children }) {
+// - derecha: contenido propio de la columna derecha en lugar de los ítems (el Informe Técnico no tiene ítems ni montos).
+function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = "", autor = null, clienteProps = {}, itemsProps = {}, derecha = null, children }) {
   const {
     documento, setDocumento, soloLectura, editingId, guardando,
     clienteSeleccionado, setClienteSeleccionado, clienteInactivo,
@@ -58,7 +59,7 @@ function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = 
               {children}
             </div>
             <div className="of-col-right" style={{ minWidth: 0 }}>
-              <DocItems documento={documento} setDocumento={setDocumento} soloLectura={soloLectura} {...itemsProps} />
+              {derecha ?? <DocItems documento={documento} setDocumento={setDocumento} soloLectura={soloLectura} {...itemsProps} />}
             </div>
           </div>
 
