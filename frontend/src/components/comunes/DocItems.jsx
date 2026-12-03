@@ -15,8 +15,8 @@ const estiloBotonLinea = (color) => ({
 });
 
 // Sección "Ítems" de un documento comercial (Cotización u Orden de Compra): lista de ítems (agregar, quitar, plegar) y totales.
-// `documento` es el formulario (con `items`); `itemNuevo` crea un ítem vacío (la OC le agrega su unidad); `ivaPorcentaje` 0 = exento.
-function DocItems({ documento, setDocumento, soloLectura, conUnidad = false, itemNuevo = itemVacio, ivaPorcentaje = 19 }) {
+// `documento` es el formulario (con `items`); `ivaPorcentaje` 0 = exento.
+function DocItems({ documento, setDocumento, soloLectura, ivaPorcentaje = 19 }) {
   const [colapsado, setColapsado] = useState(false);
   const { items } = documento;
   const totales = calcularTotales(items, ivaPorcentaje);
@@ -29,7 +29,7 @@ function DocItems({ documento, setDocumento, soloLectura, conUnidad = false, ite
     });
   };
   const agregar = () => {
-    setDocumento((prev) => ({ ...prev, items: [...prev.items, itemNuevo()] }));
+    setDocumento((prev) => ({ ...prev, items: [...prev.items, itemVacio()] }));
     setColapsado(false);
   };
   const quitar = (idx) => {
@@ -37,7 +37,7 @@ function DocItems({ documento, setDocumento, soloLectura, conUnidad = false, ite
     setDocumento((prev) => {
       const restantes = prev.items.filter((_, i) => i !== idx);
       // Nunca dejar la lista vacía: el formulario siempre muestra el Ítem 1.
-      return { ...prev, items: restantes.length ? restantes : [itemNuevo()] };
+      return { ...prev, items: restantes.length ? restantes : [itemVacio()] };
     });
     if (items.length - 1 <= LIMITE_ITEMS) setColapsado(false);
   };
@@ -66,7 +66,7 @@ function DocItems({ documento, setDocumento, soloLectura, conUnidad = false, ite
       </div>
 
       {visibles.map((item, idx) => (
-        <DocItemCard key={idx} item={item} idx={idx} soloLectura={soloLectura} conUnidad={conUnidad} actualizar={actualizar} quitar={quitar} />
+        <DocItemCard key={idx} item={item} idx={idx} soloLectura={soloLectura} actualizar={actualizar} quitar={quitar} />
       ))}
 
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 14 }}>
