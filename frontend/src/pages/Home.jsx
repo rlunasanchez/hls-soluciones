@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Package, Users, Contact, MapPin, UserCog, FileText, FileSpreadsheet, ClipboardList, Home as HomeIcon, LogOut, ShoppingCart } from "lucide-react";
 import { cerrarSesion } from "../utils/helpers";
+import CalendarioInicio from "../components/inicio/CalendarioInicio";
 
 // Módulos de la pantalla de inicio: color del icono y color suave del círculo (mismos del menú superior)
 const menuItems = [
@@ -35,6 +36,7 @@ function Home() {
         </div>
       </div>
 
+      <div className="home-layout">
       <div className="home-grid">
         {menuItems.map((item) => (
           <div
@@ -84,6 +86,8 @@ function Home() {
             </div>
           </div>
         ))}
+      </div>
+      <CalendarioInicio />
       </div>
     </div>
   );

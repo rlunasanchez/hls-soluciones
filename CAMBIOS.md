@@ -67,6 +67,39 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
+### v2.269 y v2.270: calendario y apuntes en el inicio — SOLO LOCAL (se sube la semana del 7-dic-2026; falta el SQL de Neon)
+
+**Qué es (pedido del dueño, 3-dic-2026):** un widget «Calendario» en el inicio (`Home`): un mes en español con un punto de color por cada tipo de fecha del día, y al elegir un día, un panel con sus fechas (un clic abre el documento en modo Ver) y los **apuntes personales** de ese día (agregar, editar y eliminar). Escritorio: columna a la derecha de las tarjetas (340 px); menos de 1000 px y celular: debajo de las tarjetas, a todo el ancho, con casillas de 44 px.
+- **Qué fechas muestra:** de la OT el **ingreso, término y entrega** (solo si su casilla está marcada y la fecha existe, igual que en el formulario de la OT), y el **«válido hasta»** de cotizaciones y órdenes de compra. Colores: los de cada módulo, tomados de `utils/menuModulos.js`; el apunte usa el violeta de Contactos. No muestra emisiones.
+- **Apuntes:** por fecha y **personales** (cada usuario ve, edita y borra solo los suyos: el servidor siempre filtra por el usuario del token), en mayúsculas, de 1 a 1000 caracteres.
+- **Sin dependencias nuevas:** calendario de mes propio (no se usó `react-big-calendar`, pensado para una agenda completa).
+- **Base de datos:** tabla `apuntes` (`usuario` = login del token, `fecha`, `texto`; **sin clave foránea a propósito**, para que el SQL de Neon no dependa de que `usuarios.usuario` sea único) e índices por fecha para que el rango de un mes no recorra todas las OT: `idx_ot_fecha_ingreso`, `idx_ot_fecha_termino`, `idx_ot_fecha_entrega`, `idx_cot_valido_hasta`, `idx_oc_valido_hasta` (también en `crear_tablas.sql`).
+- **Backend (v2.269):** `routes/apuntes.js` (`GET ?desde&hasta`, `POST`, `PUT /:id`, `DELETE /:id`), `routes/calendario.js` (`GET ?desde&hasta`: un `UNION ALL` de las 5 fechas, con la fecha ya como texto `AAAA-MM-DD` para evitar desfases de zona horaria y tope de 2.000 eventos) y `utils/rangoFechas.js` (validación común; el rango máximo es de 62 días). Registrados en `server.js`.
+- **Frontend (v2.270):** `components/inicio/CalendarioInicio.jsx` y `PanelDia.jsx`, `hooks/useCalendarioMes.js`, `utils/calendario.js` (fechas del mes, textos, colores y destino de cada evento, sin interfaz), `styles/calendario.css`; `pages/Home.jsx` solo suma el contenedor de dos columnas; `services/api.js` invalida el caché del calendario al guardar OT, cotizaciones y órdenes de compra. El eliminar usa el `BotonQuitar` existente.
+- **Prueba:** API en MySQL temporal y en **PostgreSQL real** (35/35 en cada uno: validaciones, un usuario no ve ni toca los apuntes de otro, OT solo con casilla marcada, fechas sin desfase); con 60.000 OT el rango de un mes usa el índice y responde en 35 a 250 ms; pantalla en Chrome (34/34: escritorio, 900 px y celular de 375 px, cambiar de mes y «Hoy», abrir la OT, la cotización y la OC desde un evento, agregar, editar y eliminar un apunte, sin desborde ni errores de JavaScript); también contra la base real del dueño. Build y ESLint sin errores nuevos.
+- **Datos de prueba en el MySQL local del dueño:** más fechas de diciembre en las OT `PRUEBA…` y 10 apuntes de ejemplo (5 para `admin` y 5 para `rluna`) que empiezan con `[EJEMPLO]`; se borran con `DELETE FROM apuntes WHERE texto LIKE '[EJEMPLO]%'`. La tabla y los índices ya se crearon en su MySQL local.
+- **Neon — lo corre el dueño en el SQL Editor** (línea en blanco al inicio; repetible). **Va ANTES de publicar** `deploy/cloud` (sin la tabla, el calendario del inicio mostraría un aviso de error):
+```sql
+
+CREATE TABLE IF NOT EXISTS apuntes (
+  id SERIAL PRIMARY KEY,
+  usuario VARCHAR(50) NOT NULL,
+  fecha DATE NOT NULL,
+  texto TEXT NOT NULL,
+  fecha_creacion TIMESTAMP DEFAULT NOW(),
+  fecha_actualizacion TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_apuntes_usuario_fecha ON apuntes (usuario, fecha);
+
+CREATE INDEX IF NOT EXISTS idx_ot_fecha_ingreso ON ordenes_trabajo (fecha_ingreso);
+CREATE INDEX IF NOT EXISTS idx_ot_fecha_termino ON ordenes_trabajo (fecha_termino);
+CREATE INDEX IF NOT EXISTS idx_ot_fecha_entrega ON ordenes_trabajo (fecha_entrega);
+CREATE INDEX IF NOT EXISTS idx_cot_valido_hasta ON cotizaciones (fecha_valido_hasta);
+CREATE INDEX IF NOT EXISTS idx_oc_valido_hasta ON ordenes_compra (fecha_valido_hasta);
+```
+- **OJO al fusionar `main` en `deploy/cloud`:** `routes/apuntes.js` y `routes/calendario.js` son archivos distintos en cada rama (MySQL y PostgreSQL). Si `git merge main` los pisa o da conflicto, **conservar siempre la versión de `deploy/cloud`** (`git checkout --ours`) y portar a mano cualquier cambio nuevo (`$1…`, `RETURNING id`, `TO_CHAR`, `CAST … AS TEXT`, casillas `= TRUE`).
+- **Cómo volver:** quitar `<CalendarioInicio />` y el contenedor `home-layout` de `pages/Home.jsx` (las tarjetas no cambiaron) o `git revert` de los commits; la tabla y los índices pueden quedarse sin uso (ver «Cómo eliminar un campo»).
+
 ### v2.268: campos Guía y Factura en la OT, que viajan a Cotización, Orden de Compra e Informe — publicada el 4-dic-2026 (SQL de Neon ya corrido por el dueño: 8 columnas comprobadas)
 
 **Qué cambia (pedido del dueño):**
