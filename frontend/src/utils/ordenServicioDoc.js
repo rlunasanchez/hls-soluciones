@@ -145,12 +145,9 @@ export function generarHtmlOrdenServicio(orden, opciones) {
         ${campo("Equipo", orden.equipo)}
         ${campo("Marca / Modelo", marcaModelo)}
         ${campo("Serie", orden.serie, true)}
-      </div>
-      <div class="grid" style="grid-template-columns: repeat(4, 1fr); margin-top: 2mm">
         ${campo("Contador Pág.", orden.contador_pag_out, true)}
         ${campo("Nivel de Tinta", orden.nivel_tinta)}
-        ${campo("Guía", orden.guia, true)}
-        ${campo("Factura", orden.factura, true)}
+        ${campo(orden.guia && orden.factura ? "Guía / Factura" : orden.guia ? "Guía" : "Factura", [orden.guia, orden.factura].filter(Boolean).join(" / "), true)}
       </div>
       ${insumosSel.length ? `<div class="sub">› Insumos</div><div class="chips">${insumosSel.map((i) => `<span class="chip">${esc(i.nombre)}</span>`).join("")}</div>` : ""}
     </section>`;
