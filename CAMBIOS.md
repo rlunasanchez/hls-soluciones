@@ -58,6 +58,11 @@
 **Qué cambia:** en el PDF del Informe Técnico, el sello automático quedaba pegado a la línea de la firma; ahora flota unos 6 mm por encima (`.firma .sello-pos`, `top: -34mm`, y el bloque de firma baja 4 mm). Solo CSS en `utils/informeDoc.js`. Si se quiere más cerca o más lejos, se cambia ese `top`.
 - **Cómo volver:** `git checkout 35c3acf -- frontend/src/utils/informeDoc.js`.
 
+### v2.265: recuadro «Favor facturar a» de la OC más angosto — solo local
+
+**Qué cambia:** el recuadro «Favor facturar a» del PDF de la OC ya no se estira hasta los totales: mide lo que ocupa su contenido (se recoge por la derecha hacia la izquierda) y los totales quedan a la derecha. Los datos van en **una sola grilla de 2 columnas** (así las columnas quedan alineadas entre filas): RUT | Razón social, Giro (fila completa), Dirección | Ciudad, Email | Teléfono; sin líneas. Solo CSS y HTML de `utils/ordenCompraDoc.js` (se borraron las clases `fac-2` y `fac-dir`). El ancho mínimo lo marca la razón social («HLS SOLUCIONES INFORMÁTICAS E.I.R.L.»); para hacerlo aún más angosto habría que partir esa línea en dos.
+- **Cómo volver:** `git checkout 3f5a90e -- frontend/src/utils/ordenCompraDoc.js`.
+
 ### v2.264: razón social completa «HLS Soluciones Informáticas E.I.R.L.» — solo local
 
 **Qué cambia:** en «Favor facturar a» de la OC la razón social decía «HLS Soluciones E.I.R.L.» (faltaba «Informáticas»). Se corrigió en la fuente única, `EMPRESA_RAZON_SOCIAL` de `utils/empresa.js`, así que queda igual en todos los lugares donde sale: el recuadro «ORDEN DE COMPRA / Folio» y el de «INFORME TÉCNICO» del encabezado, el sello del informe y la firma del informe. Verificado en PDF reales (cabe en el recuadro y en el sello).
