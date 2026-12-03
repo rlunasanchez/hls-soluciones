@@ -20,7 +20,6 @@ export function calcularItem(item) {
     sku: String(item.sku ?? "").trim(),
     detalle: String(item.detalle ?? "").trim(),
     descripcion: String(item.descripcion ?? "").trim(),
-    unidad: String(item.unidad ?? "").trim(),   // solo la Orden de Compra la guarda
     cantidad,
     neto,
     descuento,

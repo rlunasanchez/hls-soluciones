@@ -4,8 +4,7 @@ import { EMPRESA, EMPRESA_RUT, EMPRESA_RAZON_SOCIAL, LOGO_HLS } from "./empresa"
 import { esc, slotLogo } from "./pdfHelpers";
 import { clp } from "./montosDocumento";
 
-// Estilos de la tabla de ítems (columnas: SKU, Detalle, Cant., Neto, Desc., Total; con unidad se agrega «Uni.» y cada documento
-// ajusta los anchos) y de los totales.
+// Estilos de la tabla de ítems (columnas: SKU, Detalle, Cant., Neto, Desc., Total) y de los totales.
 export const ESTILOS_ITEMS = `
 table.items { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1mm; }
 table.items thead th { text-align: left; font-size: 7pt; text-transform: uppercase; letter-spacing: .06em; color: #6B7280; border-bottom: 1pt solid #0C4A8C; padding: 2mm 2mm 1.5mm; }
@@ -104,36 +103,34 @@ export const cabeceraEmpresa = (derecha = "") => `
   </div>`;
 
 // Una fila de la tabla de ítems: lee el total guardado de cada ítem.
-function filaItem(item, conUnidad) {
+function filaItem(item) {
   const cantidad = Number(item.cantidad) || 0;
   const descuentoPct = Number(item.descuento) || 0;
   return `
     <tr>
       <td class="sku">${item.sku ? esc(item.sku) : "-"}</td>
       <td class="detalle">${esc(item.detalle)}${item.descripcion ? `<div class="descripcion">${esc(item.descripcion)}</div>` : ""}</td>
-      <td class="num">${cantidad || ""}</td>${conUnidad ? `
-      <td class="num">${esc(item.unidad || "")}</td>` : ""}
+      <td class="num">${cantidad || ""}</td>
       <td class="num">${clp(item.neto)}</td>
       <td class="num">${descuentoPct ? descuentoPct + "%" : ""}</td>
       <td class="num">${clp(item.total)}</td>
     </tr>`;
 }
 
-export const tablaItems = (items, conUnidad = false) => `
+export const tablaItems = (items) => `
     <table class="items">
       <thead>
         <tr>
           <th>SKU</th>
           <th>Detalle</th>
-          <th class="num">Cant.</th>${conUnidad ? `
-          <th class="num">Uni.</th>` : ""}
+          <th class="num">Cant.</th>
           <th class="num">Neto</th>
           <th class="num">Desc.</th>
           <th class="num">Total</th>
         </tr>
       </thead>
       <tbody>
-        ${items.map((i) => filaItem(i, conUnidad)).join("")}
+        ${items.map(filaItem).join("")}
       </tbody>
     </table>`;
 

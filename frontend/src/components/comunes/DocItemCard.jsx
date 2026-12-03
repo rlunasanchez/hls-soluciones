@@ -3,16 +3,17 @@ import { upperInput } from "../../utils/helpers";
 import { clp, soloDigitos, clpInput } from "../../utils/montosDocumento";
 
 // Un ítem de un documento comercial (Cotización u Orden de Compra): SKU, check «Desc.» (descripción larga), Detalle,
-// Cant., Unidad (solo si `conUnidad`), Neto, Descuento y Total de la fila.
-function DocItemCard({ item, idx, soloLectura, conUnidad, actualizar, quitar }) {
+// Cant., Neto, Descuento y Total de la fila.
+function DocItemCard({ item, idx, soloLectura, actualizar, quitar }) {
   const bruto = (Number(item.cantidad) || 0) * (Number(item.neto) || 0);
   const descuentoPct = Math.min(100, Math.max(0, Number(item.descuento) || 0));
   const totalFila = Math.max(0, bruto * (1 - descuentoPct / 100));
   return (
     <div style={{ border: "1px solid var(--border)", borderRadius: 6, padding: "6px 8px 8px", marginBottom: 8, background: "#fff" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8, alignItems: "flex-end" }}>
+      {/* Fila compacta (separación de 4 px y anchos justos) para que SKU, campos y basurero queden en UNA línea en escritorio; en pantallas angostas se parte en varias */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8, alignItems: "flex-end" }}>
         {/* Solo el número del ítem, al lado del SKU */}
-        <span style={{ flex: "0 0 18px", alignSelf: "flex-end", paddingBottom: 4, textAlign: "center", fontSize: ".8rem", fontWeight: 700, color: "var(--primary)" }}>
+        <span style={{ flex: "0 0 14px", alignSelf: "flex-end", paddingBottom: 4, textAlign: "center", fontSize: ".8rem", fontWeight: 700, color: "var(--primary)" }}>
           {idx + 1}
         </span>
         {/* SKU con ancho para 12 caracteres visibles */}
@@ -36,7 +37,7 @@ function DocItemCard({ item, idx, soloLectura, conUnidad, actualizar, quitar }) 
             />
           </div>
         </div>
-        <div className="of-f" style={{ flex: "1 1 120px", minWidth: 0 }}>
+        <div className="of-f" style={{ flex: "1 1 60px", minWidth: 0 }}>
           <label>Detalle</label>
           {/* Una línea de la altura de Cant. (clase of-detalle): el texto largo va en la Descripción (check de la fila) */}
           <textarea
@@ -45,16 +46,10 @@ function DocItemCard({ item, idx, soloLectura, conUnidad, actualizar, quitar }) 
             onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
           />
         </div>
-        <div className="of-f" style={{ flex: "0 0 55px" }}>
+        <div className="of-f" style={{ flex: "0 0 48px" }}>
           <label>Cant.</label>
           <input type="number" min="0" value={item.cantidad} onChange={(e) => actualizar(idx, "cantidad", e.target.value)} disabled={soloLectura} />
         </div>
-        {conUnidad && (
-          <div className="of-f" style={{ flex: "0 0 55px" }}>
-            <label>Uni.</label>
-            <input type="text" maxLength={20} value={item.unidad || ""} onChange={(e) => actualizar(idx, "unidad", upperInput(e))} disabled={soloLectura} />
-          </div>
-        )}
         <div className="of-f" style={{ flex: "0 0 78px" }}>
           <label>Neto</label>
           <input type="text" inputMode="numeric" value={clpInput(item.neto)} onChange={(e) => actualizar(idx, "neto", soloDigitos(e.target.value))} disabled={soloLectura} />

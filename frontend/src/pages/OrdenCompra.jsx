@@ -7,7 +7,7 @@ import DocumentoLista from "../components/comunes/DocumentoLista";
 import DocumentoFormulario from "../components/comunes/DocumentoFormulario";
 import OrdenCompraFormEjecutivo from "../components/ordenCompra/OrdenCompraFormEjecutivo";
 import { generarHtmlOrdenCompra, tituloDocumentoOrdenCompra } from "../utils/ordenCompraDoc";
-import { ordenCompraVacia, ordenCompraAFormulario, formularioAPayload, itemOC, ivaDeTipoCompra } from "../utils/ordenCompraFormato";
+import { ordenCompraVacia, ordenCompraAFormulario, formularioAPayload, ivaDeTipoCompra } from "../utils/ordenCompraFormato";
 import useOrdenesCompraListado from "../hooks/useOrdenesCompraListado";
 import useDocumentoFormulario from "../hooks/useDocumentoFormulario";
 import useDocumentoPagina from "../hooks/useDocumentoPagina";
@@ -86,7 +86,7 @@ function OrdenCompra() {
           autor={{ etiqueta: "Ejecutivo", nombre: form.documento.ejecutivo }}
           badge={form.documento.ordenId ? `· asociada a OT N° ${String(form.documento.ordenNumero || "").split("-").pop() || "?"}` : ""}
           clienteProps={{ soloEmpresa: true, etiqueta: "Proveedor" }}
-          itemsProps={{ conUnidad: true, itemNuevo: itemOC, ivaPorcentaje: ivaDeTipoCompra(form.documento.tipoCompra) }}
+          itemsProps={{ ivaPorcentaje: ivaDeTipoCompra(form.documento.tipoCompra) }}
         >
           <OrdenCompraFormEjecutivo orden={form.documento} setOrden={form.setDocumento} soloLectura={form.soloLectura} />
         </DocumentoFormulario>

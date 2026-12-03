@@ -322,7 +322,6 @@ CREATE TABLE IF NOT EXISTS ordenes_compra_items (
   detalle TEXT,
   descripcion TEXT,
   cantidad DECIMAL(12,2) NOT NULL DEFAULT 1,
-  unidad VARCHAR(20),
   neto INT NOT NULL DEFAULT 0,
   descuento DECIMAL(5,2) NOT NULL DEFAULT 0,
   total INT NOT NULL DEFAULT 0,

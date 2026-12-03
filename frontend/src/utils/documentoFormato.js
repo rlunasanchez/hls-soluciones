@@ -6,23 +6,21 @@ import { parseToken, toUpper } from "./helpers";
 // reutilizan los componentes de la OT; el servidor guarda las mismas columnas (backend/utils/documentoComercial.js).
 
 // conDescripcion: el check "Descripción" del ítem (muestra el cuadro de texto de la descripción larga; no se guarda, se deduce de si hay texto).
-// `extra` agrega campos propios del documento (la OC suma su unidad).
-export const itemVacio = (extra = {}) => ({ sku: "", detalle: "", descripcion: "", conDescripcion: false, cantidad: 1, neto: "", descuento: "", ...extra });
+export const itemVacio = () => ({ sku: "", detalle: "", descripcion: "", conDescripcion: false, cantidad: 1, neto: "", descuento: "" });
 
 // Ítems que llegan del servidor (filas de la tabla de ítems) -> los de los campos del formulario. Siempre hay al menos uno.
-// Las cantidades y los descuentos llegan como DECIMAL (texto): se pasan a número. `vacio` es el ítem vacío del documento.
-export const itemsDelServidor = (items, vacio = itemVacio) => {
+// Las cantidades y los descuentos llegan como DECIMAL (texto): se pasan a número.
+export const itemsDelServidor = (items) => {
   const lista = (Array.isArray(items) ? items : []).map((i) => ({
     sku: i.sku || "",
     detalle: i.detalle || "",
     descripcion: i.descripcion || "",
     conDescripcion: !!String(i.descripcion || "").trim(),
     cantidad: Number(i.cantidad) || 0,
-    ...(i.unidad !== undefined ? { unidad: i.unidad || "" } : {}),
     neto: i.neto ?? "",
     descuento: Number(i.descuento) ? String(Number(i.descuento)) : ""
   }));
-  return lista.length ? lista : [vacio()];
+  return lista.length ? lista : [itemVacio()];
 };
 
 // Cliente (o proveedor), contacto y dirección vacíos, y el ejecutivo (el usuario que tiene la sesión).

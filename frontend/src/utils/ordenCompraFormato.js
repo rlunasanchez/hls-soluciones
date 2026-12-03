@@ -3,7 +3,7 @@ import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroD
 
 // Formato del formulario de la Orden de Compra. Lo común a los documentos comerciales (cliente = proveedor, contacto, dirección,
 // ejecutivo, ítems y payload) está en documentoFormato.js; aquí queda lo propio de la OC: estado, centro de costo, tipo de compra
-// y la unidad de cada ítem. El proveedor es siempre una empresa; los datos de quien compra (HLS) son fijos (utils/empresa.js).
+// El proveedor es siempre una empresa; los datos de quien compra (HLS) son fijos (utils/empresa.js).
 export { formularioAPayload };
 
 export const ESTADOS_OC = ["PENDIENTE", "APROBADA", "RECIBIDA", "ANULADA"];
@@ -12,9 +12,6 @@ export const CONDICIONES_OC = [
   "Sin condición", "Transferencia previa", "Contado - CLP", "Crédito 30 días", "Crédito 60 días",
   "Transferencia Bancaria", "Contra entrega"
 ];
-
-// Cada ítem lleva su unidad (UN por defecto).
-export const itemOC = (extra = {}) => itemVacio({ unidad: "UN", ...extra });
 
 export const ordenCompraVacia = () => ({
   fechaEmision: new Date().toISOString().split("T")[0],
@@ -26,7 +23,7 @@ export const ordenCompraVacia = () => ({
   glosa: "",
   ...terceroVacio(),
   clienteTipo: "EMPRESA",
-  items: [itemOC()],
+  items: [itemVacio()],
   ordenId: null,
   ordenNumero: ""
 });
@@ -41,7 +38,7 @@ export const ordenCompraAFormulario = (c, tipoCliente) => ({
   tipoCompra: c.tipo_compra === "EXENTA" ? "EXENTA" : "AFECTA",
   glosa: c.glosa || "",
   ...terceroAFormulario(c, tipoCliente),
-  items: itemsDelServidor(c.items, itemOC),
+  items: itemsDelServidor(c.items),
   ordenId: c.orden_id || null,
   ordenNumero: c.orden_numero || ""
 });
@@ -58,7 +55,7 @@ export function formularioDesdeOrden(base, orden, cliente) {
     ...base,
     ...proveedor,
     glosa: toUpper(`SOLICITUD PARA OT N° ${numero.split("-").pop() || numero}${equipo ? ` · ${equipo}` : ""}`),
-    items: insumos.length ? insumos.map((nombre) => itemOC({ detalle: toUpper(nombre) })) : base.items,
+    items: insumos.length ? insumos.map((nombre) => ({ ...itemVacio(), detalle: toUpper(nombre) })) : base.items,
     ordenId: orden.id,
     ordenNumero: numero
   };

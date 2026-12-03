@@ -58,6 +58,14 @@
 **Qué cambia:** en el PDF del Informe Técnico, el sello automático quedaba pegado a la línea de la firma; ahora flota unos 6 mm por encima (`.firma .sello-pos`, `top: -34mm`, y el bloque de firma baja 4 mm). Solo CSS en `utils/informeDoc.js`. Si se quiere más cerca o más lejos, se cambia ese `top`.
 - **Cómo volver:** `git checkout 35c3acf -- frontend/src/utils/informeDoc.js`.
 
+### v2.263: se elimina el campo «Uni.» de la Orden de Compra y la fila de ítems queda en una sola línea — solo local
+
+**Qué cambia:**
+- **«Uni.» eliminado de la OC** (decisión del dueño): sale del formulario, del PDF (la tabla de la OC queda con las mismas columnas que la cotización: SKU, Detalle, Cant., Neto, Desc., Total), del servidor (`routes/ordenesCompra.js` ya no lee ni guarda `unidad`; `cotizacionTotales.js` tampoco) y de `crear_tablas.sql`. Se borró todo el código que existía solo por ese campo (`conUnidad`, `itemOC`, `itemNuevo`, los anchos de 7 columnas): la OC y la cotización usan ahora exactamente el mismo ítem. **La columna `unidad` de `ordenes_compra_items` queda sin uso** en las bases que ya la tienen (tu MySQL local y Neon); no molesta. Si se quiere borrarla: `ALTER TABLE ordenes_compra_items DROP COLUMN unidad;` (opcional).
+- **El basurero y todos los campos del ítem quedan en la misma línea** en escritorio, en la cotización y en la OC (al ensanchar el SKU en v2.262 se partía la fila): separación entre campos de 4 px, Cant. de 48 px y Detalle con un mínimo de 60 px (`DocItemCard.jsx`). En pantallas angostas la fila se sigue partiendo, como antes.
+- **Prueba (MySQL + Chrome):** servidor: 36 respuestas de Cotización y OC iguales a la línea base salvo el campo `unidad`, que ya no aparece; pantalla: **12 de 12** filas en una sola línea (1920, 1600, 1366, 1280, 1100 y 1024 px, cotización y OC) y SKU de 12 caracteres completo en 3 anchos; PDF de la OC sin «Uni.»; build y ESLint sin errores.
+- **Cómo volver:** `git checkout d5a0021 -- frontend backend` (deja v2.262).
+
 ### v2.262: SKU de 12 caracteres, Descuento angosto y RUT del proveedor como campo propio — solo local
 
 **Qué cambia** (frontend, sin servidor ni SQL):

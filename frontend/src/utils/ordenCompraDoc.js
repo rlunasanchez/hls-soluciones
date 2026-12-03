@@ -9,11 +9,6 @@ import { ESTILOS_ITEMS, ESTILOS_CAJA_TITULO, documentoHtml, cabeceraEmpresa, caj
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}/* La división entre «Ejecutivo comprador» y «Proveedor» va 2 cm más a la izquierda que el centro: el proveedor gana ese ancho. */
 .dos { display: grid; grid-template-columns: calc(50% - 22mm) 1fr; column-gap: 4mm; }
 .grid-1 { grid-template-columns: 1fr; }
-/* Con la columna «Uni.» (7 columnas): SKU, Detalle, Cant., Uni., Neto, Desc., Total. */
-table.items th:nth-child(4), table.items td:nth-child(4) { width: 14mm; }
-table.items th:nth-child(5), table.items td:nth-child(5) { width: 18mm; }
-table.items th:nth-child(6), table.items td:nth-child(6) { width: 14mm; }
-table.items th:nth-child(7), table.items td:nth-child(7) { width: 20mm; }
 /* «Otros datos» sin la línea bajo cada valor. */
 .sin-linea .f .v { border-bottom: 0; padding-bottom: 0; }
 /* «Favor facturar a» dentro de un recuadro cerrado, con el mismo borde y esquinas de las demás tarjetas. */
@@ -76,7 +71,7 @@ export function generarHtmlOrdenCompra(oc) {
 
   <section class="sec">
     ${h2("Detalle")}
-    ${tablaItems(items, true)}
+    ${tablaItems(items)}
     <div class="pie-tabla">
       <div class="facturar">
         <div class="sub">Favor facturar a:</div>

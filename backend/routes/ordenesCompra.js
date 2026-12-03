@@ -1,7 +1,6 @@
 import { CAMPOS, ivaDeCompra } from "../utils/camposOrdenCompra.js";
 import { filtrosOrdenesCompra } from "../utils/filtrosOrdenesCompra.js";
-import { texto } from "../utils/documentoComercial.js";
-import { crearRutasDocumento, ITEM_BASE } from "./documentoComercial.js";
+import { crearRutasDocumento } from "./documentoComercial.js";
 
 // Órdenes de Compra: toda la lógica común (folio, ítems, montos, vínculos con los mantenedores, listado paginado) está en
 // documentoComercial.js; aquí solo va lo propio de la OC. El «cliente» es el proveedor (siempre una empresa).
@@ -12,7 +11,6 @@ export default crearRutasDocumento({
   fkItems: "orden_compra_id",
   folioInicial: 1073,
   ivaPorcentaje: ivaDeCompra,
-  columnasItems: [...ITEM_BASE, ["unidad", texto]],
   campos: CAMPOS,
   filtros: filtrosOrdenesCompra,
   columnasLista: `id, folio, fecha_emision, fecha_valido_hasta, condicion, estado, centro_costo, tipo_compra, moneda, glosa,
