@@ -7,9 +7,14 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
 import { armarInsert, armarUpdate, texto, tal } from "../utils/documentoComercial.js";
 import { calcularMontos } from "../utils/cotizacionTotales.js";
 import { leerPaginacion, paginacion } from "../utils/filtrosOrdenes.js";
+import { esNumeroRepetido } from "../utils/numeroRepetido.js";
+import { crearCola } from "../utils/colaNumeracion.js";
 import { resolverVinculos } from "./ordenesVinculos.js";
 
 // Columnas de cada ítem, con su conversión (vacío -> NULL en los textos). La FK y el orden se agregan solos.
+// Veces que se reintenta al repetirse el folio por un guardado simultáneo.
+const INTENTOS_FOLIO = 5;
+
 export const ITEM_BASE = [["sku", texto], ["detalle", texto], ["descripcion", texto], ["cantidad", tal], ["neto", tal], ["descuento", tal], ["total", tal]];
 
 // Un documento SIN ítems ni montos (el informe técnico) no define `tablaItems`: no se leen, guardan ni calculan.
@@ -19,6 +24,7 @@ export function crearRutasDocumento(cfg) {
   const { ivaPorcentaje, tabla, tablaItems, fkItems, folioInicial, clave = tabla, columnasLista, columnasItems = ITEM_BASE, campos, filtros, textos } = cfg;
   const nombresItems = columnasItems.map(([columna]) => columna);
   const conItems = !!tablaItems;
+  const enCola = crearCola(); // los folios se asignan de a uno (ver crearDocumento)
 
   async function calcularSiguienteFolio(db) {
     const [rows] = await db.query(`SELECT MAX(folio) AS maximo FROM ${tabla}`);
@@ -94,28 +100,42 @@ export function crearRutasDocumento(cfg) {
     }
   });
 
-  router.post("/", authMiddleware, async (req, res) => {
-    const connection = await pool.getConnection();
-    try {
-      await connection.beginTransaction();
+  // Crea el documento con el siguiente folio. Los guardados se numeran de a uno (cola) y, por si hubiera otro
+  // proceso, si la base rechaza un folio repetido (es único) se rehace la transacción con el siguiente, igual
+  // que la OT, en vez de dar error 500.
+  async function crearDocumento(body, ejecutivo) {
+    for (let intento = 1; ; intento++) {
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
 
-      const folio = await calcularSiguienteFolio(connection);
+        const folio = await calcularSiguienteFolio(connection);
+        const { montos, datos } = await datosAGuardar(connection, { ...body, ejecutivo });
+        const { sql, params } = armarInsert(tabla, campos, datos, folio);
+        const [resultado] = await connection.query(sql, params);
+        await guardarItems(connection, resultado.insertId, montos.items);
+
+        await connection.commit();
+        return { id: resultado.insertId, folio };
+      } catch (err) {
+        await connection.rollback();
+        if (!esNumeroRepetido(err, "folio") || intento >= INTENTOS_FOLIO) throw err;
+      } finally {
+        connection.release();
+      }
+    }
+  }
+
+  router.post("/", authMiddleware, async (req, res) => {
+    try {
       // El ejecutivo se toma del usuario autenticado, no de lo que mande el cliente HTTP: es quien está
       // usando la app en ese momento (evita que alguien se atribuya el documento de otro). Se prioriza el
       // Nombre cargado en Usuarios; si todavía no lo tiene, el usuario de login (nunca queda vacío).
-      const { montos, datos } = await datosAGuardar(connection, { ...req.body, ejecutivo: req.user.nombre || req.user.usuario });
-      const { sql, params } = armarInsert(tabla, campos, datos, folio);
-      const [resultado] = await connection.query(sql, params);
-      await guardarItems(connection, resultado.insertId, montos.items);
-
-      await connection.commit();
-      res.status(201).json({ msg: textos.creada, id: resultado.insertId, folio });
+      const { id, folio } = await enCola(() => crearDocumento(req.body, req.user.nombre || req.user.usuario));
+      res.status(201).json({ msg: textos.creada, id, folio });
     } catch (err) {
-      await connection.rollback();
       console.error(err);
       res.status(500).json({ msg: "Error del servidor" });
-    } finally {
-      connection.release();
     }
   });
 

@@ -6,6 +6,7 @@ import { filtrosOrdenes, leerPaginacion } from "../utils/filtrosOrdenes.js";
 import { armarInsertOrden, armarUpdateOrden } from "../utils/camposOrden.js";
 import { resolverVinculos } from "./ordenesVinculos.js";
 import { esNumeroRepetido } from "../utils/numeroRepetido.js";
+import { crearCola } from "../utils/colaNumeracion.js";
 
 dotenv.config();
 const router = express.Router();
@@ -79,12 +80,7 @@ router.get("/:id", authMiddleware, async (req, res) => {
 // del servidor. Ahora los guardados se numeran de a uno (cola en este servidor) y, por si hubiera otro
 // proceso, si la base rechaza un número repetido se reintenta con el siguiente.
 const INTENTOS_NUMERO = 5;
-let colaNumeracion = Promise.resolve();
-const enCola = (tarea) => {
-  const turno = colaNumeracion.then(tarea, tarea);
-  colaNumeracion = turno.catch(() => {});
-  return turno;
-};
+const enCola = crearCola();
 
 async function crearOrden(body) {
   for (let intento = 1; ; intento++) {
