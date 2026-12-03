@@ -53,7 +53,12 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
-### Informes Técnicos (v2.257 a v2.260): LISTA PARA PUBLICAR — nada está subido
+### v2.261: sello del informe separado de la línea de firma — solo local
+
+**Qué cambia:** en el PDF del Informe Técnico, el sello automático quedaba pegado a la línea de la firma; ahora flota unos 6 mm por encima (`.firma .sello-pos`, `top: -34mm`, y el bloque de firma baja 4 mm). Solo CSS en `utils/informeDoc.js`. Si se quiere más cerca o más lejos, se cambia ese `top`.
+- **Cómo volver:** `git checkout 35c3acf -- frontend/src/utils/informeDoc.js`.
+
+### Informes Técnicos (v2.257 a v2.261): LISTA PARA PUBLICAR — nada está subido
 
 **Estado (3-dic-2026):** todo está en **commits locales de las dos ramas** (`main` y `deploy/cloud`, ya fusionadas y con el servidor portado a PostgreSQL); no se hizo `git push` (las etiquetas `respaldo-antes-informes` y `respaldo-nube-antes-informes` también son solo locales).
 

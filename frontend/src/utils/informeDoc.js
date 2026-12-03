@@ -17,8 +17,8 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}${ESTILOS_SELLO}
 .carta .datos .k { color: #6B7280; }
 .carta .datos .v { font-weight: 600; text-transform: uppercase; overflow-wrap: anywhere; }
 .carta .conclusion { margin: 0 0 6mm 10mm; white-space: pre-wrap; overflow-wrap: anywhere; }
-.firma { position: relative; width: 78mm; margin-top: 32mm; text-align: center; break-inside: avoid; }
-.firma .sello-pos { position: absolute; left: 50%; top: -29mm; margin-left: -15mm; }
+.firma { position: relative; width: 78mm; margin-top: 36mm; text-align: center; break-inside: avoid; }
+.firma .sello-pos { position: absolute; left: 50%; top: -34mm; margin-left: -15mm; }
 .firma .linea { border-top: .5pt solid #64748B; padding-top: 1mm; font-weight: 600; }
 .firma .peque { font-size: 7.5pt; color: #6B7280; }
 `;
