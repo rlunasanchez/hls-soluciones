@@ -47,7 +47,10 @@ export function generarHtmlOrdenCompra(oc) {
     <section class="sec">
       ${h2("Proveedor")}
       <div class="grid grid-1">
-        ${campo("Razón social", unir([oc.cliente, oc.rut], " · "))}
+        <div class="grid" style="grid-template-columns: 1fr 30mm; column-gap: 4mm">
+          ${campo("Razón social", oc.cliente)}
+          ${campo("RUT", oc.rut, true)}
+        </div>
         ${campo("Contacto", unir([oc.contacto, oc.cargo_contacto], " · "))}
         ${campo("Dirección", unir([oc.direccion, unir([oc.ciudad, oc.comuna], " - ")], ", "))}
         <div class="grid" style="grid-template-columns: 1fr 1.7fr; column-gap: 4mm">
