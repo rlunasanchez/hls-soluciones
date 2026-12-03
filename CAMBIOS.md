@@ -67,6 +67,25 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
+### v2.267: auditoría de consultas de Orden de Compra e Informes — solo local (falta el SQL de Neon)
+
+**Alcance:** backend (MySQL en `main`, portado a PostgreSQL en `deploy/cloud`) y SQL de índices para Neon. Mismo criterio de la auditoría de v2.223 a v2.225.
+
+- **Revisado y bien:** listados paginados y filtrados en el servidor (una consulta más el conteo), sin consultas repetidas por fila, índices en `cliente_id`, `contacto_id`, `direccion_id`, `orden_id` y folio (MySQL y Neon), ítems guardados en una sola consulta y borrado en cascada.
+- **Corregido: folio repetido con guardados simultáneos.** Cotización, Orden de Compra e Informe calculaban el folio como «máximo + 1» sin protección: con varios guardados a la vez, el segundo daba error 500 (con 15 simultáneos, el código viejo guardó solo 2 o 3). Ahora los guardados se numeran **de a uno** con una cola (`utils/colaNumeracion.js`, nueva y compartida con la OT, que la tenía copiada en `ordenes.js`) y, si la base igual rechaza un folio repetido (otro proceso), se rehace la transacción con el siguiente (hasta 5 veces; `esNumeroRepetido(err, "folio")`). Un solo cambio en la fábrica `routes/documentoComercial.js` sirve a los tres módulos.
+- **Prueba:** 30 guardados simultáneos por módulo en MySQL y en PostgreSQL reales: 30/30 con folios distintos; dos servidores a la vez contra el mismo PostgreSQL: 40/40 por módulo con folios distintos; la OT sigue numerando bien (20/20 en MySQL).
+- **Índices de búsqueda para Neon** (los filtros «cliente» de la OC y de Informes y «N° de OT» de Informes hacen `LIKE '%…%'` y recorrían toda la tabla; Cotizaciones y OT ya los tenían desde v2.224). **Los corre el dueño en el SQL Editor de Neon** (empezar con una línea en blanco; repetible; no importa el orden de publicación). Comprobado con 30.000 filas y `EXPLAIN`: el planificador usa los tres:
+```sql
+
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE INDEX IF NOT EXISTS idx_oc_cliente_trgm ON ordenes_compra USING gin (lower(cliente) gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_inf_cliente_trgm ON informes_tecnicos USING gin (lower(cliente) gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_inf_orden_numero_trgm ON informes_tecnicos USING gin (lower(orden_numero) gin_trgm_ops);
+```
+- **No se cambió (decidido):** el filtro por **folio** (`CONCAT('', folio) LIKE`) recorre la tabla, pero es una columna entera de pocos miles de filas y no se puede indexar igual en MySQL y PostgreSQL con el mismo código; no compensa. En MySQL no existe un índice equivalente a `pg_trgm`; con estos volúmenes no importa.
+- **Cómo volver:** `git revert` del commit de la versión. Los índices se quitan con `DROP INDEX IF EXISTS idx_oc_cliente_trgm, idx_inf_cliente_trgm, idx_inf_orden_numero_trgm;`.
+
 ### v2.266: «Favor facturar a» de la OC con letra de 8 pt — publicada el 4-dic-2026
 
 **Qué cambia:** los datos del recuadro «Favor facturar a» del PDF de la OC bajan de 9 pt a 8 pt (`.facturar .f .v` en `utils/ordenCompraDoc.js`); el resto del PDF queda en 9 pt.
