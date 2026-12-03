@@ -58,6 +58,11 @@
 **Qué cambia:** en el PDF del Informe Técnico, el sello automático quedaba pegado a la línea de la firma; ahora flota unos 6 mm por encima (`.firma .sello-pos`, `top: -34mm`, y el bloque de firma baja 4 mm). Solo CSS en `utils/informeDoc.js`. Si se quiere más cerca o más lejos, se cambia ese `top`.
 - **Cómo volver:** `git checkout 35c3acf -- frontend/src/utils/informeDoc.js`.
 
+### v2.264: razón social completa «HLS Soluciones Informáticas E.I.R.L.» — solo local
+
+**Qué cambia:** en «Favor facturar a» de la OC la razón social decía «HLS Soluciones E.I.R.L.» (faltaba «Informáticas»). Se corrigió en la fuente única, `EMPRESA_RAZON_SOCIAL` de `utils/empresa.js`, así que queda igual en todos los lugares donde sale: el recuadro «ORDEN DE COMPRA / Folio» y el de «INFORME TÉCNICO» del encabezado, el sello del informe y la firma del informe. Verificado en PDF reales (cabe en el recuadro y en el sello).
+- **Cómo volver:** `git checkout 6149757 -- frontend/src/utils/empresa.js`.
+
 ### v2.263: se elimina el campo «Uni.» de la Orden de Compra y la fila de ítems queda en una sola línea — solo local
 
 **Qué cambia:**
