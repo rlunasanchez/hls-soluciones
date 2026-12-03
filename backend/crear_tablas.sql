@@ -142,6 +142,8 @@ CREATE TABLE IF NOT EXISTS ordenes_trabajo (
   averia TEXT,
   observaciones TEXT,
   info_interna TEXT,
+  guia VARCHAR(30),                                     -- N° de guía de despacho (se escribe en la OT y viaja a los documentos)
+  factura VARCHAR(30),                                  -- N° de factura (idem)
   adjunto LONGTEXT,
 
   -- Relaciones
@@ -221,6 +223,8 @@ CREATE TABLE IF NOT EXISTS cotizaciones (
 
   orden_id INT,
   orden_numero VARCHAR(50),
+  guia VARCHAR(30),                                     -- N° de guía de despacho (se escribe en la OT y viaja a los documentos)
+  factura VARCHAR(30),                                  -- N° de factura (idem)
 
   fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -299,6 +303,8 @@ CREATE TABLE IF NOT EXISTS ordenes_compra (
 
   orden_id INT,                                         -- OT desde la que se creó la orden de compra (opcional)
   orden_numero VARCHAR(50),
+  guia VARCHAR(30),                                     -- N° de guía de despacho (se escribe en la OT y viaja a los documentos)
+  factura VARCHAR(30),                                  -- N° de factura (idem)
 
   fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -376,6 +382,8 @@ CREATE TABLE IF NOT EXISTS informes_tecnicos (
 
   orden_id INT,
   orden_numero VARCHAR(50),
+  guia VARCHAR(30),                                     -- N° de guía de despacho (se escribe en la OT y viaja a los documentos)
+  factura VARCHAR(30),                                  -- N° de factura (idem)
 
   fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

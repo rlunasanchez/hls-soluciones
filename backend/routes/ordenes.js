@@ -39,7 +39,7 @@ router.get("/", authMiddleware, async (req, res) => {
         equipo, modelo, marca, serie, contador_pag_out, nivel_tinta,
         insumo1, insumo2, insumo3, insumo4, insumo5, insumo6,
         insumo7, insumo8, insumo9, insumo10, insumo11, insumo12,
-        averia, observaciones, info_interna,
+        averia, observaciones, info_interna, guia, factura,
         cliente_id, cliente_tipo, fecha_creacion, fecha_actualizacion,
         (SELECT COUNT(*) FROM cotizaciones c WHERE c.orden_id = ordenes_trabajo.id) AS cotizaciones_count,
         (SELECT COUNT(*) FROM ordenes_compra oc WHERE oc.orden_id = ordenes_trabajo.id) AS ordenes_compra_count,

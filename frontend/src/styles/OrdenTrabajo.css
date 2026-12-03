@@ -30,6 +30,7 @@
 .of-st.success{color:var(--success)}
 .of-st.muted{color:var(--text)}
 .of-r3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:4px}
+.of-col-23{grid-column:2 / span 2}
 .of-r2{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:4px}
 .of-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .of-f{display:flex;flex-direction:column;gap:1px}
@@ -67,7 +68,7 @@
 .of-btn-a{padding:3px 8px;font-size:.7rem;background:var(--success);color:white;border:none;border-radius:5px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:3px}
 .of-btn-a:focus-visible,.of-btn-p:focus-visible,.of-btn-c:focus-visible,.of-head-close:focus-visible,.of-ins-del:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(12,74,140,.15)}
 .of-sub{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:2px}
-@media(max-width:768px){.of-r3,.of-r2,.of-grid,.of-ins{grid-template-columns:1fr}.of-form{padding:8px;gap:6px}.of-f input,.of-f select,.of-f textarea{padding:10px 12px;font-size:.9rem;min-height:44px}.of-sub{flex-direction:column}.of-sub button{width:100%;justify-content:center;min-height:44px}.of-head-row{flex-direction:column;align-items:stretch;gap:6px}.of-head-row .of-st{min-width:0}.of-head-row .of-grid{grid-template-columns:1fr 1fr;gap:8px;width:100%}.of-head-row .of-grid input[type="date"]{width:100%;max-width:none}.of-head-row .of-f-inline{flex-direction:column;align-items:stretch}.of-head-row .of-f-inline input{max-width:none;flex:1;width:100%}.of-head-row .of-dates{width:100%;justify-content:flex-start}}
+@media(max-width:768px){.of-r3,.of-r2,.of-grid,.of-ins{grid-template-columns:1fr}.of-col-23{grid-column:auto}.of-form{padding:8px;gap:6px}.of-f input,.of-f select,.of-f textarea{padding:10px 12px;font-size:.9rem;min-height:44px}.of-sub{flex-direction:column}.of-sub button{width:100%;justify-content:center;min-height:44px}.of-head-row{flex-direction:column;align-items:stretch;gap:6px}.of-head-row .of-st{min-width:0}.of-head-row .of-grid{grid-template-columns:1fr 1fr;gap:8px;width:100%}.of-head-row .of-grid input[type="date"]{width:100%;max-width:none}.of-head-row .of-f-inline{flex-direction:column;align-items:stretch}.of-head-row .of-f-inline input{max-width:none;flex:1;width:100%}.of-head-row .of-dates{width:100%;justify-content:flex-start}}
 @media(max-width:1100px){.of-cols,.of-cols-cot{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.of-col-left,.of-col-right{grid-column:1;grid-row:auto}.of-col-left{order:1}.of-col-right{order:2}}
 
 /* Vista tabla - mayúsculas */

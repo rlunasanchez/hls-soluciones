@@ -59,6 +59,8 @@ Solo existen **dos ramas**:
 
 ## 4. Modelo de datos y reglas de diseño
 
+**Guía y Factura (v2.268):** columnas `guia` y `factura` en `ordenes_trabajo`, `cotizaciones`, `ordenes_compra` e `informes_tecnicos`; se escriben en la OT y se copian al crear los otros documentos desde ella.
+
 **Tablas (MySQL; en Neon equivalentes):** `clientes`, `contactos`, `direcciones`, `cliente_contactos` y `cliente_direcciones` (vínculos: `cliente_id`, `contacto_id`/`direccion_id`, `orden`, `a_ot`; `ON DELETE CASCADE`), `equipos`, `ordenes_trabajo`, `orden_adjuntos`, `cotizaciones`, `cotizacion_items`, `usuarios`. El esquema vigente está en `backend/crear_tablas.sql`.
 
 - **Cliente:** `tipo` (`EMPRESA` | `PERSONA`), razón social o nombre, RUT (válido y único; "19" = comodín sin RUT), fono, email, dirección/ciudad/comuna **propias** en la ficha (en una empresa no viajan a la OT). **Persona:** no tiene contacto (ella misma es el cliente) y su dirección es la que tiene vinculada en Direcciones (la marcada "En la OT" o la primera); la OT copia `cliente_tipo`.

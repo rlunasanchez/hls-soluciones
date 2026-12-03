@@ -1,3 +1,5 @@
+import { upperInput } from "../../utils/helpers";
+
 // Los campos de fecha y las listas salen 2 px más altos que los de texto (25 px contra 23,06 px). Con este alto
 // quedan iguales a los de Cliente, Contacto y Dirección; el largo no cambia.
 export const ALTO_IGUAL = { height: "23.06px" };
@@ -43,6 +45,16 @@ function DocEjecutivoCondiciones({ documento, setDocumento, soloLectura, condici
             <select value={documento.condicion} onChange={(e) => cambiar("condicion", e.target.value)} disabled={soloLectura} style={ALTO_IGUAL}>
               {condiciones.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
+          </div>
+        </div>
+        <div className="of-r3">
+          <div className="of-f">
+            <label>Guía</label>
+            <input type="text" value={documento.guia} onChange={(e) => cambiar("guia", upperInput(e))} disabled={soloLectura} maxLength={30} />
+          </div>
+          <div className="of-f">
+            <label>Factura</label>
+            <input type="text" value={documento.factura} onChange={(e) => cambiar("factura", upperInput(e))} disabled={soloLectura} maxLength={30} />
           </div>
         </div>
         {children}
