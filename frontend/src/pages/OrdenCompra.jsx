@@ -28,7 +28,7 @@ function OrdenCompra() {
   const navigate = useNavigate();
   const location = useLocation();
   const listado = useOrdenesCompraListado();
-  const { origen, setOrigenOT, setOrdenOrigen } = useOrigenOT(navigate);
+  const { origen, setOrigenOT, setOrdenOrigen, setVolverAInicio } = useOrigenOT(navigate);
   const form = useDocumentoFormulario({
     ruta: "/api/ordenes-compra",
     vacio: ordenCompraVacia,
@@ -47,7 +47,7 @@ function OrdenCompra() {
       listado.fetchOrdenes();
     }
   });
-  useOrdenCompraDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen });
+  useOrdenCompraDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen, setVolverAInicio });
   const { eliminar, generarPDF } = useDocumentoPagina({
     ruta: "/api/ordenes-compra",
     generarHtml: generarHtmlOrdenCompra,

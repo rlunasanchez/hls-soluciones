@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import PanelDia from "./PanelDia";
 import useCalendarioMes from "../../hooks/useCalendarioMes";
@@ -7,14 +7,18 @@ import { MESES, DIAS_SEMANA, COLORES, LEYENDA, hoyIso, diasDelMes, moverMes, gru
 import "../../styles/calendario.css";
 
 const mesDeHoy = () => { const h = new Date(); return { anio: h.getFullYear(), mes: h.getMonth() }; };
+const mesDeDia = (iso) => ({ anio: Number(iso.slice(0, 4)), mes: Number(iso.slice(5, 7)) - 1 });
 
 // Widget «Calendario» del inicio: un mes con un punto de color por cada tipo de fecha del día (OT, cotización, orden de compra y
 // apuntes propios) y, debajo, el panel del día elegido. Los datos y los apuntes salen de useCalendarioMes.
 export default function CalendarioInicio() {
   const navigate = useNavigate();
   const hoy = hoyIso();
-  const [{ anio, mes }, setMesVisto] = useState(mesDeHoy);
-  const [seleccionado, setSeleccionado] = useState(hoy);
+  // Al volver de un documento abierto desde el calendario (Cerrar/Cancelar) llega `state.dia`: se muestra ese mes con ese día elegido.
+  const diaDeVuelta = useLocation().state?.dia;
+  const diaInicial = /^\d{4}-\d{2}-\d{2}$/.test(diaDeVuelta || "") ? diaDeVuelta : hoy;
+  const [{ anio, mes }, setMesVisto] = useState(() => mesDeDia(diaInicial));
+  const [seleccionado, setSeleccionado] = useState(diaInicial);
   const { porDia, error, guardarApunte, eliminarApunte } = useCalendarioMes(anio, mes);
   const dias = useMemo(() => diasDelMes(anio, mes), [anio, mes]);
 
@@ -23,7 +27,7 @@ export default function CalendarioInicio() {
     if (!dia.delMes) setMesVisto({ anio: Number(dia.iso.slice(0, 4)), mes: Number(dia.iso.slice(5, 7)) - 1 });
   };
   const irAHoy = () => { setMesVisto(mesDeHoy()); setSeleccionado(hoy); };
-  const abrir = (evento) => { const { ruta, state } = destinoEvento(evento); navigate(ruta, { state }); };
+  const abrir = (evento) => { const { ruta, state } = destinoEvento(evento); navigate(ruta, { state: { ...state, volverAInicio: seleccionado } }); };
 
   return (
     <section className="cal-widget" aria-label="Calendario">

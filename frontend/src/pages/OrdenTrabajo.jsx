@@ -46,6 +46,7 @@ function OrdenTrabajo() {
   // Ver (a diferencia de editingId, que en modo Ver queda en null). Sirve para
   // consultar las cotizaciones y órdenes de compra asociadas sin importar el modo.
   const [ordenIdActual, setOrdenIdActual] = useState(null);
+  const [volverAInicio, setVolverAInicio] = useState(null);   // día del calendario del inicio desde el que se abrió la orden (Cerrar vuelve a él)
   const asociados = useAsociadosDeOrden(ordenIdActual);
 
   const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
@@ -161,7 +162,7 @@ function OrdenTrabajo() {
   });
 
   // Abrir lo que viene desde Clientes o Cotizaciones (orden a editar, volver a una OT, OT nueva de un cliente)
-  useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden });
+  useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden, setVolverAInicio });
 
   const eliminarOrden = async (id) => {
     if (!window.confirm("¿Está seguro de eliminar esta orden de trabajo?")) return;
@@ -208,6 +209,7 @@ function OrdenTrabajo() {
       setMostrarFormulario(false);
       resetFormulario();
       setSoloLectura(false);
+      setVolverAInicio(null);
       window.history.replaceState({}, document.title);
       if (eraOrdenNueva) setPaginaActual(1);
       fetchOrdenes();
@@ -240,7 +242,11 @@ function OrdenTrabajo() {
     setOrdenIdActual(null);
     setSoloLectura(false);
     window.history.replaceState({}, document.title);
-    if (vinoDeCliente) {
+    const alInicio = volverAInicio;
+    setVolverAInicio(null);
+    if (alInicio) {
+      navigate("/home", { state: { dia: alInicio } });
+    } else if (vinoDeCliente) {
       navigate("/clientes");
     } else {
       fetchOrdenes();
