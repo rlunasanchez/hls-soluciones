@@ -19,6 +19,9 @@ export default function useCalendarioMes(anio, mes) {
     try {
       const [eventos, apuntes] = await Promise.all([getCached(`/api/calendario?${consulta}`), getCached(`/api/apuntes?${consulta}`)]);
       if (mia !== secuencia.current) return;
+      // Un servidor sin estas rutas (sin reiniciar tras actualizar) responde con una página en vez de una lista: se trata como error,
+      // nunca como datos, para que el calendario falle en silencio y el inicio siga funcionando.
+      if (!Array.isArray(eventos.data) || !Array.isArray(apuntes.data)) throw new Error("Respuesta no válida del servidor");
       setDatos({ eventos: eventos.data, apuntes: apuntes.data });
       setError(false);
     } catch {

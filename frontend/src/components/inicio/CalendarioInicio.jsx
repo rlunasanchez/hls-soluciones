@@ -55,7 +55,7 @@ export default function CalendarioInicio() {
       <ul className="cal-leyenda">
         {LEYENDA.map(([grupo, nombre]) => <li key={grupo}><i style={{ background: COLORES[grupo] }} />{nombre}</li>)}
       </ul>
-      {error && <p className="cal-error">No se pudo cargar el calendario.</p>}
+      {error && <p className="cal-error">No se pudo cargar el calendario. Si acabas de actualizar el programa, reinicia el servidor (node server.js).</p>}
 
       <PanelDia key={seleccionado} iso={seleccionado} datos={porDia[seleccionado]} onAbrir={abrir} onGuardar={guardarApunte} onEliminar={eliminarApunte} />
     </section>
