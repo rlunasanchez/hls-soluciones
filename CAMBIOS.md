@@ -58,25 +58,35 @@
 **Qué cambia:** en el PDF del Informe Técnico, el sello automático quedaba pegado a la línea de la firma; ahora flota unos 6 mm por encima (`.firma .sello-pos`, `top: -34mm`, y el bloque de firma baja 4 mm). Solo CSS en `utils/informeDoc.js`. Si se quiere más cerca o más lejos, se cambia ese `top`.
 - **Cómo volver:** `git checkout 35c3acf -- frontend/src/utils/informeDoc.js`.
 
-### v2.265: recuadro «Favor facturar a» de la OC más angosto — solo local
+### Cómo eliminar un campo (columna) de la base — regla para las dos ramas
+
+Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hacerlo en **dos tiempos**, para no romper la web mientras se despliega:
+1. **Quitar el campo del código** (formulario, PDF, rutas del servidor, lista `CAMPOS`/`columnasItems` y `crear_tablas.sql`) y publicar como siempre (`deploy/cloud` y luego `main`). **Neon no necesita nada:** el código nuevo deja de leer y escribir la columna, que queda vacía y sin uso, y no molesta. Así se publicó v2.263, sin SQL de Neon.
+2. **Borrar la columna después (opcional, solo con el código nuevo ya desplegado en Render):** en el SQL Editor de Neon `ALTER TABLE ordenes_compra_items DROP COLUMN IF EXISTS unidad;` y, para el MySQL local, `ALTER TABLE ordenes_compra_items DROP COLUMN unidad;`. **Nunca antes de desplegar:** el servidor viejo todavía escribe esa columna y daría error 500 al guardar una orden de compra. **Es irreversible:** se pierden los datos de esa columna (en `unidad` no hay datos útiles: el campo estaba vacío o en «UN»). Si no hay apuro, conviene dejarla: no cuesta nada.
+3. **Agregar** una columna es al revés: primero el SQL en Neon y después el código (como en Informes y Orden de Compra).
+
+Para borrar la columna `unidad` hoy: confirmar que Render ya sirve v2.263 o posterior y correr los dos `DROP COLUMN` de arriba. **No se ha corrido en ninguna base.**
+
+### v2.265: recuadro «Favor facturar a» de la OC más angosto — publicada el 4-dic-2026
 
 **Qué cambia:** el recuadro «Favor facturar a» del PDF de la OC ya no se estira hasta los totales: mide lo que ocupa su contenido (se recoge por la derecha hacia la izquierda) y los totales quedan a la derecha. Los datos van en **una sola grilla de 2 columnas** (así las columnas quedan alineadas entre filas): RUT | Razón social, Giro (fila completa), Dirección | Ciudad, Email | Teléfono; sin líneas. Solo CSS y HTML de `utils/ordenCompraDoc.js` (se borraron las clases `fac-2` y `fac-dir`). El ancho mínimo lo marca la razón social («HLS SOLUCIONES INFORMÁTICAS E.I.R.L.»); para hacerlo aún más angosto habría que partir esa línea en dos.
 - **Cómo volver:** `git checkout 3f5a90e -- frontend/src/utils/ordenCompraDoc.js`.
 
-### v2.264: razón social completa «HLS Soluciones Informáticas E.I.R.L.» — solo local
+### v2.264: razón social completa «HLS Soluciones Informáticas E.I.R.L.» — publicada el 4-dic-2026
 
 **Qué cambia:** en «Favor facturar a» de la OC la razón social decía «HLS Soluciones E.I.R.L.» (faltaba «Informáticas»). Se corrigió en la fuente única, `EMPRESA_RAZON_SOCIAL` de `utils/empresa.js`, así que queda igual en todos los lugares donde sale: el recuadro «ORDEN DE COMPRA / Folio» y el de «INFORME TÉCNICO» del encabezado, el sello del informe y la firma del informe. Verificado en PDF reales (cabe en el recuadro y en el sello).
 - **Cómo volver:** `git checkout 6149757 -- frontend/src/utils/empresa.js`.
 
-### v2.263: se elimina el campo «Uni.» de la Orden de Compra y la fila de ítems queda en una sola línea — solo local
+### v2.263: se elimina el campo «Uni.» de la Orden de Compra y la fila de ítems queda en una sola línea — publicada el 4-dic-2026
 
 **Qué cambia:**
 - **«Uni.» eliminado de la OC** (decisión del dueño): sale del formulario, del PDF (la tabla de la OC queda con las mismas columnas que la cotización: SKU, Detalle, Cant., Neto, Desc., Total), del servidor (`routes/ordenesCompra.js` ya no lee ni guarda `unidad`; `cotizacionTotales.js` tampoco) y de `crear_tablas.sql`. Se borró todo el código que existía solo por ese campo (`conUnidad`, `itemOC`, `itemNuevo`, los anchos de 7 columnas): la OC y la cotización usan ahora exactamente el mismo ítem. **La columna `unidad` de `ordenes_compra_items` queda sin uso** en las bases que ya la tienen (tu MySQL local y Neon); no molesta. Si se quiere borrarla: `ALTER TABLE ordenes_compra_items DROP COLUMN unidad;` (opcional).
 - **El basurero y todos los campos del ítem quedan en la misma línea** en escritorio, en la cotización y en la OC (al ensanchar el SKU en v2.262 se partía la fila): separación entre campos de 4 px, Cant. de 48 px y Detalle con un mínimo de 60 px (`DocItemCard.jsx`). En pantallas angostas la fila se sigue partiendo, como antes.
 - **Prueba (MySQL + Chrome):** servidor: 36 respuestas de Cotización y OC iguales a la línea base salvo el campo `unidad`, que ya no aparece; pantalla: **12 de 12** filas en una sola línea (1920, 1600, 1366, 1280, 1100 y 1024 px, cotización y OC) y SKU de 12 caracteres completo en 3 anchos; PDF de la OC sin «Uni.»; build y ESLint sin errores.
+- **Neon: NO hace falta ningún cambio** (ver «Cómo eliminar un campo» más abajo). Publicada sin SQL; la columna `unidad` quedó sin uso en Neon y en MySQL.
 - **Cómo volver:** `git checkout d5a0021 -- frontend backend` (deja v2.262).
 
-### v2.262: SKU de 12 caracteres, Descuento angosto y RUT del proveedor como campo propio — solo local
+### v2.262: SKU de 12 caracteres, Descuento angosto y RUT del proveedor como campo propio — publicada el 4-dic-2026
 
 **Qué cambia** (frontend, sin servidor ni SQL):
 - **SKU de 12 caracteres visibles** en el formulario de la cotización y de la OC (ancho de 70 a 128 px, `DocItemCard.jsx`) y **en todos los PDF con SKU** (cotización y OC, que comparten `tablaItems`: columna de 22 a 30 mm en `pdfDocumento.js`). No se limita lo que se escribe (la base admite 100). Un SKU de 12 a 13 caracteres normales se ve completo; 12 letras muy anchas seguidas (WWWWWWWWWWWW) se parten en dos líneas.
