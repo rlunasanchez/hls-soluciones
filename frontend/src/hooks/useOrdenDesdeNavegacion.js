@@ -4,9 +4,10 @@ import { useEffect } from "react";
 // - `orden`: una orden para editar (desde Clientes o Cotizaciones).
 // - `verOrdenId`: volver a la OT desde la que se abrió una cotización asociada (chip "Cotizaciones
 //   Asociadas" → Cancelar/Cerrar en la Cotización), en el mismo modo en que estaba: Ver o Editar.
+//   Si además trae `volverAInicio` (día del calendario, AAAA-MM-DD), se abrió desde el calendario del inicio y Cerrar vuelve a él.
 // - `cliente`: una OT nueva con los datos de ese cliente (botón "OT" de Clientes).
 // Sin nada de eso, la página arranca en el listado.
-export default function useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden }) {
+export default function useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden, setVolverAInicio }) {
   useEffect(() => {
     const init = async () => {
       const navState = window.history.state?.usr;
@@ -18,7 +19,7 @@ export default function useOrdenDesdeNavegacion({ setMostrarFormulario, setEditi
       // Solo procesar si hay datos de cliente, orden, o una orden puntual a reabrir
       if (!navState || (!navState.cliente && !navState.orden && !navState.verOrdenId)) return;
 
-      const { orden, cliente, verOrdenId, verOrdenSoloLectura } = navState;
+      const { orden, cliente, verOrdenId, verOrdenSoloLectura, volverAInicio } = navState;
 
       if (orden) {
         editarOrden(orden);
@@ -26,6 +27,7 @@ export default function useOrdenDesdeNavegacion({ setMostrarFormulario, setEditi
       }
 
       if (verOrdenId) {
+        if (volverAInicio) setVolverAInicio(volverAInicio);   // abierta desde el calendario del inicio: Cerrar vuelve a él
         if (verOrdenSoloLectura) verOrden({ id: verOrdenId });
         else editarOrden({ id: verOrdenId });
         window.history.replaceState({}, document.title);
