@@ -67,7 +67,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
-### v2.267: auditoría de consultas de Orden de Compra e Informes — solo local (falta el SQL de Neon)
+### v2.267: auditoría de consultas de Orden de Compra e Informes — publicada el 4-dic-2026 (SQL de Neon ya corrido por el dueño)
 
 **Alcance:** backend (MySQL en `main`, portado a PostgreSQL en `deploy/cloud`) y SQL de índices para Neon. Mismo criterio de la auditoría de v2.223 a v2.225.
 
