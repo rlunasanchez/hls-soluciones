@@ -9,7 +9,7 @@ import { leerRango } from "../utils/rangoFechas.js";
 // Cada evento trae lo mínimo: tipo, id, número (N° de OT o folio), cliente y la fecha ya como texto AAAA-MM-DD (sin desfase de zona
 // horaria). Los dos números van con CAST(... AS CHAR) para que el UNION no mezcle collations (error de MySQL). Los rangos usan los índices de fecha de cada tabla. Versión MySQL; en `deploy/cloud` se porta a PostgreSQL a mano.
 const router = express.Router();
-const LIMITE = 1000;
+const LIMITE = 2000;
 
 const FECHA = (columna) => `DATE_FORMAT(${columna}, '%Y-%m-%d')`;
 const otFecha = (tipo, columna) =>
