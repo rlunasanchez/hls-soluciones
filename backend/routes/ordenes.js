@@ -30,7 +30,8 @@ router.get("/", authMiddleware, async (req, res) => {
         averia, observaciones, info_interna,
         cliente_id, cliente_tipo, fecha_creacion, fecha_actualizacion,
         (SELECT COUNT(*) FROM cotizaciones c WHERE c.orden_id = ordenes_trabajo.id) AS cotizaciones_count,
-        (SELECT COUNT(*) FROM ordenes_compra oc WHERE oc.orden_id = ordenes_trabajo.id) AS ordenes_compra_count
+        (SELECT COUNT(*) FROM ordenes_compra oc WHERE oc.orden_id = ordenes_trabajo.id) AS ordenes_compra_count,
+        (SELECT COUNT(*) FROM informes_tecnicos it WHERE it.orden_id = ordenes_trabajo.id) AS informes_count
        FROM ordenes_trabajo ${where} ORDER BY id DESC LIMIT ? OFFSET ?`,
       [...params, limite, offset]
     );

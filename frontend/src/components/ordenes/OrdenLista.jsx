@@ -1,3 +1,4 @@
+import PuntoAsociado from "./PuntoAsociado";
 import "../../styles/filtros.css";
 import { ClipboardList, Plus, RotateCcw } from "lucide-react";
 import Pagination from "../Pagination";
@@ -117,6 +118,7 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                   <th>Estado</th>
                   <th className="col-cot-dot" title="Tiene cotizaciones asociadas">Cotizado</th>
                   <th className="col-cot-dot" title="Tiene órdenes de compra asociadas">Con OC</th>
+                  <th className="col-cot-dot" title="Tiene informes técnicos asociados">Informe</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -141,22 +143,9 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                         <span className="badge-estado-pendiente">Pendiente</span>
                       )}
                     </td>
-                    <td className="col-cot-dot" data-label="Cotización">
-                      {orden.cotizaciones_count > 0 && (
-                        <span
-                          className="cot-dot"
-                          title={`${orden.cotizaciones_count} cotización(es) asociada(s)`}
-                        />
-                      )}
-                    </td>
-                    <td className="col-cot-dot" data-label="Orden de Compra">
-                      {orden.ordenes_compra_count > 0 && (
-                        <span
-                          className="oc-dot"
-                          title={`${orden.ordenes_compra_count} orden(es) de compra asociada(s)`}
-                        />
-                      )}
-                    </td>
+                    <td className="col-cot-dot" data-label="Cotización"><PuntoAsociado cantidad={orden.cotizaciones_count} clase="cot-dot" texto="cotización(es) asociada(s)" /></td>
+                    <td className="col-cot-dot" data-label="Orden de Compra"><PuntoAsociado cantidad={orden.ordenes_compra_count} clase="oc-dot" texto="orden(es) de compra asociada(s)" /></td>
+                    <td className="col-cot-dot" data-label="Informe"><PuntoAsociado cantidad={orden.informes_count} clase="inf-dot" texto="informe(s) técnico(s) asociado(s)" /></td>
                     <td data-label="Acciones">
                       <OrdenAcciones
                         orden={orden}
@@ -180,18 +169,9 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                 <div className="data-card-header">
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                     <strong>{orden.numero_orden?.split("-").pop()}</strong>
-                    {orden.cotizaciones_count > 0 && (
-                      <span
-                        className="cot-dot"
-                        title={`${orden.cotizaciones_count} cotización(es) asociada(s)`}
-                      />
-                    )}
-                    {orden.ordenes_compra_count > 0 && (
-                      <span
-                        className="oc-dot"
-                        title={`${orden.ordenes_compra_count} orden(es) de compra asociada(s)`}
-                      />
-                    )}
+                    <PuntoAsociado cantidad={orden.cotizaciones_count} clase="cot-dot" texto="cotización(es) asociada(s)" />
+                    <PuntoAsociado cantidad={orden.ordenes_compra_count} clase="oc-dot" texto="orden(es) de compra asociada(s)" />
+                    <PuntoAsociado cantidad={orden.informes_count} clase="inf-dot" texto="informe(s) técnico(s) asociado(s)" />
                   </span>
                 </div>
                 <div className="data-card-row">

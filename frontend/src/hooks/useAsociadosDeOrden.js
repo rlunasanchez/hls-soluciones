@@ -15,10 +15,11 @@ function useDocumentosDeOrden(url, clave, ordenId) {
   return documentos;
 }
 
-// Cotizaciones y órdenes de compra asociadas a la orden abierta. Se vuelven a consultar cada vez que cambia la orden abierta.
+// Cotizaciones, órdenes de compra e informes técnicos asociados a la orden abierta. Se vuelven a consultar cada vez que cambia la orden abierta.
 export default function useAsociadosDeOrden(ordenId) {
   return {
     cotizaciones: useDocumentosDeOrden("/api/cotizaciones", "cotizaciones", ordenId),
-    ordenesCompra: useDocumentosDeOrden("/api/ordenes-compra", "ordenes_compra", ordenId)
+    ordenesCompra: useDocumentosDeOrden("/api/ordenes-compra", "ordenes_compra", ordenId),
+    informes: useDocumentosDeOrden("/api/informes", "informes_tecnicos", ordenId)
   };
 }

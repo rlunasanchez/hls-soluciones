@@ -10,7 +10,7 @@ import { validarOrden, armarPayloadOrden } from "../utils/validarOrden";
 //  - `abrirPDF(orden)` y `irACotizacion(orden)`: reciben la orden fresca del servidor.
 //  - `subirAdjuntos(id)`: sube los archivos que se eligieron en una OT nueva; devuelve los que fallaron.
 export default function useGuardarOrden({
-  nuevaOrden, insumos, clienteSeleccionado, editingId, setEditingId, editarOrden, alTerminar, abrirPDF, irACotizacion, irAOrdenCompra, subirAdjuntos
+  nuevaOrden, insumos, clienteSeleccionado, editingId, setEditingId, editarOrden, alTerminar, abrirPDF, irAInforme, irACotizacion, irAOrdenCompra, subirAdjuntos
 }) {
   const [guardando, setGuardando] = useState(false);
   const guardandoRef = useRef(false);
@@ -25,6 +25,11 @@ export default function useGuardarOrden({
   const irACotizacionOrdenActual = async () => {
     if (!editingId) return;
     irACotizacion((await api.get(`/api/ordenes/${editingId}`)).data);
+  };
+
+  const irAInformeOrdenActual = async () => {
+    if (!editingId) return;
+    irAInforme((await api.get(`/api/ordenes/${editingId}`)).data);
   };
 
   const irAOrdenCompraOrdenActual = async () => {
@@ -86,5 +91,5 @@ export default function useGuardarOrden({
     }
   };
 
-  return { guardando, guardarOrden, generarPDFOrdenActual, irACotizacionOrdenActual, irAOrdenCompraOrdenActual };
+  return { guardando, guardarOrden, generarPDFOrdenActual, irAInformeOrdenActual, irACotizacionOrdenActual, irAOrdenCompraOrdenActual };
 }

@@ -1,9 +1,9 @@
 import useMenuFlotante from "../../hooks/useMenuFlotante";
-import { MoreHorizontal, FileSpreadsheet, ShoppingCart, FileDown } from "lucide-react";
+import { MoreHorizontal, FileText, FileSpreadsheet, ShoppingCart, FileDown } from "lucide-react";
 
-// Menú "..." con PDF, Cotización y Orden de Compra para usar dentro del formulario de la OT
+// Menú "..." con PDF, Informe, Cotización y Orden de Compra para usar dentro del formulario de la OT
 // (una vez que la orden ya tiene id, es decir, se guardó al menos una vez).
-function OrdenFormAcciones({ onPDF, onCotizacion, onOrdenCompra }) {
+function OrdenFormAcciones({ onPDF, onInforme, onCotizacion, onOrdenCompra }) {
   const { abierto, setAbierto, pos, btnRef, menuRef, toggle } = useMenuFlotante();
 
   return (
@@ -19,6 +19,9 @@ function OrdenFormAcciones({ onPDF, onCotizacion, onOrdenCompra }) {
       </button>
       {abierto && (
         <div className="acciones-dropdown" ref={menuRef} style={{ position: "fixed", top: pos.top, left: pos.left }}>
+          <button className="acciones-item informe" onClick={() => { setAbierto(false); onInforme(); }}>
+            <FileText size={14} /> Informe
+          </button>
           <button className="acciones-item cotizacion" onClick={() => { setAbierto(false); onCotizacion(); }}>
             <FileSpreadsheet size={14} /> Cotización
           </button>
