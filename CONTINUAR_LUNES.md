@@ -14,6 +14,11 @@ El calendario que se conversó el 2-dic ya está construido **solo en local** (n
 - **Para publicar (orden habitual, con orden expresa del dueño):** 1) el dueño corre en Neon el SQL de `CAMBIOS.md` v2.269 (tabla `apuntes` + 5 índices; repetible), 2) merge de `main` en `deploy/cloud` **conservando la versión de `deploy/cloud` de `routes/apuntes.js` y `routes/calendario.js`** y push, 3) push de `main`. Verificar con `gh api …/deployments` y que `/api/calendario` y `/api/apuntes` den 401 (no 404 ni 500).
 - **Pendiente de probar por el dueño** en su navegador (reiniciar `node server.js` y Ctrl+F5): ver el calendario, abrir los documentos desde un día, agregar, editar y borrar apuntes. Los 10 apuntes de ejemplo empiezan con `[EJEMPLO]`.
 - **No incluye (por decisión):** avisos o notificaciones, arrastrar para mover fechas, apuntes compartidos o con hora, vistas de semana o día, ni las fechas de emisión.
+- **Se dejó así a propósito el 3-dic-2026 (el dueño: «de momento dejemos así, después en el futuro ver qué más se puede agregar»). Ideas ya conversadas para retomar:**
+  1. **Editar desde el calendario:** hoy los documentos se abren solo en modo Ver; propuesta: un lápiz naranja junto a cada fecha del panel que abra en modo Editar (el estado de navegación ya lo permite: `...SoloLectura: false`) y que Guardar también vuelva al inicio.
+  2. **Apuntes largos:** hoy un apunte de 1000 caracteres se ve completo pero estira el widget a más de 1100 px de alto; propuesta: mostrar 3 o 4 líneas con «Ver más / Ver menos».
+  3. **Página grande de agenda con `react-big-calendar`** (semana, día y agenda) si el widget de mes se queda corto; usaría el mismo endpoint y los mismos apuntes.
+  4. Avisos de vencimientos, apuntes con hora y apuntes compartidos.
 
 ## 0a. NUEVO TRABAJO: Orden de Compra (27-nov-2026) — leer `NOTAS-ORDEN-COMPRA.md` — PUBLICADA EL 2-DIC-2026 (falta probarla en la web)
 
