@@ -17,7 +17,7 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}/* La d
 .pie-tabla .totales { margin-left: auto; }
 .facturar .fac-grid { grid-template-columns: auto auto; column-gap: 6mm; row-gap: 1.2mm; justify-content: start; }
 .facturar .fac-ancho { grid-column: 1 / -1; }
-.facturar .f .v { border-bottom: 0; padding-bottom: 0; }
+.facturar .f .v { border-bottom: 0; padding-bottom: 0; font-size: 8pt; }
 .facturar .sub { margin: 0 0 1.5mm; font-weight: 700; color: #0C4A8C; }
 `;
 
