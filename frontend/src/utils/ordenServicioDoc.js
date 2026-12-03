@@ -147,9 +147,11 @@ export function generarHtmlOrdenServicio(orden, opciones) {
         ${campo("Serie", orden.serie, true)}
         ${campo("Contador Pág.", orden.contador_pag_out, true)}
         ${campo("Nivel de Tinta", orden.nivel_tinta)}
+      </div>
+      ${orden.guia || orden.factura ? `<div class="grid grid-3">
         ${campo("Guía", orden.guia, true)}
         ${campo("Factura", orden.factura, true)}
-      </div>
+      </div>` : ""}
       ${insumosSel.length ? `<div class="sub">› Insumos</div><div class="chips">${insumosSel.map((i) => `<span class="chip">${esc(i.nombre)}</span>`).join("")}</div>` : ""}
     </section>`;
 
