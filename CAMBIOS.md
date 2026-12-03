@@ -53,6 +53,11 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
+### v2.257: la fábrica de rutas de documentos admite documentos sin ítems ni montos — solo local
+
+**Qué es:** primer paso de Informes Técnicos. `routes/documentoComercial.js` (la fábrica de Cotización y OC) ahora trata los ítems y los montos como **opcionales**: si el documento no define `tablaItems` (el informe técnico), no lee, guarda ni calcula ítems/montos. **Cotización y OC no cambian:** 36 respuestas de su API (crear, leer, listar, filtros, editar, eliminar, sincronización con el cliente, OC exenta) idénticas antes y después, en MySQL. La versión PostgreSQL se porta con el backend de informes (v2.258).
+- **Cómo volver:** `git checkout respaldo-antes-informes -- backend/routes/documentoComercial.js`.
+
 ### Punto de restauración antes de Informes Técnicos (3-dic-2026, sin cambios de código)
 
 **Qué es:** antes de construir el módulo **Informes Técnicos** (carta al cliente creada desde la OT; plan aprobado el 3-dic-2026) se dejó este respaldo. Estado respaldado: todo publicado hasta **v2.256**, `main` = `2edd096` y `deploy/cloud` = `a5b6ea4`, iguales a GitHub.
