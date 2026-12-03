@@ -67,7 +67,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
-### v2.268: campos Guía y Factura en la OT, que viajan a Cotización, Orden de Compra e Informe — solo local (falta el SQL de Neon)
+### v2.268: campos Guía y Factura en la OT, que viajan a Cotización, Orden de Compra e Informe — publicada el 4-dic-2026 (SQL de Neon ya corrido por el dueño: 8 columnas comprobadas)
 
 **Qué cambia (pedido del dueño):**
 - **OT:** dos campos nuevos, **Guía** y **Factura** (texto en mayúsculas, hasta 30 caracteres), en la fila del buscador de equipo, al lado del botón; el botón «Registrar en Equipos» pasó a decir solo **«Registrar»** para ganar espacio (mismo ancho de fila; en móvil quedan debajo del buscador). Sin título: llevan el nombre como texto de ayuda y como tooltip. Salen en el PDF de la OT (en «Datos de Equipo», como un solo campo combinado, igual que «Marca / Modelo»: fila 1 **Equipo | Marca / Modelo | Serie**, fila 2 **Contador Pág. | Nivel de Tinta | Guía / Factura** («GD-1001 / FAC-5001»; si solo hay una, el título dice solo «Guía» o «Factura»). Se probó antes con 4 columnas y con una fila aparte, pero se veía desordenado. Cómo volver a esa versión: `git show 2f6d708:frontend/src/utils/ordenServicioDoc.js`).
