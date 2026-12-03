@@ -15,7 +15,7 @@ Idioma de trabajo: **español**. Respuestas directas y breves; hacer solo lo que
 | Cotizaciones (PDF con folio) | Completo, adaptado como la OT en v2.209: cliente Empresa/Persona, contacto y dirección con los mismos componentes y vínculos, todo en tablas (`cotizacion_items`, montos en columnas), PDF al estilo de la OT. Pendiente: listado en el servidor (hoy carga hasta 10.000 y filtra en el navegador) |
 | Usuarios (admin / técnico) | Completo |
 | Orden de Compra | **Publicada el 2-dic-2026 (v2.235 a v2.243):** formato de la cotización, proveedor = cliente Empresa, se crea también desde la OT (con chip «Órdenes de Compra Asociadas» y punto «Con OC» en la OT); portada y probada en PostgreSQL; plan en `NOTAS-ORDEN-COMPRA.md` y pasos de publicación en `CAMBIOS.md` («LISTA PARA PUBLICAR»). Respaldo previo: etiquetas `respaldo-antes-orden-compra` y `respaldo-nube-antes-orden-compra` |
-| Informes | **Página vacía** (ver `BASE_DATOS_ANTIGUA.md` para el modelo del sistema original) |
+| Informes Técnicos | **Hecho en local, sin publicar (v2.257 a v2.260, 3-dic-2026):** carta al cliente con sello automático, se crea SOLO desde la OT con el cliente y los 9 datos del equipo; portado y probado en PostgreSQL; pasos de publicación en `CAMBIOS.md` («LISTA PARA PUBLICAR»). Respaldo previo: etiquetas `respaldo-antes-informes` y `respaldo-nube-antes-informes` |
 
 ## 2. Ramas y despliegue (leer antes de hacer `git push`)
 
@@ -114,7 +114,7 @@ Solo existen **dos ramas**:
 
 - **Neon:** migración de contactos/direcciones **corrida**, backend PostgreSQL **desplegado** y esquema antiguo **ya borrado** (`clientes_contactos`, `clientes_direcciones` y las columnas `clientes.contacto_*`). Neon tiene además, desde el 25-nov-2026, 23 índices de búsqueda (`pg_trgm` y `idx_ot_cliente_id`, SQL en `CAMBIOS.md` v2.224). Neon tiene 9 tablas: `clientes`, `contactos`, `direcciones`, `cliente_contactos`, `cliente_direcciones`, `equipos`, `ordenes_trabajo`, `cotizaciones`, `usuarios`. Desde v2.209 también `cotizacion_items` (la migración de Cotizaciones ya está corrida en Neon).
 - **Cotizaciones adaptada como la OT: HECHO en v2.209** (ver `CAMBIOS.md`): Empresa/Persona, buscador de cliente en el servidor, Editar/Registrar, «ya no vinculado» (la cotización conserva su copia del cliente, contacto y dirección), contacto y dirección del catálogo con vínculos y sincronización, todo en tablas. Falta el listado de Cotizaciones en el servidor (filas según la pantalla, paginación en la fila de filtros) y que el dueño pruebe el formulario y el PDF en pantalla.
-- Construir **Informes** (referencia: `BASE_DATOS_ANTIGUA.md`); la Orden de Compra ya está hecha.
+- **Informes Técnicos y Orden de Compra: hechos** (los informes, listos para publicar).
 - **Idea para la próxima semana:** calendario en español en el inicio (`react-big-calendar`, mostrando fechas de OT, cotizaciones y OC); detalle en `CONTINUAR_LUNES.md` sección 0b.
 - `POST /api/auth/setup-admin` ya se eliminó (v2.168); el primer admin se crea con `crear-admin.js`.
 - Opcional: importar datos históricos del sistema antiguo (14.581 OT, 5.698 contactos).

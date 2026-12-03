@@ -4,6 +4,10 @@ Este archivo resume dónde quedó el trabajo al terminar el jueves 26-nov-2026 (
 
 **Frase para retomar:** "Lee AGENTS.md, CAMBIOS.md y CONTINUAR_LUNES.md; seguimos con …"
 
+## 0a2. Informes Técnicos (3-dic-2026): hechos en local, falta PUBLICAR
+
+v2.257 a v2.260 comiteadas en `main` y `deploy/cloud`, sin push. Pasos exactos (SQL de Neon → `deploy/cloud` → `main` → probar) en `CAMBIOS.md`, entrada «Informes Técnicos (v2.257 a v2.260): LISTA PARA PUBLICAR». El informe solo se crea desde la OT; el sello es automático (SVG).
+
 ## 0b. IDEA PARA LA PRÓXIMA SEMANA: Calendario en el inicio (consulta del 2-dic-2026, sin construir)
 
 El dueño preguntó si se puede agregar un **calendario en español al inicio** del programa (sección «Calendario» en `Home`). **No se tocó código**; solo se conversó. Para retomarlo:
