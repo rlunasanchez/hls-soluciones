@@ -53,6 +53,62 @@
 **Qué cambia:** en v2.252 la ciudad había quedado solo dentro de la dirección; ahora vuelve como campo **Ciudad**, al lado de la **Dirección** (que muestra la calle sin repetir la ciudad). El recuadro queda: **RUT | Razón social**, **Giro**, **Dirección | Ciudad**, **Email | Teléfono**, con las segundas columnas alineadas. Solo `utils/ordenCompraDoc.js`. Verificado con un PDF real.
 - **Cómo volver:** `git checkout 1985ee4 -- frontend/src/utils/ordenCompraDoc.js` (deja v2.252).
 
+### v2.258: Informes Técnicos, backend (tabla, API `/api/informes`, sincronización con los mantenedores) — solo local
+
+**Qué es:** servidor y base de datos del módulo de Informes Técnicos (carta al cliente que se crea **solo desde una OT**). La pantalla y el PDF vienen en v2.259; el flujo desde la OT en v2.260.
+- **Tabla nueva** `informes_tecnicos` (en `crear_tablas.sql`; no se toca ninguna existente): folio desde **1**, fecha, «atención», el **cliente (empresa o persona)** con su contacto y dirección (mismas columnas y vínculos que cotización y OC), los **9 datos de la OT** (equipo, marca, modelo, serie, nivel de tinta, contador de páginas, N° de OT, fecha de ingreso y falla), la conclusión (texto que escribe el usuario) y el ejecutivo que firma. Sin ítems ni montos; `orden_id` con `ON DELETE SET NULL` (si se borra la OT, el informe conserva su copia).
+- **API** `routes/informes.js` (~25 líneas de configuración sobre la fábrica, que desde v2.257 admite documentos sin ítems): `GET /api/informes?pagina=&limite=&folio=&cliente=&orden=&orden_id=`, `GET /:id`, `POST`, `PUT /:id`, `DELETE /:id`. Folio = máximo + 1; el ejecutivo es el usuario logueado.
+- **Sincronización:** `informes_tecnicos` se suma a las tablas que siguen al cliente (`routes/clientes.js`) y al contacto y la dirección (`routes/ordenesVinculos.js`): editar el cliente, el contacto o la dirección actualiza los informes vinculados; borrar un contacto o dirección los desvincula conservando la copia.
+- **Prueba (MySQL, base temporal):** 39 casos de la API de informes (folios, los 9 datos, empresa y persona, sin ítems ni montos, listado, filtros, editar, sincronización con cliente/contacto/dirección, desvincular, OT eliminada, eliminar y folio) y **la regresión de Cotización y OC idéntica** (36 respuestas, antes y después de agregar informes).
+- **SQL de Neon (lo corre el dueño ANTES de desplegar el backend; si no, fallan las ediciones de clientes, contactos y direcciones; empezar con una línea en blanco, se puede correr más de una vez):**
+
+```sql
+
+CREATE TABLE IF NOT EXISTS informes_tecnicos (
+  id SERIAL PRIMARY KEY,
+  folio INTEGER NOT NULL UNIQUE,
+  fecha_emision DATE NOT NULL,
+  atencion VARCHAR(200),
+  cliente VARCHAR(200) NOT NULL,
+  rut VARCHAR(20),
+  fono_principal VARCHAR(50),
+  email VARCHAR(100),
+  cliente_tipo VARCHAR(10) DEFAULT 'EMPRESA',
+  cliente_id INTEGER REFERENCES clientes(id) ON DELETE SET NULL,
+  contacto VARCHAR(200),
+  fono_contacto VARCHAR(50),
+  email_contacto VARCHAR(100),
+  cargo_contacto VARCHAR(100),
+  contacto_id INTEGER,
+  direccion VARCHAR(300),
+  ciudad VARCHAR(100),
+  comuna VARCHAR(100),
+  direccion_id INTEGER,
+  equipo VARCHAR(100),
+  marca VARCHAR(100),
+  modelo VARCHAR(100),
+  serie VARCHAR(100),
+  nivel_tinta VARCHAR(100),
+  contador_paginas VARCHAR(50),
+  fecha_ingreso DATE,
+  falla TEXT,
+  conclusion TEXT,
+  ejecutivo VARCHAR(100),
+  ejecutivo_fono VARCHAR(20),
+  ejecutivo_email VARCHAR(100),
+  orden_id INTEGER REFERENCES ordenes_trabajo(id) ON DELETE SET NULL,
+  orden_numero VARCHAR(50),
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_inf_cliente_id ON informes_tecnicos (cliente_id);
+CREATE INDEX IF NOT EXISTS idx_inf_contacto ON informes_tecnicos (contacto_id);
+CREATE INDEX IF NOT EXISTS idx_inf_direccion ON informes_tecnicos (direccion_id);
+CREATE INDEX IF NOT EXISTS idx_inf_orden_id ON informes_tecnicos (orden_id);
+```
+
+- **Cómo volver:** `git checkout respaldo-antes-informes -- backend/server.js backend/routes/clientes.js backend/routes/ordenesVinculos.js backend/crear_tablas.sql` y borrar `routes/informes.js`, `utils/camposInforme.js` y `utils/filtrosInformes.js`. La tabla puede quedarse sin dañar nada.
+
 ### v2.257: la fábrica de rutas de documentos admite documentos sin ítems ni montos — solo local
 
 **Qué es:** primer paso de Informes Técnicos. `routes/documentoComercial.js` (la fábrica de Cotización y OC) ahora trata los ítems y los montos como **opcionales**: si el documento no define `tablaItems` (el informe técnico), no lee, guarda ni calcula ítems/montos. **Cotización y OC no cambian:** 36 respuestas de su API (crear, leer, listar, filtros, editar, eliminar, sincronización con el cliente, OC exenta) idénticas antes y después, en MySQL. La versión PostgreSQL se porta con el backend de informes (v2.258).

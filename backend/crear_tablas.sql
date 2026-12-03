@@ -331,6 +331,66 @@ CREATE TABLE IF NOT EXISTS ordenes_compra_items (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================
+-- INFORMES TÉCNICOS (v2.258)
+-- ============================================
+-- Carta al cliente (para gestionar un cambio de equipo o un reclamo) que se crea desde una OT. Guarda una copia (snapshot) del
+-- cliente (empresa o persona) con su contacto y dirección (mismas columnas y vínculos que la cotización y la OC) y de los 9 datos de
+-- la OT que lleva: equipo, marca, modelo, serie, nivel de tinta, contador de páginas, N° de OT, fecha de ingreso y falla.
+-- No tiene ítems ni montos. El folio parte en 1.
+CREATE TABLE IF NOT EXISTS informes_tecnicos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  folio INT NOT NULL UNIQUE,
+  fecha_emision DATE NOT NULL,
+  atencion VARCHAR(200),
+
+  cliente VARCHAR(200) NOT NULL,
+  rut VARCHAR(20),
+  fono_principal VARCHAR(50),
+  email VARCHAR(100),
+  cliente_tipo VARCHAR(10) DEFAULT 'EMPRESA',
+  cliente_id INT,
+
+  contacto VARCHAR(200),
+  fono_contacto VARCHAR(50),
+  email_contacto VARCHAR(100),
+  cargo_contacto VARCHAR(100),
+  contacto_id INT,
+
+  direccion VARCHAR(300),
+  ciudad VARCHAR(100),
+  comuna VARCHAR(100),
+  direccion_id INT,
+
+  equipo VARCHAR(100),
+  marca VARCHAR(100),
+  modelo VARCHAR(100),
+  serie VARCHAR(100),
+  nivel_tinta VARCHAR(100),
+  contador_paginas VARCHAR(50),
+  fecha_ingreso DATE,
+  falla TEXT,
+  conclusion TEXT,
+
+  ejecutivo VARCHAR(100),
+  ejecutivo_fono VARCHAR(20),
+  ejecutivo_email VARCHAR(100),
+
+  orden_id INT,
+  orden_numero VARCHAR(50),
+
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+  INDEX idx_inf_folio (folio),
+  INDEX idx_inf_cliente_id (cliente_id),
+  INDEX idx_inf_contacto (contacto_id),
+  INDEX idx_inf_direccion (direccion_id),
+  INDEX idx_inf_orden_id (orden_id),
+  FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL,
+  FOREIGN KEY (orden_id) REFERENCES ordenes_trabajo(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ============================================
 -- ADJUNTOS DE LA ORDEN DE TRABAJO (v2.186)
 -- ============================================
 -- Un registro por archivo (imagen o PDF), aparte de la OT: se suben y se bajan de a uno y guardar la OT

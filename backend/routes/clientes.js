@@ -286,8 +286,8 @@ router.put("/:id", authMiddleware, async (req, res) => {
     if (cambio(rut, antes.rut)) { sets.push("rut = ?"); params.push(rut || null); }
     if (cambio(telefono, antes.telefono)) { sets.push("fono_principal = ?"); params.push(telefono || null); }
     if (cambio(email, antes.email)) { sets.push("email = ?"); params.push(email || null); }
-    // La OT, la cotización y la orden de compra (donde el cliente es el proveedor) guardan el cliente con las mismas columnas: se sincronizan igual.
-    for (const tabla of ["ordenes_trabajo", "cotizaciones", "ordenes_compra"]) {
+    // La OT, la cotización y la orden de compra (donde el cliente es el proveedor) y el informe técnico guardan el cliente con las mismas columnas: se sincronizan igual.
+    for (const tabla of ["ordenes_trabajo", "cotizaciones", "ordenes_compra", "informes_tecnicos"]) {
       await connection.query(`UPDATE ${tabla} SET ${sets.join(", ")} WHERE cliente_id = ?`, [...params, id]);
     }
     // Vínculos: solo si el formulario los envía (así otros llamados al PUT no los borran)
