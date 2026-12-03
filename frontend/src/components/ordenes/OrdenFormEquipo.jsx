@@ -116,11 +116,7 @@ function OrdenFormEquipo({
                   if (busquedaModelo.length >= 2) setMostrarDropdownModelo(true);
                 }}
                 disabled={readOnly}
-                style={{
-                  width: '100%', padding: '2px 8px',
-                  border: '1.5px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '.82rem',
-                  background: equipoExistente ? '#E0F2FE' : 'white'
-                }}
+                style={{ borderRadius: '6px', ...(equipoExistente ? { background: '#E0F2FE' } : {}) }}
               />
             </div>
 
@@ -229,7 +225,7 @@ function OrdenFormEquipo({
             onChange={(e) => setNuevaOrden({ ...nuevaOrden, [clave]: upperInput(e) })}
             disabled={readOnly}
             maxLength={30}
-            style={{ flex: 1, minWidth: 0, padding: '2px 8px', border: '1.5px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '.82rem', background: 'white' }}
+            style={{ flex: 1, minWidth: 0, width: 'auto', borderRadius: '6px' }}
           />
         ))}
         </div>
