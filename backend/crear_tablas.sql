@@ -165,7 +165,10 @@ CREATE TABLE IF NOT EXISTS ordenes_trabajo (
   INDEX idx_ot_equipo (equipo_id),
   INDEX idx_ot_contacto (contacto_id),
   INDEX idx_ot_direccion (direccion_id),
-  INDEX idx_ot_cliente_id (cliente_id)
+  INDEX idx_ot_cliente_id (cliente_id),
+  INDEX idx_ot_fecha_ingreso (fecha_ingreso),   -- calendario del inicio (consulta por rango de fechas)
+  INDEX idx_ot_fecha_termino (fecha_termino),
+  INDEX idx_ot_fecha_entrega (fecha_entrega)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS usuarios (
@@ -234,6 +237,7 @@ CREATE TABLE IF NOT EXISTS cotizaciones (
   INDEX idx_orden_id (orden_id),
   INDEX idx_cot_contacto (contacto_id),
   INDEX idx_cot_direccion (direccion_id),
+  INDEX idx_cot_valido_hasta (fecha_valido_hasta),
   FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL,
   FOREIGN KEY (orden_id) REFERENCES ordenes_trabajo(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -315,6 +319,7 @@ CREATE TABLE IF NOT EXISTS ordenes_compra (
   INDEX idx_oc_contacto (contacto_id),
   INDEX idx_oc_direccion (direccion_id),
   INDEX idx_oc_estado (estado),
+  INDEX idx_oc_valido_hasta (fecha_valido_hasta),
   FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL,
   FOREIGN KEY (orden_id) REFERENCES ordenes_trabajo(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -414,4 +419,19 @@ CREATE TABLE IF NOT EXISTS orden_adjuntos (
   fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_oa_orden (orden_id),
   FOREIGN KEY (orden_id) REFERENCES ordenes_trabajo(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ============================================
+-- TABLA DE APUNTES (calendario del inicio)
+-- ============================================
+-- Apuntes personales por fecha: cada usuario ve solo los suyos (`usuario` es el login del token; sin clave foránea a propósito:
+-- así el SQL de Neon no depende de que `usuarios.usuario` sea único, y un apunte huérfano nunca se muestra a nadie).
+CREATE TABLE IF NOT EXISTS apuntes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario VARCHAR(50) NOT NULL,
+  fecha DATE NOT NULL,
+  texto TEXT NOT NULL,
+  fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_apuntes_usuario_fecha (usuario, fecha)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

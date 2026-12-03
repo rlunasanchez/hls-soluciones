@@ -1,0 +1,73 @@
+import express from "express";
+import pool from "../config/db.js";
+import { authMiddleware } from "../middleware/authMiddleware.js";
+import { esFechaIso, leerRango } from "../utils/rangoFechas.js";
+
+// Apuntes personales del calendario del inicio. Cada usuario ve, edita y borra SOLO los suyos: todas las consultas filtran por
+// el usuario del token. Versión MySQL; en `deploy/cloud` se porta a PostgreSQL a mano ($1…, RETURNING id, TO_CHAR).
+const router = express.Router();
+const MAX_TEXTO = 1000;
+const LIMITE = 500;
+
+const idValido = (v) => /^\d+$/.test(String(v));
+const textoValido = (v) => typeof v === "string" && v.trim().length > 0 && v.length <= MAX_TEXTO;
+
+// Apuntes de un rango de fechas: GET /api/apuntes?desde=AAAA-MM-DD&hasta=AAAA-MM-DD
+router.get("/", authMiddleware, async (req, res) => {
+  const rango = leerRango(req.query);
+  if (!rango) return res.status(400).json({ msg: "Rango de fechas no válido" });
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, DATE_FORMAT(fecha, '%Y-%m-%d') AS fecha, texto FROM apuntes
+       WHERE usuario = ? AND fecha BETWEEN ? AND ? ORDER BY fecha, id LIMIT ${LIMITE}`,
+      [req.user.usuario, rango.desde, rango.hasta]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: "Error del servidor" });
+  }
+});
+
+// Crea un apunte: { fecha, texto }
+router.post("/", authMiddleware, async (req, res) => {
+  const { fecha, texto } = req.body;
+  if (!esFechaIso(fecha)) return res.status(400).json({ msg: "Fecha no válida" });
+  if (!textoValido(texto)) return res.status(400).json({ msg: `El apunte debe tener entre 1 y ${MAX_TEXTO} caracteres` });
+  try {
+    const [resultado] = await pool.query("INSERT INTO apuntes (usuario, fecha, texto) VALUES (?, ?, ?)", [req.user.usuario, fecha, texto.trim()]);
+    res.status(201).json({ id: resultado.insertId });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: "Error del servidor" });
+  }
+});
+
+// Cambia el texto de un apunte propio: { texto }
+router.put("/:id", authMiddleware, async (req, res) => {
+  if (!idValido(req.params.id)) return res.status(404).json({ msg: "Apunte no encontrado" });
+  if (!textoValido(req.body.texto)) return res.status(400).json({ msg: `El apunte debe tener entre 1 y ${MAX_TEXTO} caracteres` });
+  try {
+    const [resultado] = await pool.query("UPDATE apuntes SET texto = ? WHERE id = ? AND usuario = ?", [req.body.texto.trim(), req.params.id, req.user.usuario]);
+    if (resultado.affectedRows === 0) return res.status(404).json({ msg: "Apunte no encontrado" });
+    res.json({ msg: "Apunte actualizado" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: "Error del servidor" });
+  }
+});
+
+// Elimina un apunte propio
+router.delete("/:id", authMiddleware, async (req, res) => {
+  if (!idValido(req.params.id)) return res.status(404).json({ msg: "Apunte no encontrado" });
+  try {
+    const [resultado] = await pool.query("DELETE FROM apuntes WHERE id = ? AND usuario = ?", [req.params.id, req.user.usuario]);
+    if (resultado.affectedRows === 0) return res.status(404).json({ msg: "Apunte no encontrado" });
+    res.json({ msg: "Apunte eliminado" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: "Error del servidor" });
+  }
+});
+
+export default router;
