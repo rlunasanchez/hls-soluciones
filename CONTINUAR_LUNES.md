@@ -8,14 +8,12 @@ Este archivo resume dónde quedó el trabajo al terminar el jueves 26-nov-2026 (
 
 Neon con `informes_tecnicos`; `deploy/cloud` y `main` subidas. El informe solo se crea desde la OT; el sello es automático (SVG). El dueño avisará si quiere cambios más adelante (texto fijo, orden de los datos, distancia del sello, logo Brother, etc.). Detalle y cómo volver en `CAMBIOS.md`.
 
-## 0b. IDEA PARA LA PRÓXIMA SEMANA: Calendario en el inicio (consulta del 2-dic-2026, sin construir)
+## 0b. HECHO EN LOCAL (3-dic-2026): calendario y apuntes en el inicio — SE SUBE LA SEMANA DEL 7-DIC (v2.269 y v2.270)
 
-El dueño preguntó si se puede agregar un **calendario en español al inicio** del programa (sección «Calendario» en `Home`). **No se tocó código**; solo se conversó. Para retomarlo:
-- **Librería recomendada:** `react-big-calendar` (compatible con React 18; español con `date-fns` o `moment` y la propiedad `messages` para Hoy, Anterior, Siguiente, Mes, Semana, Día, Agenda). Alternativas vistas: FullCalendar (más pesada, vistas por técnico de pago), Schedule-X, `react-calendar` (solo selector de fecha, no sirve para eventos) y un calendario propio de mes con CSS (sin dependencias, pero hay que programar la vista de agenda y el celular).
-- **Qué mostraría (primera versión, sin tabla nueva ni SQL):** de la OT, el ingreso, el término y la entrega (`fecha_ingreso`, `fecha_termino`, `fecha_entrega`; solo las que tengan la fecha llenada); de cotizaciones y OC, el «válido hasta» (`fecha_valido_hasta`). Cada etiqueta con el color de su módulo (OT naranja `--warning`, cotización `#DB2777`, OC `#1E40AF`), con el texto «Entrega · OT 02800 · Cliente» y un clic que abre el documento (se puede reutilizar el estado de navegación que ya usan los chips «Asociadas»).
-- **Diseño acordado:** Mes en escritorio y vista «Agenda» (lista por día) en celular; el servidor entrega solo el mes visible (endpoint nuevo, filtrado por rango de fechas, con tope, como los listados); código repartido (componente, hook y una consulta), colores del sistema (no fijos), y probar antes en local.
-- **Lo que NO haría la primera versión:** crear citas o recordatorios propios, enviar avisos, mostrar fechas no llenadas ni mover documentos arrastrando. Si se quieren citas propias hay que sumar una tabla nueva (y su SQL en Neon) y una pantalla para crearlas.
-- **Pendiente de confirmar con el dueño:** qué fechas mostrar y si quiere citas propias. También se redactó un texto para explicárselo al cliente (en el historial de la conversación del 2-dic-2026).
+El calendario que se conversó el 2-dic ya está construido **solo en local** (nada subido): widget en el `Home` con un mes propio en español (sin librería), las fechas de la OT (ingreso, término y entrega, con su casilla marcada), el «válido hasta» de cotizaciones y OC, y **apuntes personales por día**. Detalle, pruebas y cómo volver en `CAMBIOS.md` («v2.269 y v2.270»).
+- **Para publicar (orden habitual, con orden expresa del dueño):** 1) el dueño corre en Neon el SQL de `CAMBIOS.md` v2.269 (tabla `apuntes` + 5 índices; repetible), 2) merge de `main` en `deploy/cloud` **conservando la versión de `deploy/cloud` de `routes/apuntes.js` y `routes/calendario.js`** y push, 3) push de `main`. Verificar con `gh api …/deployments` y que `/api/calendario` y `/api/apuntes` den 401 (no 404 ni 500).
+- **Pendiente de probar por el dueño** en su navegador (reiniciar `node server.js` y Ctrl+F5): ver el calendario, abrir los documentos desde un día, agregar, editar y borrar apuntes. Los 10 apuntes de ejemplo empiezan con `[EJEMPLO]`.
+- **No incluye (por decisión):** avisos o notificaciones, arrastrar para mover fechas, apuntes compartidos o con hora, vistas de semana o día, ni las fechas de emisión.
 
 ## 0a. NUEVO TRABAJO: Orden de Compra (27-nov-2026) — leer `NOTAS-ORDEN-COMPRA.md` — PUBLICADA EL 2-DIC-2026 (falta probarla en la web)
 

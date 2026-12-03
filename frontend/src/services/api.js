@@ -34,6 +34,8 @@ api.interceptors.response.use(
       if (prefijo === '/api/clientes') { invalidar('/api/ordenes'); invalidar('/api/cotizaciones'); }
       // Equipos, Contactos y Direcciones se copian a las OT vinculadas (v2.191): el listado de OT también queda viejo.
       if (prefijo === '/api/equipos' || prefijo === '/api/contactos' || prefijo === '/api/direcciones') invalidar('/api/ordenes');
+      // El calendario del inicio muestra fechas de OT, cotizaciones y órdenes de compra: al guardarlas queda viejo.
+      if (prefijo === '/api/ordenes' || prefijo === '/api/cotizaciones' || prefijo === '/api/ordenes-compra') invalidar('/api/calendario');
     }
     return response;
   },
