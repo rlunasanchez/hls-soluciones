@@ -1,0 +1,2156 @@
+diff --git a/backend/crear_tablas.sql b/backend/crear_tablas.sql
+index d837df6..64a4113 100644
+--- a/backend/crear_tablas.sql
++++ b/backend/crear_tablas.sql
+@@ -165,7 +165,10 @@ CREATE TABLE IF NOT EXISTS ordenes_trabajo (
+   INDEX idx_ot_equipo (equipo_id),
+   INDEX idx_ot_contacto (contacto_id),
+   INDEX idx_ot_direccion (direccion_id),
+-  INDEX idx_ot_cliente_id (cliente_id)
++  INDEX idx_ot_cliente_id (cliente_id),
++  INDEX idx_ot_fecha_ingreso (fecha_ingreso),   -- calendario del inicio (consulta por rango de fechas)
++  INDEX idx_ot_fecha_termino (fecha_termino),
++  INDEX idx_ot_fecha_entrega (fecha_entrega)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ 
+ CREATE TABLE IF NOT EXISTS usuarios (
+@@ -234,6 +237,7 @@ CREATE TABLE IF NOT EXISTS cotizaciones (
+   INDEX idx_orden_id (orden_id),
+   INDEX idx_cot_contacto (contacto_id),
+   INDEX idx_cot_direccion (direccion_id),
++  INDEX idx_cot_valido_hasta (fecha_valido_hasta),
+   FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL,
+   FOREIGN KEY (orden_id) REFERENCES ordenes_trabajo(id) ON DELETE SET NULL
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+@@ -315,6 +319,7 @@ CREATE TABLE IF NOT EXISTS ordenes_compra (
+   INDEX idx_oc_contacto (contacto_id),
+   INDEX idx_oc_direccion (direccion_id),
+   INDEX idx_oc_estado (estado),
++  INDEX idx_oc_valido_hasta (fecha_valido_hasta),
+   FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL,
+   FOREIGN KEY (orden_id) REFERENCES ordenes_trabajo(id) ON DELETE SET NULL
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+@@ -433,3 +438,35 @@ CREATE TABLE IF NOT EXISTS apuntes (
+   fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+   INDEX idx_apuntes_usuario_fecha (usuario, fecha)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
++
++-- ============================================
++-- HISTORIAL (trazabilidad: quien hizo que y cuando)
++-- ============================================
++-- Un registro por evento (crear, modificar, ingreso, termino, entrega, eliminar, adjuntar...) de cualquier modulo. `usuario` y `nombre`
++-- salen siempre del token. `referencia` es un texto legible del registro (N° de OT, folio, codigo...) y sirve aunque luego se elimine.
++CREATE TABLE IF NOT EXISTS historial (
++  id INT AUTO_INCREMENT PRIMARY KEY,
++  entidad VARCHAR(30) NOT NULL,        -- orden_trabajo, cotizacion, orden_compra, informe, cliente, contacto, direccion, equipo, usuario_sistema, adjunto
++  entidad_id INT,
++  referencia VARCHAR(150),
++  accion VARCHAR(20) NOT NULL,
++  usuario VARCHAR(50) NOT NULL,
++  nombre VARCHAR(150),
++  fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
++  INDEX idx_hist_entidad (entidad, entidad_id, fecha),
++  INDEX idx_hist_usuario (usuario, fecha),
++  INDEX idx_hist_fecha (fecha),
++  INDEX idx_hist_accion (accion, fecha),
++  INDEX idx_hist_entidad_fecha (entidad, fecha)      -- listado global filtrado por modulo
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
++
++-- Los campos que cambiaron en cada evento, con su valor anterior y el nuevo (texto, nada como JSON)
++CREATE TABLE IF NOT EXISTS historial_cambios (
++  id INT AUTO_INCREMENT PRIMARY KEY,
++  historial_id INT NOT NULL,
++  campo VARCHAR(100) NOT NULL,
++  anterior TEXT,
++  nuevo TEXT,
++  INDEX idx_hist_cambios (historial_id),
++  FOREIGN KEY (historial_id) REFERENCES historial(id) ON DELETE CASCADE
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+diff --git a/backend/routes/adjuntos.js b/backend/routes/adjuntos.js
+index 2f72299..2210bb1 100644
+--- a/backend/routes/adjuntos.js
++++ b/backend/routes/adjuntos.js
+@@ -2,6 +2,7 @@ import express from "express";
+ import pool from "../config/db.js";
+ import { authMiddleware } from "../middleware/authMiddleware.js";
+ import { LIMITES, coincideConTipo, validarNuevoAdjunto } from "../utils/limitesAdjuntos.js";
++import { registrarSinFallar } from "../utils/historial.js";
+ 
+ const router = express.Router();
+ 
+@@ -27,7 +28,7 @@ router.post("/", authMiddleware, async (req, res) => {
+   const ordenId = parseInt(orden_id, 10);
+   if (!ordenId || !nombre || !tipo || !base64) return res.status(400).json({ msg: "Datos incompletos" });
+   try {
+-    const orden = await pool.query("SELECT id FROM ordenes_trabajo WHERE id = $1", [ordenId]);
++    const orden = await pool.query("SELECT id, numero_orden FROM ordenes_trabajo WHERE id = $1", [ordenId]);
+     if (orden.rows.length === 0) return res.status(404).json({ msg: "Orden no encontrada" });
+ 
+     const archivo = Buffer.from(String(base64), "base64");
+@@ -42,6 +43,7 @@ router.post("/", authMiddleware, async (req, res) => {
+       "INSERT INTO orden_adjuntos (orden_id, nombre, tipo, tamano, miniatura, archivo) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
+       [ordenId, nombreFinal, tipo, archivo.length, mini, archivo]
+     );
++    await registrarSinFallar(pool, { entidad: "orden_trabajo", entidadId: ordenId, referencia: orden.rows[0].numero_orden, accion: "adjuntar", req, cambios: [{ campo: "Archivo", anterior: "", nuevo: nombreFinal }] });
+     res.status(201).json({ id: r.rows[0].id, orden_id: ordenId, nombre: nombreFinal, tipo, tamano: archivo.length, miniatura: mini });
+   } catch (err) {
+     console.error(err);
+@@ -83,7 +85,9 @@ router.delete("/:id", authMiddleware, async (req, res) => {
+   try {
+     const id = parseInt(req.params.id, 10);
+     if (!id) return res.status(404).json({ msg: "Adjunto no encontrado" });
++    const antes = (await pool.query("SELECT a.nombre, a.orden_id, o.numero_orden FROM orden_adjuntos a JOIN ordenes_trabajo o ON o.id = a.orden_id WHERE a.id = $1", [id])).rows;
+     await pool.query("DELETE FROM orden_adjuntos WHERE id = $1", [id]);
++    if (antes.length) await registrarSinFallar(pool, { entidad: "orden_trabajo", entidadId: antes[0].orden_id, referencia: antes[0].numero_orden, accion: "quitar_adjunto", req, cambios: [{ campo: "Archivo", anterior: antes[0].nombre, nuevo: "" }] });
+     res.json({ msg: "Adjunto eliminado" });
+   } catch (err) {
+     console.error(err);
+diff --git a/backend/routes/auth.js b/backend/routes/auth.js
+index 54c171b..970afeb 100644
+--- a/backend/routes/auth.js
++++ b/backend/routes/auth.js
+@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
+ import dotenv from "dotenv";
+ import pool from "../config/db.js";
+ import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
++import { registrarAlta, registrarBaja, registrarModificacion, registrarSinFallar } from "../utils/historial.js";
+ 
+ dotenv.config();
+ const router = express.Router();
+@@ -67,10 +68,11 @@ router.post("/registrar", authMiddleware, adminOnly, async (req, res) => {
+       return res.status(400).json({ msg: "Email inválido" });
+     }
+     const passwordEncriptada = await bcrypt.hash(password, 10);
+-    await pool.query(
+-      "INSERT INTO usuarios (usuario, nombre, password, rol, email, activo) VALUES ($1, $2, $3, $4, $5, true)",
++    const ins = await pool.query(
++      "INSERT INTO usuarios (usuario, nombre, password, rol, email, activo) VALUES ($1, $2, $3, $4, $5, true) RETURNING id",
+       [usuario, nombre || null, passwordEncriptada, rol || "tecnico", email || null]
+     );
++    await registrarAlta(pool, req, { entidad: "usuario_sistema", entidadId: ins.rows[0].id, referencia: usuario, pares: [["usuario", usuario], ["nombre", nombre], ["rol", rol || "tecnico"], ["email", email]] });
+     res.status(201).json({ msg: "Usuario creado correctamente" });
+   } catch (err) {
+     if (err.code === "23505") {
+@@ -96,6 +98,7 @@ router.put("/cambiar-password", authMiddleware, async (req, res) => {
+     }
+     const nuevaPasswordEncriptada = await bcrypt.hash(nuevaPassword, 10);
+     await pool.query("UPDATE usuarios SET password = $1 WHERE usuario = $2", [nuevaPasswordEncriptada, usuario]);
++    await registrarSinFallar(pool, { entidad: "usuario_sistema", entidadId: user.id, referencia: usuario, accion: "modificar", req, cambios: [{ campo: "Contraseña", anterior: "", nuevo: "(la cambió el propio usuario)" }] });
+     res.json({ msg: "Contraseña actualizada correctamente" });
+   } catch (err) {
+     console.error(err);
+@@ -118,7 +121,9 @@ router.put("/resetear-password/:id", authMiddleware, adminOnly, async (req, res)
+   const { nuevaPassword } = req.body;
+   try {
+     const nuevaPasswordEncriptada = await bcrypt.hash(nuevaPassword, 10);
++    const destino = await pool.query("SELECT usuario FROM usuarios WHERE id = $1", [id]);
+     await pool.query("UPDATE usuarios SET password = $1 WHERE id = $2", [nuevaPasswordEncriptada, id]);
++    if (destino.rows.length) await registrarSinFallar(pool, { entidad: "usuario_sistema", entidadId: Number(id), referencia: destino.rows[0].usuario, accion: "modificar", req, cambios: [{ campo: "Contraseña", anterior: "", nuevo: "(restablecida por un administrador)" }] });
+     res.json({ msg: "Contraseña restablecida correctamente" });
+   } catch (err) {
+     console.error(err);
+@@ -130,7 +135,7 @@ router.put("/activar-usuario/:id", authMiddleware, adminOnly, async (req, res) =
+   const { id } = req.params;
+   const { activo } = req.body;
+   try {
+-    const result = await pool.query("SELECT usuario FROM usuarios WHERE id = $1", [id]);
++    const result = await pool.query("SELECT usuario, activo FROM usuarios WHERE id = $1", [id]);
+     if (result.rows.length === 0) {
+       return res.status(404).json({ msg: "Usuario no encontrado" });
+     }
+@@ -138,6 +143,7 @@ router.put("/activar-usuario/:id", authMiddleware, adminOnly, async (req, res) =
+       return res.status(400).json({ msg: "El usuario admin no puede desactivarse" });
+     }
+     await pool.query("UPDATE usuarios SET activo = $1 WHERE id = $2", [activo, id]);
++    await registrarModificacion(pool, req, { entidad: "usuario_sistema", entidadId: id, referencia: result.rows[0].usuario, antes: result.rows[0], nuevos: { activo: !!activo } });
+     res.json({ msg: activo ? "Usuario activado" : "Usuario desactivado" });
+   } catch (err) {
+     console.error(err);
+@@ -147,7 +153,7 @@ router.put("/activar-usuario/:id", authMiddleware, adminOnly, async (req, res) =
+ 
+ router.delete("/eliminar-usuario/:id", authMiddleware, adminOnly, async (req, res) => {
+   try {
+-    const result = await pool.query("SELECT usuario FROM usuarios WHERE id = $1", [req.params.id]);
++    const result = await pool.query("SELECT usuario, nombre, rol, email FROM usuarios WHERE id = $1", [req.params.id]);
+     if (result.rows.length === 0) {
+       return res.status(404).json({ msg: "Usuario no encontrado" });
+     }
+@@ -155,6 +161,7 @@ router.delete("/eliminar-usuario/:id", authMiddleware, adminOnly, async (req, re
+       return res.status(400).json({ msg: "El usuario admin no puede eliminarse" });
+     }
+     await pool.query("DELETE FROM usuarios WHERE id = $1", [req.params.id]);
++    await registrarBaja(pool, req, { entidad: "usuario_sistema", entidadId: req.params.id, referencia: result.rows[0].usuario, pares: [["usuario", result.rows[0].usuario], ["nombre", result.rows[0].nombre], ["rol", result.rows[0].rol], ["email", result.rows[0].email]] });
+     res.json({ msg: "Usuario eliminado" });
+   } catch (err) {
+     console.error(err);
+@@ -169,7 +176,9 @@ router.put("/actualizar-usuario/:id", authMiddleware, adminOnly, async (req, res
+     if (email && !validarEmail(email)) {
+       return res.status(400).json({ msg: "Email inválido" });
+     }
++    const antes = await pool.query("SELECT usuario, nombre, rol, email FROM usuarios WHERE id = $1", [id]);
+     await pool.query("UPDATE usuarios SET usuario = $1, nombre = $2, rol = $3, email = $4 WHERE id = $5", [usuario, nombre || null, rol, email || null, id]);
++    if (antes.rows.length) await registrarModificacion(pool, req, { entidad: "usuario_sistema", entidadId: id, referencia: antes.rows[0].usuario, antes: antes.rows[0], nuevos: { usuario, nombre: nombre || null, rol, email: email || null } });
+     res.json({ msg: "Usuario actualizado correctamente" });
+   } catch (err) {
+     if (err.code === "23505") {
+diff --git a/backend/routes/clientes.js b/backend/routes/clientes.js
+index d7c67bf..239f47c 100644
+--- a/backend/routes/clientes.js
++++ b/backend/routes/clientes.js
+@@ -4,6 +4,7 @@ import pool from "../config/db.js";
+ import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
+ import { normalizarRut, validarRutChileno, validarEmail } from "../utils/validaciones.js";
+ import consultaRouter, { enriquecerClientes, buscarDuplicadoRut } from "./clientesConsulta.js";
++import { registrarHistorial, registrarSinFallar, registrarBaja, diferencias, datosDe } from "../utils/historial.js";
+ 
+ dotenv.config();
+ const router = express.Router();
+@@ -25,6 +26,23 @@ const VINCULOS = {
+   direcciones: { tabla: "cliente_direcciones", columna: "direccion_id", catalogo: "direcciones" },
+ };
+ 
++// Historial: códigos de los contactos o direcciones vinculados a un cliente («CO-0001, CO-0002») y evento de vincular o desvincular uno
++async function codigosVinculados(db, clienteId, tipo) {
++  const { tabla, columna, catalogo } = VINCULOS[tipo];
++  const result = await db.query(`SELECT c.codigo FROM ${tabla} v JOIN ${catalogo} c ON c.id = v.${columna} WHERE v.cliente_id = $1 ORDER BY c.codigo`, [clienteId]);
++  return result.rows.map((r) => r.codigo).join(", ");
++}
++async function registrarVinculo(accion, req, clienteId, tipo, refId) {
++  const cliente = (await pool.query("SELECT codigo, razon_social FROM clientes WHERE id = $1", [clienteId])).rows;
++  const ref = (await pool.query(`SELECT codigo, ${tipo === "contactos" ? "nombre" : "direccion"} AS texto FROM ${VINCULOS[tipo].catalogo} WHERE id = $1`, [refId])).rows;
++  if (!cliente.length || !ref.length) return;
++  const dato = `${ref[0].codigo} ${ref[0].texto}`;
++  await registrarSinFallar(pool, {
++    entidad: "cliente", entidadId: Number(clienteId), referencia: `${cliente[0].codigo} ${cliente[0].razon_social}`, accion, req,
++    cambios: [{ campo: tipo === "contactos" ? "Contacto" : "Dirección", anterior: accion === "desvincular" ? dato : "", nuevo: accion === "vincular" ? dato : "" }],
++  });
++}
++
+ function idsValidos(v) {
+   return [...new Set((Array.isArray(v) ? v : []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+ }
+@@ -144,12 +162,13 @@ router.post("/:id/:tipo(contactos|direcciones)", authMiddleware, async (req, res
+     const { tabla, columna } = VINCULOS[req.params.tipo];
+     const refId = Number(req.body[columna]);
+     if (!Number.isInteger(refId) || refId <= 0) return res.status(400).json({ msg: "Registro inválido" });
+-    await pool.query(
++    const vinculo = await pool.query(
+       `INSERT INTO ${tabla} (cliente_id, ${columna}, orden)
+        SELECT $1::int, $2::int, COALESCE(MAX(orden) + 1, 0) FROM ${tabla} WHERE cliente_id = $1::int
+        ON CONFLICT DO NOTHING`,
+       [req.params.id, refId]
+     );
++    if (vinculo.rowCount > 0) await registrarVinculo("vincular", req, req.params.id, req.params.tipo, refId);
+     res.status(201).json({ msg: "Vinculado" });
+   } catch (err) {
+     console.error(err);
+@@ -160,7 +179,8 @@ router.post("/:id/:tipo(contactos|direcciones)", authMiddleware, async (req, res
+ router.delete("/:id/:tipo(contactos|direcciones)/:refId", authMiddleware, async (req, res) => {
+   try {
+     const { tabla, columna } = VINCULOS[req.params.tipo];
+-    await pool.query(`DELETE FROM ${tabla} WHERE cliente_id = $1 AND ${columna} = $2`, [req.params.id, req.params.refId]);
++    const vinculo = await pool.query(`DELETE FROM ${tabla} WHERE cliente_id = $1 AND ${columna} = $2`, [req.params.id, req.params.refId]);
++    if (vinculo.rowCount > 0) await registrarVinculo("desvincular", req, req.params.id, req.params.tipo, req.params.refId);
+     res.json({ msg: "Vínculo eliminado" });
+   } catch (err) {
+     console.error(err);
+@@ -217,6 +237,7 @@ router.post("/", authMiddleware, async (req, res) => {
+       const vinc = await idsDeVinculos(client, req.body);
+       if (vinc.contactos) await sincronizarVinculos(client, nuevoId, "contactos", vinc.contactos, vinc.contactoAOt);
+       if (vinc.direcciones) await sincronizarVinculos(client, nuevoId, "direcciones", vinc.direcciones, vinc.direccionAOt);
++      await registrarHistorial(client, { entidad: "cliente", entidadId: nuevoId, referencia: `${codigo} ${razon_social}`, accion: "crear", req, cambios: datosDe([["razon_social", razon_social], ["rut", rut], ["tipo", tipo]]) });
+       await client.query("COMMIT");
+       res.status(201).json({ msg: "Cliente creado", codigo, id: nuevoId });
+     } catch (e) {
+@@ -258,7 +279,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
+     if (String(email || "").trim() && !validarEmail(email)) {
+       return res.status(400).json({ msg: "Email inválido" });
+     }
+-    const existing = await pool.query("SELECT codigo, rut, telefono, email FROM clientes WHERE id = $1", [id]);
++    const existing = await pool.query("SELECT * FROM clientes WHERE id = $1", [id]);
+     const antes = existing.rows[0] || {};
+     let codigo = existing.rows[0]?.codigo;
+     if (!codigo) codigo = await generarCodigo();
+@@ -289,8 +310,19 @@ router.put("/:id", authMiddleware, async (req, res) => {
+       }
+       // Vínculos: solo si el formulario los envía (así otros llamados al PUT no los borran)
+       const vinc = await idsDeVinculos(client, req.body);
++      // Trazabilidad: campos que cambiaron y contactos / direcciones que se agregaron o quitaron (en la misma transacción)
++      const cambiosHistorial = existing.rows.length ? diferencias(antes, {
++        tipo: tipoNuevo || undefined, razon_social, giro: giro || "", rut, direccion: direccion || "", ciudad: ciudad || "", comuna: comuna || "", telefono: telefono || "", email: email || "",
++      }) : [];
++      const vinculados = {};
++      for (const tipoVinculo of ["contactos", "direcciones"]) if (vinc[tipoVinculo]) vinculados[tipoVinculo] = await codigosVinculados(client, id, tipoVinculo);
+       if (vinc.contactos) await sincronizarVinculos(client, id, "contactos", vinc.contactos, vinc.contactoAOt);
+       if (vinc.direcciones) await sincronizarVinculos(client, id, "direcciones", vinc.direcciones, vinc.direccionAOt);
++      for (const [tipoVinculo, anteriores] of Object.entries(vinculados)) {
++        const ahora = await codigosVinculados(client, id, tipoVinculo);
++        if (ahora !== anteriores) cambiosHistorial.push({ campo: tipoVinculo === "contactos" ? "Contactos vinculados" : "Direcciones vinculadas", anterior: anteriores || "(ninguno)", nuevo: ahora || "(ninguno)" });
++      }
++      if (cambiosHistorial.length) await registrarHistorial(client, { entidad: "cliente", entidadId: Number(id), referencia: `${codigo} ${razon_social}`, accion: "modificar", req, cambios: cambiosHistorial });
+       await client.query("COMMIT");
+       res.json({ msg: "Cliente actualizado", codigo });
+     } catch (e) {
+@@ -309,7 +341,9 @@ router.put("/:id", authMiddleware, async (req, res) => {
+ router.delete("/:id", authMiddleware, adminOnly, async (req, res) => {
+   const { id } = req.params;
+   try {
++    const antes = (await pool.query("SELECT codigo, razon_social, rut, tipo FROM clientes WHERE id = $1", [id])).rows;
+     await pool.query("DELETE FROM clientes WHERE id = $1", [id]);
++    if (antes.length) await registrarBaja(pool, req, { entidad: "cliente", entidadId: id, referencia: `${antes[0].codigo} ${antes[0].razon_social}`, pares: [["razon_social", antes[0].razon_social], ["rut", antes[0].rut], ["tipo", antes[0].tipo]] });
+     res.json({ msg: "Cliente eliminado" });
+   } catch (err) {
+     console.error(err);
+diff --git a/backend/routes/contactos.js b/backend/routes/contactos.js
+index 744bf17..44695da 100644
+--- a/backend/routes/contactos.js
++++ b/backend/routes/contactos.js
+@@ -5,6 +5,7 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
+ import consultaCatalogo from "./catalogoConsulta.js";
+ import { CATALOGOS } from "../utils/catalogoConsulta.js";
+ import { sincronizarOrdenesDeContacto, reenlazarOrdenesDeContacto, desvincularOrdenes } from "./ordenesVinculos.js";
++import { registrarAlta, registrarBaja, registrarModificacion } from "../utils/historial.js";
+ 
+ dotenv.config();
+ const router = express.Router();
+@@ -60,6 +61,7 @@ router.post("/", authMiddleware, async (req, res) => {
+       [codigo, nombre.trim(), email || null, fono || null, cargo || null]
+     );
+     await reenlazarOrdenesDeContacto(pool, ins.rows[0].id, nombre);
++    await registrarAlta(pool, req, { entidad: "contacto", entidadId: ins.rows[0].id, referencia: `${codigo} ${nombre.trim()}`, pares: [["nombre", nombre.trim()], ["email", email], ["fono", fono], ["cargo", cargo]] });
+     res.status(201).json({ msg: "Contacto creado", id: ins.rows[0].id, codigo });
+   } catch (err) {
+     console.error(err);
+@@ -74,7 +76,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
+     if (!nombre || nombre.trim().length < 3) {
+       return res.status(400).json({ msg: "Ingrese el nombre completo del contacto (mínimo 3 caracteres)" });
+     }
+-    const existing = await pool.query("SELECT codigo FROM contactos WHERE id = $1", [id]);
++    const existing = await pool.query("SELECT * FROM contactos WHERE id = $1", [id]);
+     let codigo = existing.rows[0]?.codigo;
+     if (!codigo) {
+       codigo = await generarCodigo();
+@@ -85,6 +87,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
+     );
+     // Las OT vinculadas a este contacto toman sus datos nuevos
+     await sincronizarOrdenesDeContacto(pool, id, { nombre: nombre.trim(), email, fono, cargo });
++    if (existing.rows.length) await registrarModificacion(pool, req, { entidad: "contacto", entidadId: id, referencia: `${codigo} ${existing.rows[0].nombre}`, antes: existing.rows[0], nuevos: { nombre: nombre.trim(), email: email || null, fono: fono || null, cargo: cargo || null } });
+     res.json({ msg: "Contacto actualizado", codigo });
+   } catch (err) {
+     console.error(err);
+@@ -105,8 +108,10 @@ router.delete("/:id", authMiddleware, async (req, res) => {
+         return res.status(409).json({ msg: "El contacto está vinculado a clientes", clientes: usados.rows });
+       }
+     }
++    const antes = (await pool.query("SELECT codigo, nombre, email, fono, cargo FROM contactos WHERE id = $1", [id])).rows;
+     await pool.query("DELETE FROM contactos WHERE id = $1", [id]);
+     await desvincularOrdenes(pool, "contacto", id);
++    if (antes.length) await registrarBaja(pool, req, { entidad: "contacto", entidadId: id, referencia: `${antes[0].codigo} ${antes[0].nombre}`, pares: [["nombre", antes[0].nombre], ["email", antes[0].email], ["fono", antes[0].fono], ["cargo", antes[0].cargo]] });
+     res.json({ msg: "Contacto eliminado" });
+   } catch (err) {
+     console.error(err);
+diff --git a/backend/routes/cotizaciones.js b/backend/routes/cotizaciones.js
+index c358926..8da84b8 100644
+--- a/backend/routes/cotizaciones.js
++++ b/backend/routes/cotizaciones.js
+@@ -5,6 +5,8 @@ import { crearRutasDocumento } from "./documentoComercial.js";
+ // Cotizaciones: toda la lógica común (folio, ítems, montos, vínculos con los mantenedores, listado paginado) está en
+ // documentoComercial.js; aquí solo va lo propio de la cotización. Listado: ?pagina=&limite=&folio=&cliente=&orden_id= (límite máximo 100).
+ export default crearRutasDocumento({
++  entidad: "cotizacion",
++  nombreDoc: "Cotización",
+   tabla: "cotizaciones",
+   tablaItems: "cotizacion_items",
+   fkItems: "cotizacion_id",
+diff --git a/backend/routes/direcciones.js b/backend/routes/direcciones.js
+index 88d977c..73c5c2a 100644
+--- a/backend/routes/direcciones.js
++++ b/backend/routes/direcciones.js
+@@ -5,6 +5,7 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
+ import consultaCatalogo from "./catalogoConsulta.js";
+ import { CATALOGOS } from "../utils/catalogoConsulta.js";
+ import { sincronizarOrdenesDeDireccion, reenlazarOrdenesDeDireccion, desvincularOrdenes } from "./ordenesVinculos.js";
++import { registrarAlta, registrarBaja, registrarModificacion } from "../utils/historial.js";
+ 
+ dotenv.config();
+ const router = express.Router();
+@@ -65,6 +66,7 @@ router.post("/", authMiddleware, async (req, res) => {
+       [codigo, direccion.trim(), ciudad || null, comuna || null]
+     );
+     await reenlazarOrdenesDeDireccion(pool, ins.rows[0].id, direccion);
++    await registrarAlta(pool, req, { entidad: "direccion", entidadId: ins.rows[0].id, referencia: `${codigo} ${direccion.trim()}`, pares: [["direccion", direccion.trim()], ["ciudad", ciudad], ["comuna", comuna]] });
+     res.status(201).json({ msg: "Dirección creada", id: ins.rows[0].id, codigo });
+   } catch (err) {
+     console.error(err);
+@@ -79,7 +81,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
+     if (!direccion || direccion.trim().length < 5) {
+       return res.status(400).json({ msg: "Ingrese la dirección completa (mínimo 5 caracteres)" });
+     }
+-    const existing = await pool.query("SELECT codigo FROM direcciones WHERE id = $1", [id]);
++    const existing = await pool.query("SELECT * FROM direcciones WHERE id = $1", [id]);
+     let codigo = existing.rows[0]?.codigo;
+     if (!codigo) {
+       codigo = await generarCodigo();
+@@ -90,6 +92,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
+     );
+     // Las OT vinculadas a esta dirección toman sus datos nuevos
+     await sincronizarOrdenesDeDireccion(pool, id, { direccion: direccion.trim(), ciudad, comuna });
++    if (existing.rows.length) await registrarModificacion(pool, req, { entidad: "direccion", entidadId: id, referencia: `${codigo} ${existing.rows[0].direccion}`, antes: existing.rows[0], nuevos: { direccion: direccion.trim(), ciudad: ciudad || null, comuna: comuna || null } });
+     res.json({ msg: "Dirección actualizada", codigo });
+   } catch (err) {
+     console.error(err);
+@@ -110,8 +113,10 @@ router.delete("/:id", authMiddleware, async (req, res) => {
+         return res.status(409).json({ msg: "La dirección está vinculada a clientes", clientes: usados.rows });
+       }
+     }
++    const antes = (await pool.query("SELECT codigo, direccion, ciudad, comuna FROM direcciones WHERE id = $1", [id])).rows;
+     await pool.query("DELETE FROM direcciones WHERE id = $1", [id]);
+     await desvincularOrdenes(pool, "direccion", id);
++    if (antes.length) await registrarBaja(pool, req, { entidad: "direccion", entidadId: id, referencia: `${antes[0].codigo} ${antes[0].direccion}`, pares: [["direccion", antes[0].direccion], ["ciudad", antes[0].ciudad], ["comuna", antes[0].comuna]] });
+     res.json({ msg: "Dirección eliminada" });
+   } catch (err) {
+     console.error(err);
+diff --git a/backend/routes/documentoComercial.js b/backend/routes/documentoComercial.js
+index e322d23..5c21185 100644
+--- a/backend/routes/documentoComercial.js
++++ b/backend/routes/documentoComercial.js
+@@ -9,6 +9,7 @@ import { calcularMontos } from "../utils/cotizacionTotales.js";
+ import { leerPaginacion, paginacion, numerarMarcadores } from "../utils/filtrosOrdenes.js";
+ import { esNumeroRepetido } from "../utils/numeroRepetido.js";
+ import { crearCola } from "../utils/colaNumeracion.js";
++import { registrarHistorial, registrarSinFallar, nuevosDesdeCampos, diferencias, datosDe, sonIguales } from "../utils/historial.js";
+ import { resolverVinculos } from "./ordenesVinculos.js";
+ 
+ // Columnas de cada ítem, con su conversión (vacío -> NULL en los textos). La FK y el orden se agregan solos.
+@@ -21,7 +22,7 @@ export const ITEM_BASE = [["sku", texto], ["detalle", texto], ["descripcion", te
+ // cfg = { ivaPorcentaje(body) (opcional: IVA según los datos; la OC exenta usa 0), tabla, tablaItems, fkItems, folioInicial, clave (nombre de la lista en la respuesta; por defecto la tabla), columnasLista, columnasItems, campos, filtros, textos: { creada, noEncontrada, actualizada, eliminada } }
+ export function crearRutasDocumento(cfg) {
+   const router = express.Router();
+-  const { ivaPorcentaje, tabla, tablaItems, fkItems, folioInicial, clave = tabla, columnasLista, columnasItems = ITEM_BASE, campos, filtros, textos } = cfg;
++  const { entidad, nombreDoc, ivaPorcentaje, tabla, tablaItems, fkItems, folioInicial, clave = tabla, columnasLista, columnasItems = ITEM_BASE, campos, filtros, textos } = cfg;
+   const nombresItems = columnasItems.map(([columna]) => columna);
+   const conItems = !!tablaItems;
+   const enCola = crearCola(); // los folios se asignan de a uno (ver crearDocumento)
+@@ -70,6 +71,17 @@ export function crearRutasDocumento(cfg) {
+     );
+   }
+ 
++  // Trazabilidad de un guardado: qué campos cambiaron y, aparte, si cambió el detalle (los ítems se comparan fila por fila y se resumen)
++  async function registrarCambiosDocumento(db, req, { antes, itemsAntes, datos, montos, id }) {
++    const cambios = diferencias(antes, nuevosDesdeCampos(campos, datos));
++    if (conItems) {
++      const nuevas = montos.items.map((it) => columnasItems.map(([columna, convertir]) => convertir(it[columna])));
++      const iguales = itemsAntes.length === nuevas.length && itemsAntes.every((fila, i) => nombresItems.every((columna, j) => sonIguales(fila[columna], nuevas[i][j])));
++      if (!iguales) cambios.push({ campo: "Detalle (ítems)", anterior: `${itemsAntes.length} ítems · total ${antes.total}`, nuevo: `${nuevas.length} ítems · total ${montos.total}` });
++    }
++    if (cambios.length) await registrarHistorial(db, { entidad, entidadId: Number(id), referencia: `${nombreDoc} ${antes.folio}`, accion: "modificar", req, cambios });
++  }
++
+   router.get("/", authMiddleware, async (req, res) => {
+     const { pagina, limite, offset } = leerPaginacion(req.query);
+     const { where, params } = filtros(req.query);
+@@ -105,7 +117,8 @@ export function crearRutasDocumento(cfg) {
+   // Crea el documento con el siguiente folio. Los guardados se numeran de a uno (cola) y, por si hubiera otro
+   // proceso, si la base rechaza un folio repetido (es único) se rehace la transacción con el siguiente, igual
+   // que la OT, en vez de dar error 500.
+-  async function crearDocumento(body, ejecutivo) {
++  async function crearDocumento(body, req) {
++    const ejecutivo = req.user.nombre || req.user.usuario;
+     for (let intento = 1; ; intento++) {
+       const client = await pool.connect();
+       try {
+@@ -117,6 +130,7 @@ export function crearRutasDocumento(cfg) {
+         const resultado = await client.query(numerarMarcadores(`${sql} RETURNING id`), params);
+         const id = resultado.rows[0].id;
+         await guardarItems(client, id, montos.items);
++        await registrarHistorial(client, { entidad, entidadId: id, referencia: `${nombreDoc} ${folio}`, accion: "crear", req, cambios: datosDe([["cliente", datos.cliente]]) });
+ 
+         await client.query("COMMIT");
+         return { id, folio };
+@@ -134,7 +148,7 @@ export function crearRutasDocumento(cfg) {
+       // El ejecutivo se toma del usuario autenticado, no de lo que mande el cliente HTTP: es quien está
+       // usando la app en ese momento (evita que alguien se atribuya el documento de otro). Se prioriza el
+       // Nombre cargado en Usuarios; si todavía no lo tiene, el usuario de login (nunca queda vacío).
+-      const { id, folio } = await enCola(() => crearDocumento(req.body, req.user.nombre || req.user.usuario));
++      const { id, folio } = await enCola(() => crearDocumento(req.body, req));
+       res.status(201).json({ msg: textos.creada, id, folio });
+     } catch (err) {
+       console.error(err);
+@@ -148,10 +162,13 @@ export function crearRutasDocumento(cfg) {
+     try {
+       await client.query("BEGIN");
+ 
++      const antes = (await client.query(`SELECT * FROM ${tabla} WHERE id = $1 FOR UPDATE`, [id])).rows;
++      const itemsAntes = conItems && antes.length ? (await client.query(`SELECT ${nombresItems.join(", ")} FROM ${tablaItems} WHERE ${fkItems} = $1 ORDER BY orden, id`, [id])).rows : [];
+       const { montos, datos } = await datosAGuardar(client, req.body);
+       const { sql, params } = armarUpdate(tabla, campos, datos, id);
+       await client.query(numerarMarcadores(sql), params);
+       await guardarItems(client, id, montos.items);
++      if (antes.length) await registrarCambiosDocumento(client, req, { antes: antes[0], itemsAntes, datos, montos, id });
+ 
+       await client.query("COMMIT");
+       res.json({ msg: textos.actualizada });
+@@ -167,7 +184,9 @@ export function crearRutasDocumento(cfg) {
+   router.delete("/:id", authMiddleware, async (req, res) => {
+     try {
+       // Los ítems se borran solos (ON DELETE CASCADE)
++      const antes = (await pool.query(`SELECT folio, cliente FROM ${tabla} WHERE id = $1`, [req.params.id])).rows;
+       await pool.query(`DELETE FROM ${tabla} WHERE id = $1`, [req.params.id]);
++      if (antes.length) await registrarSinFallar(pool, { entidad, entidadId: Number(req.params.id), referencia: `${nombreDoc} ${antes[0].folio}`, accion: "eliminar", req, cambios: datosDe([["cliente", antes[0].cliente]], true) });
+       res.json({ msg: textos.eliminada });
+     } catch (err) {
+       console.error(err);
+diff --git a/backend/routes/equipos.js b/backend/routes/equipos.js
+index afb03ec..ef3e313 100644
+--- a/backend/routes/equipos.js
++++ b/backend/routes/equipos.js
+@@ -4,6 +4,7 @@ import pool from "../config/db.js";
+ import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
+ import consultaRouter from "./equiposConsulta.js";
+ import { sincronizarOrdenesDeEquipo, reenlazarOrdenesDeEquipo, desvincularOrdenes } from "./ordenesVinculos.js";
++import { registrarAlta, registrarBaja, registrarModificacion } from "../utils/historial.js";
+ 
+ dotenv.config();
+ const router = express.Router();
+@@ -54,6 +55,7 @@ router.post("/", authMiddleware, async (req, res) => {
+       [codigo, equipo.trim(), modelo || '', marca || '', serie || null]
+     );
+     await reenlazarOrdenesDeEquipo(pool, ins.rows[0].id, { equipo, marca, modelo });
++    await registrarAlta(pool, req, { entidad: "equipo", entidadId: ins.rows[0].id, referencia: `${codigo} ${equipo.trim()} ${marca || ""} ${modelo || ""}`.trim(), pares: [["equipo", equipo.trim()], ["marca", marca], ["modelo", modelo], ["serie", serie]] });
+     res.status(201).json({ msg: "Equipo creado", codigo });
+   } catch (err) {
+     console.error(err);
+@@ -79,7 +81,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
+     if (dup.rows.length > 0) {
+       return res.status(400).json({ msg: `Ya existe otro equipo ${equipo.trim()} ${(marca || '').trim()} ${(modelo || '').trim()} en el mantenedor con el código ${dup.rows[0].codigo}.` });
+     }
+-    const existing = await pool.query("SELECT codigo FROM equipos WHERE id = $1", [id]);
++    const existing = await pool.query("SELECT * FROM equipos WHERE id = $1", [id]);
+     let codigo = existing.rows[0]?.codigo;
+     if (!codigo) {
+       codigo = await generarCodigo();
+@@ -90,6 +92,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
+     );
+     // Las OT vinculadas a este equipo toman el Equipo, Marca y Modelo nuevos (la serie es de cada OT)
+     await sincronizarOrdenesDeEquipo(pool, id, { equipo: equipo.trim(), marca: marca || '', modelo: modelo || '' });
++    if (existing.rows.length) await registrarModificacion(pool, req, { entidad: "equipo", entidadId: id, referencia: `${codigo} ${existing.rows[0].equipo} ${existing.rows[0].marca || ""} ${existing.rows[0].modelo || ""}`.trim(), antes: existing.rows[0], nuevos: { equipo: equipo.trim(), marca: marca || "", modelo: modelo || "", serie: serie || null } });
+     res.json({ msg: "Equipo actualizado", codigo });
+   } catch (err) {
+     console.error(err);
+@@ -100,8 +103,10 @@ router.put("/:id", authMiddleware, async (req, res) => {
+ router.delete("/:id", authMiddleware, adminOnly, async (req, res) => {
+   const { id } = req.params;
+   try {
++    const antes = (await pool.query("SELECT codigo, equipo, marca, modelo, serie FROM equipos WHERE id = $1", [id])).rows;
+     await pool.query("DELETE FROM equipos WHERE id = $1", [id]);
+     await desvincularOrdenes(pool, "equipo", id);
++    if (antes.length) await registrarBaja(pool, req, { entidad: "equipo", entidadId: id, referencia: `${antes[0].codigo} ${antes[0].equipo} ${antes[0].marca || ""} ${antes[0].modelo || ""}`.trim(), pares: [["equipo", antes[0].equipo], ["marca", antes[0].marca], ["modelo", antes[0].modelo], ["serie", antes[0].serie]] });
+     res.json({ msg: "Equipo eliminado" });
+   } catch (err) {
+     console.error(err);
+diff --git a/backend/routes/historial.js b/backend/routes/historial.js
+new file mode 100644
+index 0000000..5f90092
+--- /dev/null
++++ b/backend/routes/historial.js
+@@ -0,0 +1,60 @@
++import express from "express";
++import pool from "../config/db.js";
++import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
++import { leerPaginacion, paginacion, numerarMarcadores } from "../utils/filtrosOrdenes.js";
++import { filtrosHistorial, ENTIDADES } from "../utils/filtrosHistorial.js";
++
++// Historial (trazabilidad). Versión PostgreSQL (la de `main` es MySQL): $1…, = ANY($1::int[]), RETURNING. La fecha va cruda, como en el resto
++// del sistema: la pantalla la muestra en hora de Chile.
++const router = express.Router();
++const LIMITE = 200;
++
++// Une a cada evento sus cambios (una sola consulta para todos)
++export async function conCambios(eventos) {
++  if (!eventos.length) return eventos;
++  const cambios = (await pool.query("SELECT historial_id, campo, anterior, nuevo FROM historial_cambios WHERE historial_id = ANY($1::int[]) ORDER BY id", [eventos.map((e) => e.id)])).rows;
++  const porEvento = new Map();
++  cambios.forEach(({ historial_id, ...resto }) => (porEvento.get(historial_id) || porEvento.set(historial_id, []).get(historial_id)).push(resto));
++  return eventos.map((e) => ({ ...e, cambios: porEvento.get(e.id) || [] }));
++}
++
++// Listado global (pantalla «Trazabilidad», SOLO administradores), paginado y filtrado en el servidor:
++// GET /api/historial/global?pagina=&limite=&usuario=&q=&entidad=&accion=&desde=&hasta= -> { eventos (con sus cambios), pagination }
++router.get("/global", authMiddleware, adminOnly, async (req, res) => {
++  const { pagina, limite, offset } = leerPaginacion(req.query);
++  const { where, params } = filtrosHistorial(req.query);
++  try {
++    const eventos = await pool.query(
++      numerarMarcadores(`SELECT id, entidad, entidad_id, referencia, accion, usuario, nombre, fecha FROM historial ${where} ORDER BY fecha DESC, id DESC LIMIT ? OFFSET ?`),
++      [...params, limite, offset]
++    );
++    const total = await pool.query(numerarMarcadores(`SELECT COUNT(*) AS total FROM historial ${where}`), params);
++    res.json({ eventos: await conCambios(eventos.rows), pagination: paginacion(pagina, limite, parseInt(total.rows[0].total)) });
++  } catch (err) {
++    console.error(err);
++    res.status(500).json({ msg: "Error del servidor" });
++  }
++});
++
++// Historial de un registro: GET /api/historial?entidad=orden_trabajo&id=12 -> los eventos (más nuevo primero), cada uno con sus cambios.
++// Lo puede ver cualquier usuario autenticado, salvo el de las cuentas de usuario (solo administradores).
++router.get("/", authMiddleware, async (req, res) => {
++  const { entidad } = req.query;
++  const id = parseInt(req.query.id, 10);
++  if (!ENTIDADES.includes(entidad) || !id) return res.status(400).json({ msg: "Registro no válido" });
++  // El historial de las cuentas de usuario (roles, correos, activaciones) es solo para administradores, aunque el id sea válido
++  if (entidad === "usuario_sistema" && req.user.rol !== "admin") return res.status(403).json({ msg: "Acceso solo para administradores" });
++  try {
++    const result = await pool.query(
++      `SELECT id, entidad, entidad_id, referencia, accion, usuario, nombre, fecha
++       FROM historial WHERE entidad = $1 AND entidad_id = $2 ORDER BY fecha DESC, id DESC LIMIT ${LIMITE}`,
++      [entidad, id]
++    );
++    res.json(await conCambios(result.rows));
++  } catch (err) {
++    console.error(err);
++    res.status(500).json({ msg: "Error del servidor" });
++  }
++});
++
++export default router;
+diff --git a/backend/routes/informes.js b/backend/routes/informes.js
+index bbef3d4..7defd1e 100644
+--- a/backend/routes/informes.js
++++ b/backend/routes/informes.js
+@@ -5,6 +5,8 @@ import { crearRutasDocumento } from "./documentoComercial.js";
+ // Informes Técnicos: la lógica común (folio, vínculos con los mantenedores, listado paginado) está en documentoComercial.js; aquí solo
+ // va lo propio del informe (no tiene ítems ni montos). Listado: ?pagina=&limite=&folio=&cliente=&orden=&orden_id= (límite máximo 100).
+ export default crearRutasDocumento({
++  entidad: "informe",
++  nombreDoc: "Informe",
+   tabla: "informes_tecnicos",
+   folioInicial: 1,
+   campos: CAMPOS,
+diff --git a/backend/routes/ordenes.js b/backend/routes/ordenes.js
+index 2def671..7c73c40 100644
+--- a/backend/routes/ordenes.js
++++ b/backend/routes/ordenes.js
+@@ -3,7 +3,9 @@ import dotenv from "dotenv";
+ import pool from "../config/db.js";
+ import { authMiddleware } from "../middleware/authMiddleware.js";
+ import { filtrosOrdenes, leerPaginacion, numerarMarcadores } from "../utils/filtrosOrdenes.js";
+-import { armarInsertOrden, armarUpdateOrden } from "../utils/camposOrden.js";
++import { CAMPOS, armarInsertOrden, armarUpdateOrden } from "../utils/camposOrden.js";
++import { registrarHistorial, registrarSinFallar, nuevosDesdeCampos, datosDe } from "../utils/historial.js";
++import { eventosDeOrden } from "../utils/historialOrden.js";
+ import { resolverVinculos } from "./ordenesVinculos.js";
+ import { esNumeroRepetido } from "../utils/numeroRepetido.js";
+ import { crearCola } from "../utils/colaNumeracion.js";
+@@ -83,7 +85,7 @@ router.get("/:id", authMiddleware, async (req, res) => {
+ const INTENTOS_NUMERO = 5;
+ const enCola = crearCola();
+ 
+-async function crearOrden(body) {
++async function crearOrden(body, req) {
+   for (let intento = 1; ; intento++) {
+     const client = await pool.connect();
+     try {
+@@ -92,9 +94,11 @@ async function crearOrden(body) {
+       const numeroOrden = await calcularSiguienteNumero();
+       const { sql, params } = armarInsertOrden({ ...body, ...(await resolverVinculos(client, body)) }, numeroOrden);
+       const resultado = await client.query(numerarMarcadores(`${sql} RETURNING id`), params);
++      const id = resultado.rows[0].id;
++      await registrarHistorial(client, { entidad: "orden_trabajo", entidadId: id, referencia: numeroOrden, accion: "crear", req, cambios: datosDe([["cliente", body.cliente], ["equipo", body.equipo]]) });
+ 
+       await client.query("COMMIT");
+-      return { id: resultado.rows[0].id, numeroOrden };
++      return { id, numeroOrden };
+     } catch (err) {
+       await client.query("ROLLBACK");
+       if (!esNumeroRepetido(err) || intento >= INTENTOS_NUMERO) throw err;
+@@ -106,7 +110,7 @@ async function crearOrden(body) {
+ 
+ router.post("/", authMiddleware, async (req, res) => {
+   try {
+-    const { id, numeroOrden } = await enCola(() => crearOrden(req.body));
++    const { id, numeroOrden } = await enCola(() => crearOrden(req.body, req));
+     res.status(201).json({ msg: "Orden creada", id, numeroOrden });
+   } catch (err) {
+     console.error(err);
+@@ -120,8 +124,16 @@ router.put("/:id", authMiddleware, async (req, res) => {
+   try {
+     await client.query("BEGIN");
+ 
+-    const { sql, params } = armarUpdateOrden({ ...req.body, ...(await resolverVinculos(client, req.body)) }, id);
++    const antes = (await client.query("SELECT * FROM ordenes_trabajo WHERE id = $1 FOR UPDATE", [id])).rows;
++    const datos = { ...req.body, ...(await resolverVinculos(client, req.body)) };
++    const { sql, params } = armarUpdateOrden(datos, id);
+     await client.query(numerarMarcadores(sql), params);
++    // Trazabilidad: quién registró el ingreso, el término o la entrega y quién cambió qué (en la misma transacción que el guardado)
++    if (antes.length) {
++      for (const evento of eventosDeOrden(antes[0], nuevosDesdeCampos(CAMPOS, datos))) {
++        await registrarHistorial(client, { entidad: "orden_trabajo", entidadId: Number(id), referencia: antes[0].numero_orden, accion: evento.accion, req, cambios: evento.cambios });
++      }
++    }
+ 
+     await client.query("COMMIT");
+     res.json({ msg: "Orden actualizada" });
+@@ -136,7 +148,11 @@ router.put("/:id", authMiddleware, async (req, res) => {
+ 
+ router.delete("/:id", authMiddleware, async (req, res) => {
+   try {
++    const antes = (await pool.query("SELECT numero_orden, cliente, equipo FROM ordenes_trabajo WHERE id = $1", [req.params.id])).rows;
+     await pool.query("DELETE FROM ordenes_trabajo WHERE id = $1", [req.params.id]);
++    if (antes.length) {
++      await registrarSinFallar(pool, { entidad: "orden_trabajo", entidadId: Number(req.params.id), referencia: antes[0].numero_orden, accion: "eliminar", req, cambios: datosDe([["cliente", antes[0].cliente], ["equipo", antes[0].equipo]], true) });
++    }
+     res.json({ msg: "Orden eliminada" });
+   } catch (err) {
+     console.error(err);
+diff --git a/backend/routes/ordenesCompra.js b/backend/routes/ordenesCompra.js
+index cbf7848..ec3e2af 100644
+--- a/backend/routes/ordenesCompra.js
++++ b/backend/routes/ordenesCompra.js
+@@ -6,6 +6,8 @@ import { crearRutasDocumento } from "./documentoComercial.js";
+ // documentoComercial.js; aquí solo va lo propio de la OC. El «cliente» es el proveedor (siempre una empresa).
+ // Listado: ?pagina=&limite=&folio=&cliente=&estado=&orden_id= (límite máximo 100). El primer folio es el 1073 (siguiente a la última OC del sistema antiguo).
+ export default crearRutasDocumento({
++  entidad: "orden_compra",
++  nombreDoc: "OC",
+   tabla: "ordenes_compra",
+   tablaItems: "ordenes_compra_items",
+   fkItems: "orden_compra_id",
+diff --git a/backend/server.js b/backend/server.js
+index d14be6e..b5cdaf5 100644
+--- a/backend/server.js
++++ b/backend/server.js
+@@ -16,6 +16,7 @@ import ordenesCompraRoutes from "./routes/ordenesCompra.js";
+ import informesRoutes from "./routes/informes.js";
+ import adjuntosRoutes from "./routes/adjuntos.js";
+ import apuntesRoutes from "./routes/apuntes.js";
++import historialRoutes from "./routes/historial.js";
+ 
+ dotenv.config();
+ 
+@@ -66,6 +67,7 @@ app.use("/api/ordenes-compra", ordenesCompraRoutes);
+ app.use("/api/informes", informesRoutes);
+ app.use("/api/adjuntos", adjuntosRoutes);
+ app.use("/api/apuntes", apuntesRoutes);
++app.use("/api/historial", historialRoutes);
+ 
+ // En la nube el frontend está en Vercel: si no hay carpeta dist, responde 404 en vez de un error en el log
+ app.get("*", (req, res) => {
+diff --git a/backend/utils/etiquetasHistorial.js b/backend/utils/etiquetasHistorial.js
+new file mode 100644
+index 0000000..3614979
+--- /dev/null
++++ b/backend/utils/etiquetasHistorial.js
+@@ -0,0 +1,40 @@
++// Nombres legibles de las columnas y formato de sus valores para el historial (trazabilidad). Mismo archivo en `main` y `deploy/cloud`.
++
++const ETIQUETAS = {
++  fecha: "Fecha", es_garantia: "Garantía", fecha_ingreso: "Ingreso", fecha_ingreso_check: "Ingreso (casilla)", fecha_termino: "Término",
++  fecha_termino_check: "Término (casilla)", fecha_entrega: "Entrega", fecha_entrega_check: "Entrega (casilla)", fecha_compra: "Compra",
++  fecha_compra_check: "Compra (casilla)", cliente: "Cliente", razon_social: "Razón social", direccion: "Dirección", ciudad: "Ciudad", comuna: "Comuna",
++  rut: "RUT", contacto: "Contacto", fono_contacto: "Fono contacto", email_contacto: "Email contacto", cargo_contacto: "Cargo contacto",
++  fono_principal: "Fono principal", telefono: "Teléfono", email: "Email", tecnico_asignado: "Técnico asignado", equipo: "Equipo", modelo: "Modelo",
++  marca: "Marca", serie: "Serie", contador_pag_out: "Contador de páginas", contador_paginas: "Contador de páginas", nivel_tinta: "Nivel de tinta",
++  averia: "Falla", falla: "Falla reportada", actividad: "Informe técnico", observaciones: "Observaciones", info_interna: "Información interna",
++  guia: "Guía", factura: "Factura", cliente_tipo: "Tipo de cliente", tipo: "Tipo", fecha_emision: "Emisión", fecha_valido_hasta: "Válido hasta",
++  condicion: "Condición", glosa: "Glosa", estado: "Estado", tipo_compra: "Tipo de compra", moneda: "Moneda", centro_costo: "Centro de costo",
++  atencion: "Atención", conclusion: "Conclusión", ejecutivo: "Ejecutivo", ejecutivo_fono: "Fono ejecutivo", ejecutivo_email: "Email ejecutivo",
++  neto: "Neto", iva: "IVA", iva_porcentaje: "IVA %", total: "Total", nombre: "Nombre", usuario: "Usuario", rol: "Rol", activo: "Activo", giro: "Giro",
++  cargo: "Cargo", fono: "Fono", orden_numero: "N° de OT", numero_orden: "N° de OT", codigo: "Código",
++};
++
++// Columnas técnicas que no aportan al historial (JSON internos, claves de vínculo, contraseñas)
++const OMITIDAS = new Set(["contactos_extra", "direcciones_extra", "cliente_id", "equipo_id", "contacto_id", "direccion_id", "orden_id", "password", "adjunto"]);
++export const omitida = (columna) => OMITIDAS.has(columna);
++
++export function etiqueta(columna) {
++  if (ETIQUETAS[columna]) return ETIQUETAS[columna];
++  const insumo = /^insumo(\d+)$/.exec(columna);
++  if (insumo) return `Insumo ${insumo[1]}`;
++  const texto = String(columna).replace(/_/g, " ");
++  return texto.charAt(0).toUpperCase() + texto.slice(1);
++}
++
++const MAX_VALOR = 500;
++const esCasilla = (columna) => columna.endsWith("_check") || columna === "es_garantia" || columna === "activo";
++
++// Valor tal como se muestra: vacío, Sí/No para las casillas, fecha DD/MM/AAAA y el resto recortado
++export function valorLegible(columna, texto) {
++  if (texto === "" || texto == null) return "(vacío)";
++  if (esCasilla(columna) && (texto === "1" || texto === "0")) return texto === "1" ? "Sí" : "No";
++  const fecha = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
++  if (fecha) return `${fecha[3]}/${fecha[2]}/${fecha[1]}`;
++  return texto.length > MAX_VALOR ? `${texto.slice(0, MAX_VALOR)}…` : texto;
++}
+diff --git a/backend/utils/filtrosHistorial.js b/backend/utils/filtrosHistorial.js
+new file mode 100644
+index 0000000..f7c375a
+--- /dev/null
++++ b/backend/utils/filtrosHistorial.js
+@@ -0,0 +1,30 @@
++// Filtros del listado global del historial (pantalla «Trazabilidad», solo administradores): se resuelven en el servidor. Mismo archivo en `main`
++// (MySQL) y `deploy/cloud` (PostgreSQL): usa marcadores "?" y `numerarMarcadores` (de filtrosOrdenes.js) los vuelve $1, $2… solo en PostgreSQL.
++import { comoLike } from "./filtrosOrdenes.js";
++
++// Módulos y acciones que existen en el historial (la ficha y el listado solo aceptan estos valores)
++export const ENTIDADES = ["orden_trabajo", "cotizacion", "orden_compra", "informe", "cliente", "contacto", "direccion", "equipo", "usuario_sistema"];
++export const ACCIONES = ["crear", "modificar", "ingreso", "termino", "entrega", "eliminar", "adjuntar", "quitar_adjunto", "vincular", "desvincular"];
++
++const FECHA = /^\d{4}-\d{2}-\d{2}$/;
++const diaSiguiente = (iso) => new Date(new Date(`${iso}T00:00:00Z`).getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
++
++// ?usuario= (login o nombre contiene el texto), ?q= (el registro, p. ej. «OT-2026-02800», contiene el texto), ?entidad=, ?accion=,
++// ?desde= y ?hasta= (AAAA-MM-DD, ambos días incluidos). Devuelve { where, params }.
++export function filtrosHistorial(query) {
++  const condiciones = [];
++  const params = [];
++
++  const usuario = String(query.usuario || "").trim();
++  if (usuario) { condiciones.push("(LOWER(usuario) LIKE LOWER(?) OR LOWER(nombre) LIKE LOWER(?))"); params.push(comoLike(usuario), comoLike(usuario)); }
++
++  const registro = String(query.q || "").trim();
++  if (registro) { condiciones.push("LOWER(referencia) LIKE LOWER(?)"); params.push(comoLike(registro)); }
++
++  if (ENTIDADES.includes(query.entidad)) { condiciones.push("entidad = ?"); params.push(query.entidad); }
++  if (ACCIONES.includes(query.accion)) { condiciones.push("accion = ?"); params.push(query.accion); }
++  if (FECHA.test(query.desde || "")) { condiciones.push("fecha >= ?"); params.push(query.desde); }
++  if (FECHA.test(query.hasta || "")) { condiciones.push("fecha < ?"); params.push(diaSiguiente(query.hasta)); }
++
++  return { where: condiciones.length ? `WHERE ${condiciones.join(" AND ")}` : "", params };
++}
+diff --git a/backend/utils/historial.js b/backend/utils/historial.js
+new file mode 100644
+index 0000000..0d3d8e6
+--- /dev/null
++++ b/backend/utils/historial.js
+@@ -0,0 +1,86 @@
++// Trazabilidad: guarda QUIÉN hizo QUÉ y CUÁNDO (tablas `historial` y `historial_cambios`). Mismo archivo en `main` (MySQL) y `deploy/cloud`
++// (PostgreSQL): usa "?" y `numerarMarcadores` (de filtrosOrdenes.js) los vuelve $1, $2… solo en PostgreSQL.
++// El usuario SIEMPRE sale del token (`req.user`): el cliente HTTP no puede registrar a nombre de otro.
++import { numerarMarcadores } from "./filtrosOrdenes.js";
++import { etiqueta, omitida, valorLegible } from "./etiquetasHistorial.js";
++
++const dos = (n) => String(n).padStart(2, "0");
++
++// Un valor de la base o del formulario como texto comparable: fechas AAAA-MM-DD, casillas 1/0, vacío y NULL iguales
++export function comoTexto(valor) {
++  if (valor == null) return "";
++  if (valor instanceof Date) return Number.isNaN(valor.getTime()) ? "" : `${valor.getFullYear()}-${dos(valor.getMonth() + 1)}-${dos(valor.getDate())}`;
++  if (typeof valor === "boolean") return valor ? "1" : "0";
++  return String(valor).trim();
++}
++
++// DECIMAL de la base ("19.00") y número del formulario (19) deben ser iguales; los enteros y los textos no se tocan
++const comparable = (texto) => (/^-?\d+\.\d+$/.test(texto) ? texto.replace(/\.?0+$/, "") : texto);
++export const sonIguales = (a, b) => comparable(comoTexto(a)) === comparable(comoTexto(b));
++
++// Valores que se van a guardar según una lista CAMPOS ([columna, clave del formulario, conversión]); lo que el formulario no manda queda fuera
++export const nuevosDesdeCampos = (campos, datos) =>
++  Object.fromEntries(campos.map(([columna, clave, convertir]) => [columna, datos[clave] === undefined ? undefined : convertir(datos[clave])]));
++
++// Compara la fila anterior con los valores nuevos ({ columna: valor }); devuelve solo lo que cambió, ya legible
++export function diferencias(antes, nuevos) {
++  const cambios = [];
++  for (const [columna, valor] of Object.entries(nuevos)) {
++    if (valor === undefined || omitida(columna) || sonIguales(antes[columna], valor)) continue;
++    cambios.push({ columna, campo: etiqueta(columna), anterior: valorLegible(columna, comoTexto(antes[columna])), nuevo: valorLegible(columna, comoTexto(valor)) });
++  }
++  return cambios;
++}
++
++// Cambios de una alta o una baja: los datos principales del registro, para reconocerlo después (en la baja ya no existe)
++export const datosDe = (pares, esBaja = false) => pares
++  .filter(([, valor]) => comoTexto(valor) !== "")
++  .map(([columna, valor]) => ({ campo: etiqueta(columna), anterior: esBaja ? valorLegible(columna, comoTexto(valor)) : "", nuevo: esBaja ? "" : valorLegible(columna, comoTexto(valor)) }));
++
++// mysql2 (pool y conexión) tiene execute(); pg no. numerarMarcadores ($1, $2…) es solo para PostgreSQL.
++const esMySQL = (db) => typeof db.execute === "function";
++const paraBase = (db, sql) => (esMySQL(db) ? sql : numerarMarcadores(sql));
++
++// Guarda un evento y sus cambios. `db` es la conexión de la transacción (si hay una) o el pool. Devuelve el id del evento.
++// accion: crear | modificar | ingreso | termino | entrega | eliminar | adjuntar | quitar_adjunto | vincular | desvincular | …
++export async function registrarHistorial(db, { entidad, entidadId, referencia, accion, req, cambios = [] }) {
++  const usuario = req.user?.usuario || "desconocido";
++  const nombre = req.user?.nombre || usuario;
++  const sql = "INSERT INTO historial (entidad, entidad_id, referencia, accion, usuario, nombre) VALUES (?, ?, ?, ?, ?, ?)";
++  const params = [entidad, entidadId ?? null, String(referencia || "").slice(0, 150), accion, usuario, nombre];
++  let id;
++  if (esMySQL(db)) {
++    const [resultado] = await db.query(sql, params);
++    id = resultado.insertId;
++  } else {
++    id = (await db.query(paraBase(db, `${sql} RETURNING id`), params)).rows[0].id;
++  }
++  if (cambios.length) {
++    const filas = cambios.map(() => "(?, ?, ?, ?)").join(", ");
++    const valores = cambios.flatMap((c) => [id, c.campo, c.anterior ?? "", c.nuevo ?? ""]);
++    await db.query(paraBase(db, `INSERT INTO historial_cambios (historial_id, campo, anterior, nuevo) VALUES ${filas}`), valores);
++  }
++  return id;
++}
++
++// Igual que registrarHistorial, pero para rutas sin transacción: si el registro falla se escribe en el log y la operación ya hecha no se deshace
++export async function registrarSinFallar(db, datos) {
++  try {
++    return await registrarHistorial(db, datos);
++  } catch (err) {
++    console.error("No se pudo registrar el historial:", err);
++    return null;
++  }
++}
++
++// Atajos para los mantenedores (rutas sin transacción): alta, baja y modificación de un registro. `pares` = [[columna, valor], …] con los datos
++// que identifican el registro; `antes` = la fila anterior y `nuevos` = { columna: valor } lo que se guarda; `extra` = cambios ya armados.
++const evento = (req, datos) => ({ ...datos, req, entidadId: Number(datos.entidadId) });
++export const registrarAlta = (db, req, { entidad, entidadId, referencia, pares }) =>
++  registrarSinFallar(db, evento(req, { entidad, entidadId, referencia, accion: "crear", cambios: datosDe(pares) }));
++export const registrarBaja = (db, req, { entidad, entidadId, referencia, pares }) =>
++  registrarSinFallar(db, evento(req, { entidad, entidadId, referencia, accion: "eliminar", cambios: datosDe(pares, true) }));
++export async function registrarModificacion(db, req, { entidad, entidadId, referencia, antes, nuevos, extra = [] }) {
++  const cambios = [...diferencias(antes, nuevos), ...extra];
++  if (cambios.length) await registrarSinFallar(db, evento(req, { entidad, entidadId, referencia, accion: "modificar", cambios }));
++}
+diff --git a/backend/utils/historialOrden.js b/backend/utils/historialOrden.js
+new file mode 100644
+index 0000000..465bc35
+--- /dev/null
++++ b/backend/utils/historialOrden.js
+@@ -0,0 +1,29 @@
++// Eventos del historial de una OT al guardarla: cada hito (ingreso, término, entrega) que se marca o cambia de fecha es SU PROPIO evento, para
++// poder ver quién la recibió, quién la terminó y quién la entregó; el resto de los cambios va junto en un evento «modificar».
++// Mismo archivo en `main` y `deploy/cloud`.
++import { diferencias, comoTexto } from "./historial.js";
++import { etiqueta, valorLegible } from "./etiquetasHistorial.js";
++
++const HITOS = [["ingreso", "fecha_ingreso"], ["termino", "fecha_termino"], ["entrega", "fecha_entrega"]];
++const estaMarcada = (v) => v === true || v === 1 || v === "1";
++
++// antes: fila actual de ordenes_trabajo; nuevos: { columna: valor } de lo que se guarda (nuevosDesdeCampos). Devuelve [{ accion, cambios }].
++export function eventosDeOrden(antes, nuevos) {
++  const porColumna = new Map(diferencias(antes, nuevos).map((c) => [c.columna, c]));
++  const eventos = [];
++  for (const [accion, columna] of HITOS) {
++    const casilla = `${columna}_check`;
++    const marcadaAntes = estaMarcada(antes[casilla]);
++    const marcadaAhora = nuevos[casilla] === undefined ? marcadaAntes : estaMarcada(nuevos[casilla]);
++    if (!marcadaAhora || (marcadaAntes && !porColumna.has(columna))) continue;
++    const fecha = nuevos[columna] === undefined ? antes[columna] : nuevos[columna];
++    eventos.push({
++      accion,
++      cambios: [{ campo: etiqueta(columna), anterior: marcadaAntes ? valorLegible(columna, comoTexto(antes[columna])) : "(sin registrar)", nuevo: valorLegible(columna, comoTexto(fecha)) }],
++    });
++    porColumna.delete(columna);
++    porColumna.delete(casilla);
++  }
++  if (porColumna.size) eventos.push({ accion: "modificar", cambios: [...porColumna.values()] });
++  return eventos;
++}
+diff --git a/frontend/src/App.jsx b/frontend/src/App.jsx
+index 974d1ab..d295348 100644
+--- a/frontend/src/App.jsx
++++ b/frontend/src/App.jsx
+@@ -11,6 +11,7 @@ import Informes from "./pages/Informes";
+ import Cotizaciones from "./pages/Cotizaciones";
+ import OrdenTrabajo from "./pages/OrdenTrabajo";
+ import OrdenCompra from "./pages/OrdenCompra";
++import Trazabilidad from "./pages/Trazabilidad";
+ 
+ function App() {
+   const [authenticated, setAuthenticated] = useState(false);
+@@ -105,6 +106,12 @@ function App() {
+             authenticated ? <OrdenCompra /> : <Navigate to="/login" />
+           } 
+         />
++        <Route
++          path="/trazabilidad"
++          element={
++            authenticated ? <Trazabilidad /> : <Navigate to="/login" />
++          }
++        />
+         <Route 
+           path="/home" 
+           element={
+diff --git a/frontend/src/components/clientes/ClienteFormulario.jsx b/frontend/src/components/clientes/ClienteFormulario.jsx
+index fd7e2ac..3c0e9ba 100644
+--- a/frontend/src/components/clientes/ClienteFormulario.jsx
++++ b/frontend/src/components/clientes/ClienteFormulario.jsx
+@@ -1,4 +1,5 @@
+ import { useState, useEffect, useRef } from "react";
++import HistorialFicha from "../comunes/HistorialFicha";
+ import { X } from "lucide-react";
+ import { toUpper, validarRUT, upperInput, normalizarRut, validarEmail } from "../../utils/helpers";
+ import api from "../../services/api";
+@@ -275,6 +276,7 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
+             {(!unaColumna || (esPersona && !soloCliente)) && <VinculosCliente tipo="direcciones" vinculados={direcciones} onChange={setDirecciones} clienteId={clienteEditando?.id} readOnly={readOnly} maximo={esPersona ? 1 : null} />}
+           </div>
+ 
++          <HistorialFicha entidad="cliente" id={clienteEditando?.id} refresco={guardando} />
+           <AccionesFicha clase="cf" readOnly={readOnly} guardando={guardando}
+             onCancelar={() => { resetFormulario(); onCancel(); }}
+             textoSeguir={modoRegistro ? null : "Guardar"} onSeguir={(e) => handleSubmit(e, true)}
+diff --git a/frontend/src/components/comunes/DocumentoFormulario.jsx b/frontend/src/components/comunes/DocumentoFormulario.jsx
+index e0daf88..4f83d15 100644
+--- a/frontend/src/components/comunes/DocumentoFormulario.jsx
++++ b/frontend/src/components/comunes/DocumentoFormulario.jsx
+@@ -2,16 +2,18 @@ import { X, Save, FileDown } from "lucide-react";
+ import OrdenFormCliente from "../ordenes/OrdenFormCliente";
+ import DocItems from "./DocItems";
+ import { capitalizarNombre } from "../../utils/helpers";
++import HistorialFicha from "./HistorialFicha";
+ 
+ // Formulario de un documento comercial (Cotización u Orden de Compra; nuevo, ver o editar). El cliente (o proveedor), el contacto y
+ // la dirección son los mismos componentes de la OT; `form` es lo que devuelve useDocumentoFormulario.
+ // - nombre: "Cotización" / "Orden de Compra" (título y botón Guardar); `articulo`: "Nueva" / "Nuevo".
+ // - badge: texto opcional junto al título (p. ej. «asociada a OT N° …»).
+ // - autor: { etiqueta, nombre } opcional; muestra en la cabecera, a la derecha, quien hizo el documento (como «Técnico: …» en la OT).
++// - entidad: tipo del registro en el historial (cotizacion, orden_compra, informe); muestra el apartado «Historial» al editar o ver.
+ // - clienteProps: props extra del bloque de cliente (la OC: soloEmpresa y etiqueta «Proveedor»).
+ // - children: lo que va bajo el cliente en la columna izquierda (Ejecutivo y condiciones); itemsProps: opciones de DocItems.
+ // - derecha: contenido propio de la columna derecha en lugar de los ítems (el Informe Técnico no tiene ítems ni montos).
+-function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = "", autor = null, clienteProps = {}, itemsProps = {}, derecha = null, children }) {
++function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = "", autor = null, entidad = null, clienteProps = {}, itemsProps = {}, derecha = null, children }) {
+   const {
+     documento, setDocumento, soloLectura, editingId, guardando,
+     clienteSeleccionado, setClienteSeleccionado, clienteInactivo,
+@@ -63,6 +65,8 @@ function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge =
+             </div>
+           </div>
+ 
++          {entidad && <HistorialFicha entidad={entidad} id={editingId} refresco={guardando} />}
++
+           <div className="of-sub">
+             <button type="button" className="of-btn-c" onClick={cerrarFormulario}>
+               <X size={16} /> {soloLectura ? "Cerrar" : "Cancelar"}
+diff --git a/frontend/src/components/comunes/HeaderModulo.jsx b/frontend/src/components/comunes/HeaderModulo.jsx
+index a077ae3..2601cae 100644
+--- a/frontend/src/components/comunes/HeaderModulo.jsx
++++ b/frontend/src/components/comunes/HeaderModulo.jsx
+@@ -1,13 +1,14 @@
+ import { useNavigate, useLocation } from "react-router-dom";
+ import { LogOut } from "lucide-react";
+ import { MENU_MODULOS } from "../../utils/menuModulos";
+-import { cerrarSesion } from "../../utils/helpers";
++import { cerrarSesion, esAdmin } from "../../utils/helpers";
+ 
+ // Encabezado de todas las pantallas de módulo: título con su icono y el menú del sistema (utils/menuModulos.js)
+ // sin el botón de la pantalla actual, más Cerrar Sesión. Reemplaza a los siete Header* que había, todos iguales.
+ function HeaderModulo({ titulo, Icono, onLogout = cerrarSesion }) {
+   const navigate = useNavigate();
+   const { pathname } = useLocation();
++  const verSoloAdmin = esAdmin();
+ 
+   return (
+     <div className="header" style={{ background: "var(--gradient)", padding: "20px 32px", flexDirection: "row", alignItems: "center", gap: "16px" }}>
+@@ -15,7 +16,7 @@ function HeaderModulo({ titulo, Icono, onLogout = cerrarSesion }) {
+         <h1 style={{ color: "white" }}><Icono size={28} /> {titulo}</h1>
+       </div>
+       <div className="nav-buttons" style={{ gap: "10px" }}>
+-        {MENU_MODULOS.filter((item) => item.path !== pathname).map(({ label, path, Icono: IconoItem, color }) => (
++        {MENU_MODULOS.filter((item) => item.path !== pathname && (!item.soloAdmin || verSoloAdmin)).map(({ label, path, Icono: IconoItem, color }) => (
+           <button key={path} onClick={() => navigate(path)} className="logout-btn" style={{ background: color, color: "white" }}>
+             <IconoItem size={18} />
+             <span className="btn-label">{label}</span>
+diff --git a/frontend/src/components/comunes/HistorialFicha.jsx b/frontend/src/components/comunes/HistorialFicha.jsx
+new file mode 100644
+index 0000000..289cea9
+--- /dev/null
++++ b/frontend/src/components/comunes/HistorialFicha.jsx
+@@ -0,0 +1,62 @@
++import { useState } from "react";
++import { ChevronDown, ChevronUp, History } from "lucide-react";
++import useHistorial from "../../hooks/useHistorial";
++import { textoAccion, colorAccion, fechaEvento, quien, textoCambio, resumenHistorial } from "../../utils/historialFormato";
++import "../../styles/historial.css";
++
++// Apartado «Historial» de una ficha (OT, cotización, orden de compra, informe…): plegado y de solo lectura, como «Adjuntos». La cabecera
++// muestra siempre el resumen «quién hizo qué» (Creó, Ingreso, Término, Entrega, Última modificación) y, al abrirlo, la línea de tiempo con
++// cada cambio («Campo: anterior → nuevo»). `entidad` e `id` identifican el registro; `refresco` vuelve a pedirlo (p. ej. tras guardar).
++// Sin id (registro nuevo) no se muestra.
++export default function HistorialFicha({ entidad, id, refresco }) {
++  const [abierto, setAbierto] = useState(false);
++  const { eventos, cargando, error } = useHistorial(entidad, id, refresco);
++  if (!id) return null;
++  const resumen = resumenHistorial(eventos);
++
++  return (
++    <div className="hist-apartado">
++      <button type="button" className="hist-cab" onClick={() => setAbierto(!abierto)} aria-expanded={abierto}>
++        {abierto ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
++        <History size={14} />
++        <span className="hist-titulo">Historial</span>
++        <span className="hist-resumen">
++          {error ? "· No se pudo cargar (reinicia el servidor si acabas de actualizar)"
++            : cargando && eventos.length === 0 ? "· Cargando…"
++            : resumen.length === 0 ? "· Sin registro anterior"
++            : resumen.map((r) => <span key={r.clave} className="hist-dato">{r.etiqueta}: <b>{r.nombre}</b></span>)}
++        </span>
++      </button>
++
++      {abierto && (
++        <ul className="hist-lista">
++          {eventos.length === 0 && <li className="hist-vacio">Este registro es anterior a la trazabilidad: no hay eventos guardados.</li>}
++          {eventos.map((evento) => (
++            <li key={evento.id} className="hist-evento">
++              <div className="hist-evento-cab">
++                <span className="hist-punto" style={{ background: colorAccion(evento.accion) }} />
++                <span className="hist-fecha">{fechaEvento(evento.fecha)}</span>
++                <b>{quien(evento)}</b>
++                <span className="hist-usuario">({evento.usuario})</span>
++                <span className="hist-accion" style={{ color: colorAccion(evento.accion) }}>{textoAccion(evento.accion)}</span>
++              </div>
++              {evento.cambios.length > 0 && (
++                <ul className="hist-cambios">
++                  {evento.cambios.map((cambio, i) => {
++                    const c = textoCambio(evento, cambio);
++                    return (
++                      <li key={i}>
++                        <span className="hist-campo">{c.campo}:</span>{" "}
++                        {c.valor !== undefined ? c.valor : <><span className="hist-antes">{c.anterior}</span> → <span className="hist-nuevo">{c.nuevo}</span></>}
++                      </li>
++                    );
++                  })}
++                </ul>
++              )}
++            </li>
++          ))}
++        </ul>
++      )}
++    </div>
++  );
++}
+diff --git a/frontend/src/components/contactos/ContactoFormulario.jsx b/frontend/src/components/contactos/ContactoFormulario.jsx
+index 4d9be42..c9ffb99 100644
+--- a/frontend/src/components/contactos/ContactoFormulario.jsx
++++ b/frontend/src/components/contactos/ContactoFormulario.jsx
+@@ -1,4 +1,5 @@
+ import { useState, useEffect } from "react";
++import HistorialFicha from "../comunes/HistorialFicha";
+ import { Contact, X } from "lucide-react";
+ import { toUpper, upperInput, validarEmail } from "../../utils/helpers";
+ import useGuardar from "../../hooks/useGuardar";
+@@ -76,6 +77,7 @@ function ContactoFormulario({ contactoEditando, onCancel, onSave, readOnly = fal
+               </div>
+             </div>
+           </div>
++          <HistorialFicha entidad="contacto" id={contactoEditando?.id} refresco={guardando} />
+           <AccionesFicha clase="ef" readOnly={readOnly} guardando={guardando} onCancelar={onCancel}
+             textoSeguir={contactoEditando ? "Guardar" : null} onSeguir={(e) => handleSubmit(e, true)}
+             textoGuardar="Guardar y salir" />
+diff --git a/frontend/src/components/cotizaciones/CotizacionFormulario.jsx b/frontend/src/components/cotizaciones/CotizacionFormulario.jsx
+index 836c716..56dbf0a 100644
+--- a/frontend/src/components/cotizaciones/CotizacionFormulario.jsx
++++ b/frontend/src/components/cotizaciones/CotizacionFormulario.jsx
+@@ -10,7 +10,7 @@ function CotizacionFormulario({ form, onPDF }) {
+     : "";
+ 
+   return (
+-    <DocumentoFormulario form={form} onPDF={onPDF} nombre="Cotización" articulo="Nueva" badge={badge}>
++    <DocumentoFormulario form={form} onPDF={onPDF} nombre="Cotización" articulo="Nueva" entidad="cotizacion" badge={badge}>
+       <CotizacionFormEjecutivo cotizacion={cotizacion} setCotizacion={setCotizacion} soloLectura={soloLectura} />
+     </DocumentoFormulario>
+   );
+diff --git a/frontend/src/components/direcciones/DireccionFormulario.jsx b/frontend/src/components/direcciones/DireccionFormulario.jsx
+index 33aaf87..a300c02 100644
+--- a/frontend/src/components/direcciones/DireccionFormulario.jsx
++++ b/frontend/src/components/direcciones/DireccionFormulario.jsx
+@@ -1,4 +1,5 @@
+ import { useState, useEffect } from "react";
++import HistorialFicha from "../comunes/HistorialFicha";
+ import { MapPin, X } from "lucide-react";
+ import { toUpper, upperInput } from "../../utils/helpers";
+ import useGuardar from "../../hooks/useGuardar";
+@@ -63,6 +64,7 @@ function DireccionFormulario({ direccionEditando, onCancel, onSave, readOnly = f
+               </div>
+             </div>
+           </div>
++          <HistorialFicha entidad="direccion" id={direccionEditando?.id} refresco={guardando} />
+           <AccionesFicha clase="ef" readOnly={readOnly} guardando={guardando} onCancelar={onCancel}
+             textoSeguir={direccionEditando ? "Guardar" : null} onSeguir={(e) => handleSubmit(e, true)}
+             textoGuardar="Guardar y salir" />
+diff --git a/frontend/src/components/equipos/EquipoFormulario.jsx b/frontend/src/components/equipos/EquipoFormulario.jsx
+index 5b559f2..11c1206 100644
+--- a/frontend/src/components/equipos/EquipoFormulario.jsx
++++ b/frontend/src/components/equipos/EquipoFormulario.jsx
+@@ -1,4 +1,5 @@
+ import { useState, useEffect, useRef } from "react";
++import HistorialFicha from "../comunes/HistorialFicha";
+ import { Package, Save, X } from "lucide-react";
+ import { toUpper, upperInput } from "../../utils/helpers";
+ 
+@@ -74,6 +75,7 @@ function EquipoFormulario({ equipoEditando, onCancel, onSave, readOnly = false }
+                 </div>
+               </div>
+             </div>
++            <HistorialFicha entidad="equipo" id={equipoEditando?.id} refresco={guardando} />
+             <div className="ef-sub">
+               {readOnly ? (
+                 <button type="button" className="ef-btn-c" onClick={onCancel}><X size={18} /> Cerrar</button>
+diff --git a/frontend/src/components/inicio/PanelDia.jsx b/frontend/src/components/inicio/PanelDia.jsx
+index efa950b..aa560fe 100644
+--- a/frontend/src/components/inicio/PanelDia.jsx
++++ b/frontend/src/components/inicio/PanelDia.jsx
+@@ -64,7 +64,7 @@ export default function PanelDia({ iso, notas = [], onGuardar, onMarcar, onElimi
+           className="cal-textarea"
+           rows={2}
+           maxLength={MAX_DETALLE}
+-          placeholder="Detalle"
++          placeholder="Detalle (opcional)"
+           aria-label="Detalle"
+           value={form.texto}
+           onChange={(e) => cambiar("texto", upperInput(e))}
+diff --git a/frontend/src/components/trazabilidad/TrazabilidadAcciones.jsx b/frontend/src/components/trazabilidad/TrazabilidadAcciones.jsx
+new file mode 100644
+index 0000000..ff3f99d
+--- /dev/null
++++ b/frontend/src/components/trazabilidad/TrazabilidadAcciones.jsx
+@@ -0,0 +1,27 @@
++import useMenuFlotante from "../../hooks/useMenuFlotante";
++import { MoreHorizontal, Eye } from "lucide-react";
++import { destinoRegistro } from "../../utils/historialFormato";
++
++// Menú «Acciones» de una fila de la Trazabilidad: el mismo de los demás listados (hook useMenuFlotante) con la única acción que hay, Ver.
++// Los registros eliminados y las cuentas de usuario no se abren, así que su fila no lleva menú.
++function TrazabilidadAcciones({ evento, onVer }) {
++  const { abierto, setAbierto, pos, btnRef, menuRef, toggle } = useMenuFlotante();
++  if (!destinoRegistro(evento)) return null;
++
++  return (
++    <div className="acciones-menu" style={{ position: "relative" }}>
++      <button type="button" ref={btnRef} className="acciones-menu-btn" onClick={toggle} aria-label="Acciones">
++        <MoreHorizontal size={16} />
++      </button>
++      {abierto && (
++        <div className="acciones-dropdown" ref={menuRef} style={{ position: "fixed", top: pos.top, left: pos.left }}>
++          <button className="acciones-item ver" onClick={() => { setAbierto(false); onVer(evento); }}>
++            <Eye size={14} /> Ver
++          </button>
++        </div>
++      )}
++    </div>
++  );
++}
++
++export default TrazabilidadAcciones;
+diff --git a/frontend/src/components/trazabilidad/TrazabilidadFiltros.jsx b/frontend/src/components/trazabilidad/TrazabilidadFiltros.jsx
+new file mode 100644
+index 0000000..c985cc5
+--- /dev/null
++++ b/frontend/src/components/trazabilidad/TrazabilidadFiltros.jsx
+@@ -0,0 +1,55 @@
++import { RotateCcw } from "lucide-react";
++import Pagination from "../Pagination";
++import "../../styles/filtros.css";
++import { OPCIONES_MODULO, OPCIONES_ACCION } from "../../utils/historialFormato";
++
++// Barra de filtros de la Trazabilidad: es la misma de la lista de Órdenes de Trabajo (mismas clases y misma disposición: nombre sobre
++// cada campo, texto + listas + fechas, Limpiar y la paginación en la misma fila). `t` es lo que devuelve useTrazabilidadListado.
++function TrazabilidadFiltros({ t }) {
++  return (
++    <div className="table-header">
++      <div className="table-header-actions">
++        <div className="filtro-fila-selects">
++          <div className="filtro-grupo-select">
++            <label>Usuario</label>
++            <input type="text" value={t.usuario} onChange={(e) => t.setUsuario(e.target.value)} className="filtro-garantia-select" />
++          </div>
++          <div className="filtro-grupo-select">
++            <label>Registro</label>
++            <input type="text" value={t.registro} onChange={(e) => t.setRegistro(e.target.value)} className="filtro-garantia-select" />
++          </div>
++          <div className="filtro-grupo-select">
++            <label>Módulo</label>
++            <select value={t.entidad} onChange={(e) => t.setEntidad(e.target.value)} className="filtro-garantia-select">
++              <option value="">Todos</option>
++              {OPCIONES_MODULO.map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
++            </select>
++          </div>
++          <div className="filtro-grupo-select">
++            <label>Acción</label>
++            <select value={t.accion} onChange={(e) => t.setAccion(e.target.value)} className="filtro-garantia-select">
++              <option value="">Todas</option>
++              {OPCIONES_ACCION.map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
++            </select>
++          </div>
++          <div className="filtro-fechas-group">
++            <div className="filtro-grupo-select">
++              <label>Desde</label>
++              <input type="date" value={t.desde} onChange={(e) => t.setDesde(e.target.value)} className="filtro-fecha-input" />
++            </div>
++            <div className="filtro-grupo-select">
++              <label>Hasta</label>
++              <input type="date" value={t.hasta} onChange={(e) => t.setHasta(e.target.value)} className="filtro-fecha-input" />
++            </div>
++          </div>
++          <button onClick={t.limpiarFiltros} className="btn-limpiar" title="Limpiar filtros">
++            <RotateCcw size={14} /> Limpiar
++          </button>
++          <Pagination enLinea currentPage={t.paginaActual} totalPages={t.totalPaginas} onPageChange={t.setPaginaActual} />
++        </div>
++      </div>
++    </div>
++  );
++}
++
++export default TrazabilidadFiltros;
+diff --git a/frontend/src/components/trazabilidad/TrazabilidadTabla.jsx b/frontend/src/components/trazabilidad/TrazabilidadTabla.jsx
+new file mode 100644
+index 0000000..7746c23
+--- /dev/null
++++ b/frontend/src/components/trazabilidad/TrazabilidadTabla.jsx
+@@ -0,0 +1,80 @@
++import TrazabilidadAcciones from "./TrazabilidadAcciones";
++import { MODULOS, textoAccion, fechaEvento, quien, textoCambio } from "../../utils/historialFormato";
++
++const MAX_LINEAS = 3;
++
++// Los cambios de un evento como líneas de texto «Campo: anterior → nuevo» (o el dato, en altas y bajas), con la letra normal de la tabla.
++// Las líneas que sobran quedan en el tooltip.
++function lineasDeCambios(evento) {
++  return evento.cambios.map((cambio) => {
++    const c = textoCambio(evento, cambio);
++    return `${c.campo}: ${c.valor !== undefined ? c.valor : `${c.anterior} → ${c.nuevo}`}`;
++  });
++}
++
++function Cambios({ evento }) {
++  const lineas = lineasDeCambios(evento);
++  if (lineas.length === 0) return "-";
++  return (
++    <span title={lineas.join("\n")} style={{ display: "block", whiteSpace: "normal", overflowWrap: "anywhere" }}>
++      {lineas.slice(0, MAX_LINEAS).map((linea, i) => <div key={i}>{linea}</div>)}
++      {lineas.length > MAX_LINEAS && <div>+{lineas.length - MAX_LINEAS} más</div>}
++    </span>
++  );
++}
++
++// Tabla de escritorio y tarjetas de celular: el mismo patrón de la lista de OT (table-wrapper / cards-table / data-card)
++function TrazabilidadTabla({ eventos, onVer }) {
++  return (
++    <>
++      <div className="table-wrapper">
++        <table>
++          <thead>
++            <tr>
++              <th>Fecha</th>
++              <th>Usuario</th>
++              <th>Módulo</th>
++              <th>Acción</th>
++              <th>Registro</th>
++              <th>Cambios</th>
++              <th>Acciones</th>
++            </tr>
++          </thead>
++          <tbody>
++            {eventos.map((e) => (
++              <tr key={e.id}>
++                <td data-label="Fecha">{fechaEvento(e.fecha)}</td>
++                <td data-label="Usuario">{quien(e)}</td>
++                <td data-label="Módulo">{MODULOS[e.entidad] || e.entidad}</td>
++                <td data-label="Acción">{textoAccion(e.accion)}</td>
++                <td data-label="Registro">{e.referencia}</td>
++                <td data-label="Cambios"><Cambios evento={e} /></td>
++                <td data-label="Acciones"><TrazabilidadAcciones evento={e} onVer={onVer} /></td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++
++      <div className="cards-table">
++        {eventos.map((e) => (
++          <div key={e.id} className="data-card">
++            <div className="data-card-header">
++              <strong>{quien(e)}</strong>
++            </div>
++            <div className="data-card-row"><span className="label">Fecha</span><span className="value">{fechaEvento(e.fecha)}</span></div>
++            <div className="data-card-row"><span className="label">Módulo</span><span className="value">{MODULOS[e.entidad] || e.entidad}</span></div>
++            <div className="data-card-row"><span className="label">Acción</span><span className="value">{textoAccion(e.accion)}</span></div>
++            <div className="data-card-row"><span className="label">Registro</span><span className="value">{e.referencia}</span></div>
++            <div className="data-card-row"><span className="label">Cambios</span><span className="value"><Cambios evento={e} /></span></div>
++            <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "12px" }}>
++              <TrazabilidadAcciones evento={e} onVer={onVer} />
++            </div>
++          </div>
++        ))}
++      </div>
++    </>
++  );
++}
++
++export default TrazabilidadTabla;
+diff --git a/frontend/src/components/usuarios/UsuarioFormulario.jsx b/frontend/src/components/usuarios/UsuarioFormulario.jsx
+index 6902251..de57d3d 100644
+--- a/frontend/src/components/usuarios/UsuarioFormulario.jsx
++++ b/frontend/src/components/usuarios/UsuarioFormulario.jsx
+@@ -1,4 +1,5 @@
+ import { useState } from "react";
++import HistorialFicha from "../comunes/HistorialFicha";
+ import { Plus, Save, X } from "lucide-react";
+ import { validarEmail } from "../../utils/helpers";
+ 
+@@ -93,6 +94,7 @@ function UsuarioFormulario({ usuarioEditando, onSave, onCancel }) {
+                 </div>
+               )}
+             </div>
++            <HistorialFicha entidad="usuario_sistema" id={usuarioEditando?.id} />
+             <div className="uf-sub">
+               <button type="button" className="uf-btn-c" onClick={onCancel}><X size={16} /> Cancelar</button>
+               <button type="submit" className="uf-btn-p"><Save size={16} /> {usuarioEditando ? "Actualizar" : "Crear Usuario"}</button>
+diff --git a/frontend/src/hooks/useCotizacionDesdeNavegacion.js b/frontend/src/hooks/useCotizacionDesdeNavegacion.js
+index 297eea2..5bccacf 100644
+--- a/frontend/src/hooks/useCotizacionDesdeNavegacion.js
++++ b/frontend/src/hooks/useCotizacionDesdeNavegacion.js
+@@ -4,13 +4,14 @@ import { formularioDesdeOrden, formularioDesdeCliente } from "../utils/cotizacio
+ 
+ // Abre el formulario de Cotizaciones con lo que llega por navigate('/cotizaciones', { state }):
+ // - { cotizacionId, cotizacionSoloLectura, volverOrdenId, volverOrdenSoloLectura }: una cotización puntual
+-//   desde el chip "Cotizaciones Asociadas" de una OT (Ver → solo lectura, Editar → editable).
++//   desde el chip "Cotizaciones Asociadas" de una OT (Ver → solo lectura, Editar → editable). `volverA` ({ ruta, state }): se abrió desde el calendario
++//   del inicio o desde la Trazabilidad y Cerrar vuelve ahí.
+ // - { orden }: cotización nueva desde el menú de una OT; queda asociada a ella (orden_id).
+ // - { cliente }: cotización nueva desde Clientes; sin OT asociada.
+ // `form` es lo que devuelve useCotizacionFormulario.
+ export default function useCotizacionDesdeNavegacion(location, form) {
+   useEffect(() => {
+-    const { cotizacionId, cotizacionSoloLectura, volverOrdenId, volverOrdenSoloLectura, orden, cliente: clienteNav } = location.state || {};
++    const { cotizacionId, cotizacionSoloLectura, volverOrdenId, volverOrdenSoloLectura, volverA, orden, cliente: clienteNav } = location.state || {};
+     if (!cotizacionId && !orden && !clienteNav) return;
+     window.history.replaceState({}, document.title);
+ 
+@@ -20,6 +21,7 @@ export default function useCotizacionDesdeNavegacion(location, form) {
+         // cargarCotizacion deja origenOT en false; acá sí venimos de la OT, para que Cancelar vuelva a ella.
+         form.setOrigenOT(true);
+         if (volverOrdenId) form.setOrdenOrigen({ id: volverOrdenId, soloLectura: !!volverOrdenSoloLectura });
++        if (volverA) form.setVolverA(volverA);   // abierta desde el calendario o la Trazabilidad: Cerrar vuelve ahí
+         return;
+       }
+       await form.cargarPerfil();
+diff --git a/frontend/src/hooks/useCotizacionFormulario.js b/frontend/src/hooks/useCotizacionFormulario.js
+index 45c4a76..0d48efe 100644
+--- a/frontend/src/hooks/useCotizacionFormulario.js
++++ b/frontend/src/hooks/useCotizacionFormulario.js
+@@ -6,7 +6,7 @@ import useOrigenOT from "./useOrigenOT";
+ // `navigate` y `alGuardar` los pone la pantalla: alGuardar(eraNueva) refresca el listado. Se devuelve con los nombres de la
+ // cotización (cotizacion, cargarCotizacion…) además de los comunes (documento, cargarDocumento…).
+ export default function useCotizacionFormulario({ navigate, alGuardar }) {
+-  const { origen, setOrigenOT, setOrdenOrigen } = useOrigenOT(navigate);
++  const { origen, setOrigenOT, setOrdenOrigen, setVolverA } = useOrigenOT(navigate);
+   const f = useDocumentoFormulario({
+     ruta: "/api/cotizaciones",
+     vacio: cotizacionVacia,
+@@ -24,7 +24,7 @@ export default function useCotizacionFormulario({ navigate, alGuardar }) {
+   });
+   return {
+     ...f,
+-    setOrigenOT, setOrdenOrigen,
++    setOrigenOT, setOrdenOrigen, setVolverA,
+     abrirConDatos: ({ desdeOT = false, ...resto }) => f.abrirConDatos({ ...resto, conOrigen: desdeOT }),
+     cotizacion: f.documento, setCotizacion: f.setDocumento,
+     nuevaCotizacion: f.nuevoDocumento, abrirNueva: f.abrirNuevo,
+diff --git a/frontend/src/hooks/useFichaDesdeNavegacion.js b/frontend/src/hooks/useFichaDesdeNavegacion.js
+new file mode 100644
+index 0000000..b1f1377
+--- /dev/null
++++ b/frontend/src/hooks/useFichaDesdeNavegacion.js
+@@ -0,0 +1,34 @@
++import { useEffect, useState } from "react";
++import { useLocation, useNavigate } from "react-router-dom";
++import api from "../services/api";
++
++// Abre una ficha de un mantenedor (Clientes, Contactos, Direcciones, Equipos) en modo Ver cuando llega desde otra pantalla por
++// navigate('/equipos', { state: { verId, volverA: { ruta, state } } }) (p. ej. desde la Trazabilidad). `recurso` es la ruta de la API
++// ("equipos") y `abrirVer(registro)` la función de la pantalla que abre la ficha en solo lectura. Si el registro ya no existe se avisa y se
++// vuelve a la pantalla de origen.
++// Devuelve `cerrarVista()`: si la ficha se abrió así, vuelve a donde se pidió y devuelve true; si no, devuelve false y la pantalla cierra como siempre.
++export default function useFichaDesdeNavegacion({ recurso, abrirVer }) {
++  const location = useLocation();
++  const navigate = useNavigate();
++  const [volverA, setVolverA] = useState(null);
++
++  const irA = (destino) => navigate(destino.ruta, destino.state ? { state: destino.state } : undefined);
++
++  useEffect(() => {
++    const { verId, volverA: vuelta } = location.state || {};
++    if (!verId) return;
++    window.history.replaceState({}, document.title);
++    api.get(`/api/${recurso}/${verId}`)
++      .then((res) => { setVolverA(vuelta || null); abrirVer(res.data); })
++      .catch(() => { alert("El registro ya no existe."); if (vuelta) irA(vuelta); });
++  }, []); // eslint-disable-line react-hooks/exhaustive-deps
++
++  const cerrarVista = () => {
++    if (!volverA) return false;
++    const destino = volverA;
++    setVolverA(null);
++    irA(destino);
++    return true;
++  };
++  return { cerrarVista };
++}
+diff --git a/frontend/src/hooks/useHistorial.js b/frontend/src/hooks/useHistorial.js
+new file mode 100644
+index 0000000..447b3f3
+--- /dev/null
++++ b/frontend/src/hooks/useHistorial.js
+@@ -0,0 +1,33 @@
++import { useState, useEffect, useCallback, useRef } from "react";
++import api from "../services/api";
++
++// Historial (trazabilidad) de un registro: GET /api/historial?entidad=&id=. Se pide sin caché (siempre fresco) y se vuelve a pedir cuando
++// cambia `refresco` (p. ej. cuando termina de guardarse la ficha). Una respuesta vieja nunca pisa a una más nueva.
++// Un servidor sin esta ruta responde con una página en vez de una lista: se trata como error y la ficha sigue funcionando.
++export default function useHistorial(entidad, id, refresco) {
++  const [eventos, setEventos] = useState([]);
++  const [cargando, setCargando] = useState(false);
++  const [error, setError] = useState(false);
++  const secuencia = useRef(0);
++
++  const recargar = useCallback(async () => {
++    if (!id) { setEventos([]); return; }
++    const mia = ++secuencia.current;
++    setCargando(true);
++    try {
++      const res = await api.get(`/api/historial?entidad=${entidad}&id=${id}`);
++      if (mia !== secuencia.current) return;
++      if (!Array.isArray(res.data)) throw new Error("Respuesta no válida del servidor");
++      setEventos(res.data);
++      setError(false);
++    } catch {
++      if (mia === secuencia.current) setError(true);
++    } finally {
++      if (mia === secuencia.current) setCargando(false);
++    }
++  }, [entidad, id]);
++
++  useEffect(() => { recargar(); }, [recargar, refresco]);
++
++  return { eventos, cargando, error, recargar };
++}
+diff --git a/frontend/src/hooks/useInformeDesdeNavegacion.js b/frontend/src/hooks/useInformeDesdeNavegacion.js
+index a232e16..0c00d1a 100644
+--- a/frontend/src/hooks/useInformeDesdeNavegacion.js
++++ b/frontend/src/hooks/useInformeDesdeNavegacion.js
+@@ -6,10 +6,11 @@ import { formularioDesdeOrden } from "../utils/informeFormato";
+ // - { orden }: informe nuevo desde el menú de una OT; queda asociado a ella (orden_id) y lleva el cliente (empresa o persona) con su contacto
+ //   y dirección y los datos del equipo; al cerrar vuelve a la OT. Un informe solo se crea así: no hay «nuevo informe» suelto.
+ // - { informeId, informeSoloLectura, volverOrdenId, volverOrdenSoloLectura }: un informe puntual desde el chip «Informes Asociados» de una OT.
++//   Si además trae `volverA` ({ ruta, state }), se abrió desde la Trazabilidad y Cerrar vuelve ahí.
+ // `form` es lo que devuelve useDocumentoFormulario; los setters de origen salen de useOrigenOT.
+-export default function useInformeDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen }) {
++export default function useInformeDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen, setVolverA }) {
+   useEffect(() => {
+-    const { orden, informeId, informeSoloLectura, volverOrdenId, volverOrdenSoloLectura } = location.state || {};
++    const { orden, informeId, informeSoloLectura, volverOrdenId, volverOrdenSoloLectura, volverA } = location.state || {};
+     if (!orden && !informeId) return;
+     window.history.replaceState({}, document.title);
+ 
+@@ -19,6 +20,7 @@ export default function useInformeDesdeNavegacion(location, form, { setOrigenOT,
+         // cargarDocumento deja el origen apagado; acá sí venimos de la OT, para que Cancelar vuelva a ella.
+         setOrigenOT(true);
+         if (volverOrdenId) setOrdenOrigen({ id: volverOrdenId, soloLectura: !!volverOrdenSoloLectura });
++        if (volverA) setVolverA(volverA);   // abierto desde la Trazabilidad: Cerrar vuelve ahí
+         return;
+       }
+       await form.cargarPerfil();
+diff --git a/frontend/src/hooks/useOrdenCompraDesdeNavegacion.js b/frontend/src/hooks/useOrdenCompraDesdeNavegacion.js
+index add2afe..b6cb995 100644
+--- a/frontend/src/hooks/useOrdenCompraDesdeNavegacion.js
++++ b/frontend/src/hooks/useOrdenCompraDesdeNavegacion.js
+@@ -6,9 +6,9 @@ import { formularioDesdeOrden } from "../utils/ordenCompraFormato";
+ // - { orden }: orden de compra nueva desde el menú de una OT; queda asociada a ella (orden_id) y lleva el cliente de la OT como proveedor (con su contacto y dirección) y sus insumos; al cerrar vuelve a la OT.
+ // - { ordenCompraId, ordenCompraSoloLectura, volverOrdenId, volverOrdenSoloLectura }: una orden de compra puntual desde una OT.
+ // `form` es lo que devuelve useDocumentoFormulario; `origen` lo de useOrigenOT.
+-export default function useOrdenCompraDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen }) {
++export default function useOrdenCompraDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen, setVolverA }) {
+   useEffect(() => {
+-    const { orden, ordenCompraId, ordenCompraSoloLectura, volverOrdenId, volverOrdenSoloLectura } = location.state || {};
++    const { orden, ordenCompraId, ordenCompraSoloLectura, volverOrdenId, volverOrdenSoloLectura, volverA } = location.state || {};
+     if (!orden && !ordenCompraId) return;
+     window.history.replaceState({}, document.title);
+ 
+@@ -18,6 +18,7 @@ export default function useOrdenCompraDesdeNavegacion(location, form, { setOrige
+         // cargarDocumento deja el origen apagado; acá sí venimos de la OT, para que Cancelar vuelva a ella.
+         setOrigenOT(true);
+         if (volverOrdenId) setOrdenOrigen({ id: volverOrdenId, soloLectura: !!volverOrdenSoloLectura });
++        if (volverA) setVolverA(volverA);   // abierta desde el calendario o la Trazabilidad: Cerrar vuelve ahí
+         return;
+       }
+       await form.cargarPerfil();
+diff --git a/frontend/src/hooks/useOrdenDesdeNavegacion.js b/frontend/src/hooks/useOrdenDesdeNavegacion.js
+index b27bc57..15899a9 100644
+--- a/frontend/src/hooks/useOrdenDesdeNavegacion.js
++++ b/frontend/src/hooks/useOrdenDesdeNavegacion.js
+@@ -4,9 +4,10 @@ import { useEffect } from "react";
+ // - `orden`: una orden para editar (desde Clientes o Cotizaciones).
+ // - `verOrdenId`: volver a la OT desde la que se abrió una cotización asociada (chip "Cotizaciones
+ //   Asociadas" → Cancelar/Cerrar en la Cotización), en el mismo modo en que estaba: Ver o Editar.
++//   Si además trae `volverA` ({ ruta, state }), se abrió desde el calendario del inicio o desde la Trazabilidad y Cerrar vuelve ahí.
+ // - `cliente`: una OT nueva con los datos de ese cliente (botón "OT" de Clientes).
+ // Sin nada de eso, la página arranca en el listado.
+-export default function useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden }) {
++export default function useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden, setVolverA }) {
+   useEffect(() => {
+     const init = async () => {
+       const navState = window.history.state?.usr;
+@@ -18,7 +19,7 @@ export default function useOrdenDesdeNavegacion({ setMostrarFormulario, setEditi
+       // Solo procesar si hay datos de cliente, orden, o una orden puntual a reabrir
+       if (!navState || (!navState.cliente && !navState.orden && !navState.verOrdenId)) return;
+ 
+-      const { orden, cliente, verOrdenId, verOrdenSoloLectura } = navState;
++      const { orden, cliente, verOrdenId, verOrdenSoloLectura, volverA } = navState;
+ 
+       if (orden) {
+         editarOrden(orden);
+@@ -26,6 +27,7 @@ export default function useOrdenDesdeNavegacion({ setMostrarFormulario, setEditi
+       }
+ 
+       if (verOrdenId) {
++        if (volverA) setVolverA(volverA);   // abierta desde el calendario o la Trazabilidad: Cerrar vuelve ahí
+         if (verOrdenSoloLectura) verOrden({ id: verOrdenId });
+         else editarOrden({ id: verOrdenId });
+         window.history.replaceState({}, document.title);
+diff --git a/frontend/src/hooks/useOrigenOT.js b/frontend/src/hooks/useOrigenOT.js
+index 09afaee..3b95951 100644
+--- a/frontend/src/hooks/useOrigenOT.js
++++ b/frontend/src/hooks/useOrigenOT.js
+@@ -2,17 +2,21 @@ import { useState } from "react";
+ 
+ // "Por dónde entré al formulario" de un documento comercial: desde una OT (Cancelar o Guardar vuelven a ella) o desde el listado.
+ // Desde el chip "Cotizaciones Asociadas" de una OT puntual se reabre la OT en el mismo modo (Ver/Editar). Lo usan la Cotización y la
+-// Orden de Compra. Devuelve el `origen` que espera useDocumentoFormulario y los setters para quien abre el formulario.
++// Orden de Compra; también recuerda si se entró desde otra pantalla que pidió volver a ella (`volverA` = { ruta, state }: el calendario del
++// inicio con su día elegido o la Trazabilidad): Cerrar o Cancelar vuelven ahí. Devuelve el `origen` que espera useDocumentoFormulario y los setters para quien abre el formulario.
+ export default function useOrigenOT(navigate) {
+   const [origenOT, setOrigenOT] = useState(false);
+   const [ordenOrigen, setOrdenOrigen] = useState(null);
++  const [volverA, setVolverA] = useState(null);
+   const origen = {
+     activo: origenOT,
+     setActivo: setOrigenOT,
+-    limpiar: () => { setOrigenOT(false); setOrdenOrigen(null); },
+-    alCerrar: () => (origenOT
++    limpiar: () => { setOrigenOT(false); setOrdenOrigen(null); setVolverA(null); },
++    alCerrar: () => (volverA
++      ? () => navigate(volverA.ruta, volverA.state ? { state: volverA.state } : undefined)
++      : origenOT
+       ? () => navigate("/orden-trabajo", ordenOrigen ? { state: { verOrdenId: ordenOrigen.id, verOrdenSoloLectura: ordenOrigen.soloLectura } } : undefined)
+       : null)
+   };
+-  return { origen, setOrigenOT, setOrdenOrigen };
++  return { origen, setOrigenOT, setOrdenOrigen, setVolverA };
+ }
+diff --git a/frontend/src/hooks/useTrazabilidadListado.js b/frontend/src/hooks/useTrazabilidadListado.js
+new file mode 100644
+index 0000000..9c1e912
+--- /dev/null
++++ b/frontend/src/hooks/useTrazabilidadListado.js
+@@ -0,0 +1,36 @@
++import { useState, useEffect } from "react";
++import useListadoPaginado from "./useListadoPaginado";
++
++// Listado global de la Trazabilidad (solo administradores): los filtros y la paginación se resuelven en el servidor
++// (GET /api/historial/global?pagina=&limite=&usuario=&q=&entidad=&accion=&desde=&hasta=). Ver useListadoPaginado.
++// Los filtros se recuerdan mientras la pestaña esté abierta (sessionStorage), igual que la página: así, al abrir un documento con «Ver» y
++// cerrarlo, la Trazabilidad vuelve como estaba. Nada sensible se guarda: son solo los textos de los filtros.
++const CLAVE = "filtrosTrazabilidad";
++const VACIOS = { usuario: "", registro: "", entidad: "", accion: "", desde: "", hasta: "" };
++const leerGuardados = () => {
++  try { return { ...VACIOS, ...JSON.parse(sessionStorage.getItem(CLAVE) || "{}") }; } catch { return VACIOS; }
++};
++
++export default function useTrazabilidadListado() {
++  const [guardados] = useState(leerGuardados);
++  const [usuario, setUsuario] = useState(guardados.usuario);
++  const [registro, setRegistro] = useState(guardados.registro);
++  const [entidad, setEntidad] = useState(guardados.entidad);
++  const [accion, setAccion] = useState(guardados.accion);
++  const [desde, setDesde] = useState(guardados.desde);
++  const [hasta, setHasta] = useState(guardados.hasta);
++
++  useEffect(() => {
++    try { sessionStorage.setItem(CLAVE, JSON.stringify({ usuario, registro, entidad, accion, desde, hasta })); } catch { /* sin almacenamiento: no se recuerdan */ }
++  }, [usuario, registro, entidad, accion, desde, hasta]);
++
++  const { filas, total, ...resto } = useListadoPaginado({
++    url: "/api/historial/global", clave: "eventos", clavePagina: "pagTrazabilidad",
++    filtros: { usuario, q: registro, entidad, accion, desde, hasta }
++  });
++  return {
++    eventos: filas, totalEventos: total, ...resto,
++    usuario, setUsuario, registro, setRegistro, entidad, setEntidad, accion, setAccion, desde, setDesde, hasta, setHasta,
++    limpiarFiltros: () => { setUsuario(""); setRegistro(""); setEntidad(""); setAccion(""); setDesde(""); setHasta(""); }
++  };
++}
+diff --git a/frontend/src/pages/Clientes.jsx b/frontend/src/pages/Clientes.jsx
+index 5197b1b..69a7e3e 100644
+--- a/frontend/src/pages/Clientes.jsx
++++ b/frontend/src/pages/Clientes.jsx
+@@ -10,6 +10,7 @@ import { formatearRutInput } from "../utils/helpers";
+ import ClienteLista from "../components/clientes/ClienteLista";
+ import ClienteFormulario from "../components/clientes/ClienteFormulario";
+ import useClientesListado from "../hooks/useClientesListado";
++import useFichaDesdeNavegacion from "../hooks/useFichaDesdeNavegacion";
+ 
+ function Clientes() {
+   const navigate = useNavigate();
+@@ -78,6 +79,9 @@ function Clientes() {
+     }
+   };
+ 
++  // Fichas que llegan desde otra pantalla (la Trazabilidad): se abren en modo Ver y Cerrar vuelve ahí
++  const { cerrarVista } = useFichaDesdeNavegacion({ recurso: "clientes", abrirVer: verCliente });
++
+   if (mostrarFormulario) {
+     return (
+       <div className="container">
+@@ -85,6 +89,7 @@ function Clientes() {
+           clienteEditando={clienteEditando}
+           onSave={guardarCliente}
+           onCancel={() => {
++            if (cerrarVista()) return;
+             setClienteEditando(null);
+             setSoloLectura(false);
+             setMostrarFormulario(false);
+diff --git a/frontend/src/pages/Contactos.jsx b/frontend/src/pages/Contactos.jsx
+index a5c4bcd..af5f1ba 100644
+--- a/frontend/src/pages/Contactos.jsx
++++ b/frontend/src/pages/Contactos.jsx
+@@ -10,6 +10,7 @@ import ContactoFormulario from "../components/contactos/ContactoFormulario";
+ import ContactoTabla from "../components/contactos/ContactoTabla";
+ import ContactoCard from "../components/contactos/ContactoCard";
+ import useContactosListado from "../hooks/useContactosListado";
++import useFichaDesdeNavegacion from "../hooks/useFichaDesdeNavegacion";
+ 
+ function Contactos() {
+   const navigate = useNavigate();
+@@ -80,12 +81,16 @@ function Contactos() {
+     }
+   };
+ 
++  // Fichas que llegan desde otra pantalla (la Trazabilidad): se abren en modo Ver y Cerrar vuelve ahí
++  const { cerrarVista } = useFichaDesdeNavegacion({ recurso: "contactos", abrirVer: verContacto });
++
+   if (mostrarFormulario) {
+     return (
+       <div className="container">
+         <ContactoFormulario
+           contactoEditando={contactoEditando}
+           onCancel={() => {
++            if (cerrarVista()) return;
+             setMostrarFormulario(false);
+             setContactoEditando(null);
+             setSoloLectura(false);
+diff --git a/frontend/src/pages/Direcciones.jsx b/frontend/src/pages/Direcciones.jsx
+index 11e3711..dc952f2 100644
+--- a/frontend/src/pages/Direcciones.jsx
++++ b/frontend/src/pages/Direcciones.jsx
+@@ -10,6 +10,7 @@ import DireccionFormulario from "../components/direcciones/DireccionFormulario";
+ import DireccionTabla from "../components/direcciones/DireccionTabla";
+ import DireccionCard from "../components/direcciones/DireccionCard";
+ import useDireccionesListado from "../hooks/useDireccionesListado";
++import useFichaDesdeNavegacion from "../hooks/useFichaDesdeNavegacion";
+ 
+ function Direcciones() {
+   const navigate = useNavigate();
+@@ -80,12 +81,16 @@ function Direcciones() {
+     }
+   };
+ 
++  // Fichas que llegan desde otra pantalla (la Trazabilidad): se abren en modo Ver y Cerrar vuelve ahí
++  const { cerrarVista } = useFichaDesdeNavegacion({ recurso: "direcciones", abrirVer: verDireccion });
++
+   if (mostrarFormulario) {
+     return (
+       <div className="container">
+         <DireccionFormulario
+           direccionEditando={direccionEditando}
+           onCancel={() => {
++            if (cerrarVista()) return;
+             setMostrarFormulario(false);
+             setDireccionEditando(null);
+             setSoloLectura(false);
+diff --git a/frontend/src/pages/Equipos.jsx b/frontend/src/pages/Equipos.jsx
+index fe6a1f2..bf35e09 100644
+--- a/frontend/src/pages/Equipos.jsx
++++ b/frontend/src/pages/Equipos.jsx
+@@ -10,6 +10,7 @@ import EquipoFormulario from "../components/equipos/EquipoFormulario";
+ import EquipoTabla from "../components/equipos/EquipoTabla";
+ import EquipoCard from "../components/equipos/EquipoCard";
+ import useEquiposListado from "../hooks/useEquiposListado";
++import useFichaDesdeNavegacion from "../hooks/useFichaDesdeNavegacion";
+ 
+ function Equipos() {
+   const navigate = useNavigate();
+@@ -80,12 +81,16 @@ function Equipos() {
+     }
+   };
+ 
++  // Fichas que llegan desde otra pantalla (la Trazabilidad): se abren en modo Ver y Cerrar vuelve ahí
++  const { cerrarVista } = useFichaDesdeNavegacion({ recurso: "equipos", abrirVer: verEquipo });
++
+   if (mostrarFormulario) {
+     return (
+       <div className="container">
+       <EquipoFormulario
+         equipoEditando={equipoEditando}
+         onCancel={() => {
++            if (cerrarVista()) return;
+           setMostrarFormulario(false);
+           setEquipoEditando(null);
+           setSoloLectura(false);
+diff --git a/frontend/src/pages/Home.jsx b/frontend/src/pages/Home.jsx
+index ab7ce9d..ea12954 100644
+--- a/frontend/src/pages/Home.jsx
++++ b/frontend/src/pages/Home.jsx
+@@ -1,6 +1,6 @@
+ import { useNavigate } from "react-router-dom";
+-import { Package, Users, Contact, MapPin, UserCog, FileText, FileSpreadsheet, ClipboardList, Home as HomeIcon, LogOut, ShoppingCart } from "lucide-react";
+-import { cerrarSesion } from "../utils/helpers";
++import { Package, Users, Contact, MapPin, UserCog, FileText, FileSpreadsheet, ClipboardList, Home as HomeIcon, LogOut, ShoppingCart, History } from "lucide-react";
++import { cerrarSesion, esAdmin } from "../utils/helpers";
+ import CalendarioInicio from "../components/inicio/CalendarioInicio";
+ 
+ // Módulos de la pantalla de inicio: color del icono y color suave del círculo (mismos del menú superior)
+@@ -13,6 +13,7 @@ const menuItems = [
+   { title: "Informes Técnicos", icon: FileText, path: "/informes", desc: "Mantenedor de informes técnicos", color: "#EA580C", fondo: "#FFEDD5" },
+   { title: "Cotizaciones", icon: FileSpreadsheet, path: "/cotizaciones", desc: "Mantenedor de cotizaciones", color: "#DB2777", fondo: "#FCE7F3" },
+   { title: "Orden de Compra", icon: ShoppingCart, path: "/orden-compra", desc: "Gestión de órdenes de compra", color: "#1E40AF", fondo: "#E0F2FE" },
++  { title: "Trazabilidad", icon: History, path: "/trazabilidad", desc: "Quién hizo qué y cuándo", color: "#4F46E5", fondo: "#E0E7FF", soloAdmin: true },
+ ];
+ 
+ function Home() {
+@@ -38,7 +39,7 @@ function Home() {
+ 
+       <div className="home-layout">
+       <div className="home-grid">
+-        {menuItems.map((item) => (
++        {menuItems.filter((item) => !item.soloAdmin || esAdmin()).map((item) => (
+           <div
+             key={item.path}
+             onClick={() => navigate(item.path)}
+diff --git a/frontend/src/pages/Informes.jsx b/frontend/src/pages/Informes.jsx
+index 3ace025..52523c8 100644
+--- a/frontend/src/pages/Informes.jsx
++++ b/frontend/src/pages/Informes.jsx
+@@ -27,7 +27,7 @@ function Informes() {
+   const navigate = useNavigate();
+   const location = useLocation();
+   const listado = useInformesListado();
+-  const { origen, setOrigenOT, setOrdenOrigen } = useOrigenOT(navigate);
++  const { origen, setOrigenOT, setOrdenOrigen, setVolverA } = useOrigenOT(navigate);
+   const form = useDocumentoFormulario({
+     ruta: "/api/informes",
+     vacio: informeVacio,
+@@ -46,7 +46,7 @@ function Informes() {
+       listado.fetchInformes();
+     }
+   });
+-  useInformeDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen });
++  useInformeDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen, setVolverA });
+   const { eliminar, generarPDF } = useDocumentoPagina({
+     ruta: "/api/informes",
+     generarHtml: generarHtmlInforme,
+@@ -82,7 +82,7 @@ function Informes() {
+         </div>
+       ) : (
+         <DocumentoFormulario
+-          form={form} onPDF={() => generarPDF(form.editingId)} nombre="Informe Técnico" articulo="Nuevo"
++          form={form} onPDF={() => generarPDF(form.editingId)} nombre="Informe Técnico" articulo="Nuevo" entidad="informe"
+           autor={{ etiqueta: "Ejecutivo", nombre: form.documento.ejecutivo }}
+           badge={form.documento.ordenId ? `· asociado a OT N° ${String(form.documento.ordenNumero || "").split("-").pop() || "?"}` : ""}
+           derecha={(
+diff --git a/frontend/src/pages/OrdenCompra.jsx b/frontend/src/pages/OrdenCompra.jsx
+index 057111f..d20aeb9 100644
+--- a/frontend/src/pages/OrdenCompra.jsx
++++ b/frontend/src/pages/OrdenCompra.jsx
+@@ -28,7 +28,7 @@ function OrdenCompra() {
+   const navigate = useNavigate();
+   const location = useLocation();
+   const listado = useOrdenesCompraListado();
+-  const { origen, setOrigenOT, setOrdenOrigen } = useOrigenOT(navigate);
++  const { origen, setOrigenOT, setOrdenOrigen, setVolverA } = useOrigenOT(navigate);
+   const form = useDocumentoFormulario({
+     ruta: "/api/ordenes-compra",
+     vacio: ordenCompraVacia,
+@@ -47,7 +47,7 @@ function OrdenCompra() {
+       listado.fetchOrdenes();
+     }
+   });
+-  useOrdenCompraDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen });
++  useOrdenCompraDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen, setVolverA });
+   const { eliminar, generarPDF } = useDocumentoPagina({
+     ruta: "/api/ordenes-compra",
+     generarHtml: generarHtmlOrdenCompra,
+@@ -82,7 +82,7 @@ function OrdenCompra() {
+         </div>
+       ) : (
+         <DocumentoFormulario
+-          form={form} onPDF={() => generarPDF(form.editingId)} nombre="Orden de Compra" articulo="Nueva"
++          form={form} onPDF={() => generarPDF(form.editingId)} nombre="Orden de Compra" articulo="Nueva" entidad="orden_compra"
+           autor={{ etiqueta: "Ejecutivo", nombre: form.documento.ejecutivo }}
+           badge={form.documento.ordenId ? `· asociada a OT N° ${String(form.documento.ordenNumero || "").split("-").pop() || "?"}` : ""}
+           clienteProps={{ soloEmpresa: true, etiqueta: "Proveedor" }}
+diff --git a/frontend/src/pages/OrdenTrabajo.jsx b/frontend/src/pages/OrdenTrabajo.jsx
+index 735aa2d..8a56fa6 100644
+--- a/frontend/src/pages/OrdenTrabajo.jsx
++++ b/frontend/src/pages/OrdenTrabajo.jsx
+@@ -18,6 +18,7 @@ import OrdenFormAveria from "../components/ordenes/OrdenFormAveria";
+ import ModalOpcionesPDF from "../components/ordenes/ModalOpcionesPDF";
+ import OrdenFormCabecera from "../components/ordenes/OrdenFormCabecera";
+ import OrdenAsociados from "../components/ordenes/OrdenAsociados";
++import HistorialFicha from "../components/comunes/HistorialFicha";
+ import OrdenFormBotones from "../components/ordenes/OrdenFormBotones";
+ import OrdenFormObservaciones from "../components/ordenes/OrdenFormObservaciones";
+ import useAsociadosDeOrden from "../hooks/useAsociadosDeOrden";
+@@ -47,6 +48,7 @@ function OrdenTrabajo() {
+   // Ver (a diferencia de editingId, que en modo Ver queda en null). Sirve para
+   // consultar las cotizaciones y órdenes de compra asociadas sin importar el modo.
+   const [ordenIdActual, setOrdenIdActual] = useState(null);
++  const [volverA, setVolverA] = useState(null);   // { ruta, state } de la pantalla desde la que se abrió la orden (calendario o Trazabilidad): Cerrar vuelve ahí
+   const asociados = useAsociadosDeOrden(ordenIdActual);
+ 
+   const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
+@@ -162,7 +164,7 @@ function OrdenTrabajo() {
+   });
+ 
+   // Abrir lo que viene desde Clientes o Cotizaciones (orden a editar, volver a una OT, OT nueva de un cliente)
+-  useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden });
++  useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden, setVolverA });
+ 
+   const eliminarOrden = async (id) => {
+     if (!window.confirm("¿Está seguro de eliminar esta orden de trabajo?")) return;
+@@ -209,6 +211,7 @@ function OrdenTrabajo() {
+       setMostrarFormulario(false);
+       resetFormulario();
+       setSoloLectura(false);
++      setVolverA(null);
+       window.history.replaceState({}, document.title);
+       if (eraOrdenNueva) setPaginaActual(1);
+       fetchOrdenes();
+@@ -241,7 +244,11 @@ function OrdenTrabajo() {
+     setOrdenIdActual(null);
+     setSoloLectura(false);
+     window.history.replaceState({}, document.title);
+-    if (vinoDeCliente) {
++    const vuelta = volverA;
++    setVolverA(null);
++    if (vuelta) {
++      navigate(vuelta.ruta, vuelta.state ? { state: vuelta.state } : undefined);
++    } else if (vinoDeCliente) {
+       navigate("/clientes");
+     } else {
+       fetchOrdenes();
+@@ -324,6 +331,7 @@ function OrdenTrabajo() {
+                 />
+ 
+                 <OrdenAsociados asociados={asociados} ordenIdActual={ordenIdActual} soloLectura={soloLectura} />
++                <HistorialFicha entidad="orden_trabajo" id={ordenIdActual} refresco={guardando} />
+                 </div>
+ 
+                 <div className="of-col-right">
+diff --git a/frontend/src/pages/Trazabilidad.jsx b/frontend/src/pages/Trazabilidad.jsx
+new file mode 100644
+index 0000000..cc0eb1e
+--- /dev/null
++++ b/frontend/src/pages/Trazabilidad.jsx
+@@ -0,0 +1,39 @@
++import { Navigate, useNavigate } from "react-router-dom";
++import { History } from "lucide-react";
++import "../styles/mantenedor.css";
++import "../styles/OrdenTrabajo.css";
++import "../styles/ordenes-componentes.css";
++import HeaderModulo from "../components/comunes/HeaderModulo";
++import TrazabilidadFiltros from "../components/trazabilidad/TrazabilidadFiltros";
++import TrazabilidadTabla from "../components/trazabilidad/TrazabilidadTabla";
++import useTrazabilidadListado from "../hooks/useTrazabilidadListado";
++import { destinoRegistro } from "../utils/historialFormato";
++import { esAdmin } from "../utils/helpers";
++
++// Pantalla global «Trazabilidad» (SOLO administradores): quién hizo qué y cuándo en todo el programa, con filtros por usuario, registro,
++// módulo, acción y fechas. Se arma como la lista de Órdenes de Trabajo (mismos estilos, filtros, tabla y paginación). El servidor la
++// protege igual (403 a cualquier otro rol); aquí además ni se pide nada si no es administrador.
++function TrazabilidadListado() {
++  const navigate = useNavigate();
++  const t = useTrazabilidadListado();
++  const ver = (evento) => { const destino = destinoRegistro(evento); if (destino) navigate(destino.ruta, { state: { ...destino.state, volverA: { ruta: "/trazabilidad" } } }); };
++
++  return (
++    <div className="container">
++      <HeaderModulo titulo="Trazabilidad" Icono={History} />
++      <TrazabilidadFiltros t={t} />
++
++      {t.loading ? (
++        <div className="empty-state"><History size={48} /><p>Cargando la trazabilidad...</p></div>
++      ) : t.totalEventos === 0 ? (
++        <div className="empty-state"><History size={48} /><p>No hay eventos que coincidan con la búsqueda</p></div>
++      ) : (
++        <TrazabilidadTabla eventos={t.eventos} onVer={ver} />
++      )}
++    </div>
++  );
++}
++
++export default function Trazabilidad() {
++  return esAdmin() ? <TrazabilidadListado /> : <Navigate to="/home" replace />;
++}
+diff --git a/frontend/src/styles/calendario.css b/frontend/src/styles/calendario.css
+index 2bc61fa..810f1ec 100644
+--- a/frontend/src/styles/calendario.css
++++ b/frontend/src/styles/calendario.css
+@@ -22,7 +22,7 @@
+ .cal-dia--hoy span:first-child { background: var(--primary); color: white; border-radius: 50%; min-width: 22px; line-height: 22px; font-weight: 700; }
+ .cal-dia--sel { border-color: var(--primary); background: var(--primary-light); }
+ .cal-puntos { display: flex; gap: 2px; height: 6px; }
+-.cal-puntos i, .cal-leyenda i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
++.cal-puntos i, .cal-leyenda i, .cal-punto { display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+ 
+ .cal-leyenda { display: flex; flex-wrap: wrap; gap: 4px 10px; list-style: none; margin: 8px 0 0; padding: 0; font-size: .68rem; color: var(--text-muted); }
+ .cal-leyenda li { display: flex; align-items: center; gap: 4px; }
+diff --git a/frontend/src/styles/historial.css b/frontend/src/styles/historial.css
+new file mode 100644
+index 0000000..bdb7a46
+--- /dev/null
++++ b/frontend/src/styles/historial.css
+@@ -0,0 +1,25 @@
++/* Apartado «Historial» de las fichas (components/comunes/HistorialFicha.jsx): plegado, con el mismo aspecto del apartado «Adjuntos». */
++.hist-apartado { margin-top: 10px; padding: 4px 10px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; }
++.hist-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; width: 100%; text-align: left; background: none; border: none; padding: 0; cursor: pointer; color: var(--text); font-size: .85rem; font-weight: 700; font-family: inherit; }
++.hist-cab svg { color: var(--primary); flex-shrink: 0; }
++.hist-resumen { display: flex; flex-wrap: wrap; gap: 2px 12px; font-weight: 400; font-size: .72rem; color: var(--text-muted); }
++.hist-dato b { font-weight: 600; color: var(--text); }
++
++/* Línea de tiempo: altura máxima con scroll para que un historial largo no agrande la ficha */
++.hist-lista { list-style: none; margin: 8px 0 4px; padding: 0 4px 0 0; max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
++.hist-evento { font-size: .78rem; color: var(--text); }
++.hist-evento-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
++.hist-punto { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
++.hist-fecha { color: var(--text-muted); font-variant-numeric: tabular-nums; }
++.hist-usuario { color: var(--text-muted); font-size: .7rem; }
++.hist-accion { font-weight: 700; }
++.hist-cambios { list-style: none; margin: 2px 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 1px; font-size: .74rem; }
++.hist-campo { color: var(--text-muted); }
++.hist-antes { color: var(--text-muted); text-decoration: line-through; overflow-wrap: anywhere; }
++.hist-nuevo { font-weight: 600; overflow-wrap: anywhere; }
++.hist-vacio { font-size: .76rem; color: var(--text-muted); }
++
++@media (max-width: 768px) {
++  .hist-cab { min-height: 40px; }
++  .hist-lista { max-height: 320px; }
++}
+diff --git a/frontend/src/utils/destinos.js b/frontend/src/utils/destinos.js
+new file mode 100644
+index 0000000..5bddbee
+--- /dev/null
++++ b/frontend/src/utils/destinos.js
+@@ -0,0 +1,16 @@
++// Pantalla y estado de navegación que abren un registro en modo Ver (los mismos que usan los chips «Asociadas» de la OT). Un solo lugar:
++// lo usan el calendario del inicio (utils/calendario.js) y la Trazabilidad (utils/historialFormato.js). `entidad` es la del historial.
++// Devuelve null si ese módulo no se puede abrir así.
++const DESTINOS = {
++  orden_trabajo: (id) => ({ ruta: "/orden-trabajo", state: { verOrdenId: id, verOrdenSoloLectura: true } }),
++  cotizacion: (id) => ({ ruta: "/cotizaciones", state: { cotizacionId: id, cotizacionSoloLectura: true } }),
++  orden_compra: (id) => ({ ruta: "/orden-compra", state: { ordenCompraId: id, ordenCompraSoloLectura: true } }),
++  informe: (id) => ({ ruta: "/informes", state: { informeId: id, informeSoloLectura: true } }),
++  // Fichas de los mantenedores: las abre useFichaDesdeNavegacion
++  cliente: (id) => ({ ruta: "/clientes", state: { verId: id } }),
++  contacto: (id) => ({ ruta: "/contactos", state: { verId: id } }),
++  direccion: (id) => ({ ruta: "/direcciones", state: { verId: id } }),
++  equipo: (id) => ({ ruta: "/equipos", state: { verId: id } }),
++};
++
++export const destinoDeRegistro = (entidad, id) => (DESTINOS[entidad] && id ? DESTINOS[entidad](id) : null);
+diff --git a/frontend/src/utils/helpers.js b/frontend/src/utils/helpers.js
+index 8c83582..38c041a 100644
+--- a/frontend/src/utils/helpers.js
++++ b/frontend/src/utils/helpers.js
+@@ -88,6 +88,9 @@ export const parseToken = () => {
+   }
+ };
+ 
++// ¿La sesión es de un administrador? Solo sirve para mostrar u ocultar opciones: la seguridad real la aplica el servidor (adminOnly) en cada pedido.
++export const esAdmin = () => parseToken().rol === "admin";
++
+ export const cerrarSesion = () => {
+   localStorage.removeItem("token");
+   window.location.href = "/login";
+diff --git a/frontend/src/utils/historialFormato.js b/frontend/src/utils/historialFormato.js
+new file mode 100644
+index 0000000..3a1d01c
+--- /dev/null
++++ b/frontend/src/utils/historialFormato.js
+@@ -0,0 +1,53 @@
++import { fechaHoraCL } from "./fechas";
++import { destinoDeRegistro } from "./destinos";
++
++// Lógica sin interfaz del historial (trazabilidad): cómo se llama cada acción, su color y el resumen «quién hizo qué» que se ve
++// siempre en la cabecera del apartado. Los eventos llegan del servidor (GET /api/historial), del más nuevo al más antiguo.
++
++export const ACCIONES = {
++  crear: { texto: "Creó", color: "var(--success)" },
++  modificar: { texto: "Modificó", color: "var(--warning)" },
++  ingreso: { texto: "Registró el ingreso", color: "var(--primary)" },
++  termino: { texto: "Registró el término", color: "var(--primary)" },
++  entrega: { texto: "Registró la entrega", color: "var(--primary)" },
++  eliminar: { texto: "Eliminó", color: "var(--danger, #DC2626)" },
++  adjuntar: { texto: "Adjuntó un archivo", color: "var(--success)" },
++  quitar_adjunto: { texto: "Quitó un archivo", color: "var(--warning)" },
++  vincular: { texto: "Vinculó", color: "var(--success)" },
++  desvincular: { texto: "Desvinculó", color: "var(--warning)" },
++};
++
++export const textoAccion = (accion) => ACCIONES[accion]?.texto || accion;
++export const colorAccion = (accion) => ACCIONES[accion]?.color || "var(--primary)";
++export const fechaEvento = (fecha) => fechaHoraCL(fecha);
++export const quien = (evento) => evento.nombre || evento.usuario;
++
++// Cómo se muestra cada cambio: el alta, el archivo adjuntado y el vínculo nuevo muestran el dato; la baja, el archivo quitado y el vínculo quitado muestran lo que había;
++// la modificación muestra «anterior → nuevo»
++const SOLO_NUEVO = new Set(["crear", "adjuntar", "vincular"]);
++const SOLO_ANTERIOR = new Set(["eliminar", "quitar_adjunto", "desvincular"]);
++export function textoCambio(evento, cambio) {
++  if (SOLO_NUEVO.has(evento.accion)) return { campo: cambio.campo, valor: cambio.nuevo };
++  if (SOLO_ANTERIOR.has(evento.accion)) return { campo: cambio.campo, valor: cambio.anterior };
++  return { campo: cambio.campo, anterior: cambio.anterior, nuevo: cambio.nuevo };
++}
++
++// Módulos del historial (nombre que se muestra) y las listas de los filtros de la pantalla «Trazabilidad»
++export const MODULOS = {
++  orden_trabajo: "Orden de Trabajo", cotizacion: "Cotización", orden_compra: "Orden de Compra", informe: "Informe técnico",
++  cliente: "Cliente", contacto: "Contacto", direccion: "Dirección", equipo: "Equipo", usuario_sistema: "Usuario",
++};
++export const OPCIONES_MODULO = Object.entries(MODULOS);
++export const OPCIONES_ACCION = Object.entries(ACCIONES).map(([accion, { texto }]) => [accion, texto]);
++
++// Cómo se abre el registro de un evento en modo Ver (utils/destinos.js): solo los que siguen existiendo; los eliminados y las cuentas de usuario no.
++export const destinoRegistro = (evento) => (evento.accion === "eliminar" ? null : destinoDeRegistro(evento.entidad, evento.entidad_id));
++
++// Resumen para la cabecera: «Creó: Pedro · Término: Ana · Entrega: Luis · Última modificación: Luis». Toma el evento más reciente de cada tipo.
++const RESUMEN = [["crear", "Creó"], ["ingreso", "Ingreso"], ["termino", "Término"], ["entrega", "Entrega"], ["modificar", "Última modificación"]];
++export function resumenHistorial(eventos) {
++  return RESUMEN.map(([accion, etiqueta]) => {
++    const evento = eventos.find((e) => e.accion === accion);
++    return evento ? { clave: accion, etiqueta, nombre: quien(evento) } : null;
++  }).filter(Boolean);
++}
+diff --git a/frontend/src/utils/menuModulos.js b/frontend/src/utils/menuModulos.js
+index c3dd70f..6a222fc 100644
+--- a/frontend/src/utils/menuModulos.js
++++ b/frontend/src/utils/menuModulos.js
+@@ -1,7 +1,8 @@
+-import { Home, Users, Contact, MapPin, Package, ClipboardList, FileText, FileSpreadsheet, ShoppingCart, UserCog } from "lucide-react";
++import { Home, Users, Contact, MapPin, Package, ClipboardList, FileText, FileSpreadsheet, ShoppingCart, UserCog, History } from "lucide-react";
+ 
+ // Menú superior del sistema: un solo lugar con las pantallas, su orden, icono y color. Cada pantalla muestra
+-// todas menos la propia (HeaderModulo). Al agregar un módulo nuevo basta sumarlo aquí.
++// todas menos la propia (HeaderModulo). Al agregar un módulo nuevo basta sumarlo aquí. `soloAdmin`: el menú solo lo muestra a los
++// administradores (el servidor igual protege la pantalla).
+ export const MENU_MODULOS = [
+   { label: "Inicio", path: "/home", Icono: Home, color: "var(--gradient)" },
+   { label: "Clientes", path: "/clientes", Icono: Users, color: "var(--primary)" },
+@@ -12,5 +13,6 @@ export const MENU_MODULOS = [
+   { label: "Informes Técnicos", path: "/informes", Icono: FileText, color: "#EA580C" },
+   { label: "Cotizaciones", path: "/cotizaciones", Icono: FileSpreadsheet, color: "#DB2777" },
+   { label: "Orden de Compra", path: "/orden-compra", Icono: ShoppingCart, color: "#1E40AF" },
++  { label: "Trazabilidad", path: "/trazabilidad", Icono: History, color: "#4F46E5", soloAdmin: true },
+   { label: "Usuarios", path: "/usuarios", Icono: UserCog, color: "#0D9488" }
+ ];

@@ -67,7 +67,78 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
-### v2.269 y v2.270: calendario y apuntes en el inicio — SOLO LOCAL (se sube la semana del 7-dic-2026; falta el SQL de Neon)
+### v2.276: el calendario pasa a ser una AGENDA de notas personales — PUBLICADA EL 9-DIC-2026 (pedido del cliente; el SQL de Neon de abajo ya lo corrió el dueño; Render `c780204`, Vercel `fbf4166`; respaldos `respaldo-antes-agenda` = `8935511` y `respaldo-nube-antes-agenda` = `557c168`; lo publicado es un paquete aparte sin trazabilidad: etiquetas `agenda-publicar` y `nube-agenda-publicar`, y además se quitó el código `volverAInicio` de las hooks de OT, Cotización y OC, que solo servía al calendario)
+
+**Qué pidió el cliente:** una agenda para crear apuntes y notas; y que se **eliminen** las fechas que el calendario mostraba solas (ingreso, término y entrega de la OT, «válido hasta» de cotizaciones y órdenes de compra). La trazabilidad (v2.271 a v2.273) **se eliminó del código**: el cliente no la necesita por ahora; cómo recuperarla en `docs/TRAZABILIDAD.md`.
+
+**Cómo era antes (publicado el 9-dic, commits `3a73494` en `main` y `44386c6` en `deploy/cloud`; etiquetas `calendario-listo` y `nube-calendario-listo`):** widget «Calendario» con puntos de 4 colores (OT, cotización, OC, apunte), la ruta `GET /api/calendario` (UNION de 5 fechas) y apuntes de un solo texto de hasta 1.000 caracteres.
+
+**Cómo es ahora:**
+- **Notas con título (1 a 100), detalle opcional (hasta 1.000), hora opcional y casilla «hecha».** Siguen siendo **personales** (cada usuario ve, edita, marca y borra solo las suyas; el usuario sale siempre del token). Dentro de un día salen por hora y las que no tienen hora al final.
+- El widget se llama **«Agenda»**: cada nota con casilla (tachada al marcarla), hora, título y **«Ver más»** para el detalle (resuelve las notas largas); el punto del día es violeta si queda algo pendiente y gris si todo está hecho. Se quitó abrir documentos desde el calendario y el regreso con `state.dia`.
+- **Backend:** `routes/apuntes.js` (nueva `PATCH /api/apuntes/:id/hecho`; `GET` devuelve `id, fecha, hora, titulo, texto, hecho`), `utils/validarApunte.js` (mismo archivo en las dos ramas), **se eliminó `routes/calendario.js` y su registro en `server.js`**. Frontend: `NotaAgenda.jsx` (nuevo), `PanelDia.jsx`, `CalendarioInicio.jsx`, `hooks/useCalendarioMes.js` (una sola consulta + `marcarHecho`), `utils/calendario.js` (sin colores por tipo ni destinos), `styles/calendario.css`; `services/api.js` ya no invalida `/api/calendario`.
+- **Los 5 índices de fechas** de la v2.269 (`idx_ot_fecha_ingreso`, `idx_ot_fecha_termino`, `idx_ot_fecha_entrega`, `idx_cot_valido_hasta`, `idx_oc_valido_hasta`) **ya no se usan**: se quitaron de `crear_tablas.sql` (las bases nuevas no los crean). En Neon y en el MySQL local ya existen y no estorban; no hace falta borrarlos (si algún día se quieren borrar: `DROP INDEX IF EXISTS …` en Neon, `DROP INDEX … ON …` en MySQL, con el código nuevo ya publicado).
+- **Limpieza de código sobrante (9-dic):** salió la clase CSS `.cal-punto`, los comentarios de los hooks de navegación que decían «abierta desde el calendario» (ahora solo la Trazabilidad usa `volverA`) y el de `utils/destinos.js`. `volverA` y `destinos.js` **se conservan** porque la Trazabilidad (en pausa, local) los usa.
+
+**SQL de Neon (lo corre el dueño ANTES del push; repetible; empezar con una línea en blanco y revisar la primera palabra):** agrega las 3 columnas y pasa las notas antiguas al formato nuevo (el texto de 100 caracteres o menos pasa entero a título; uno más largo se corta a 100 en el título y se conserva completo en el detalle).
+
+```sql
+
+ALTER TABLE apuntes ADD COLUMN IF NOT EXISTS titulo VARCHAR(100) NOT NULL DEFAULT '';
+ALTER TABLE apuntes ADD COLUMN IF NOT EXISTS hora TIME;
+ALTER TABLE apuntes ADD COLUMN IF NOT EXISTS hecho SMALLINT NOT NULL DEFAULT 0;
+UPDATE apuntes SET titulo = LEFT(texto, 100), texto = CASE WHEN CHAR_LENGTH(texto) > 100 THEN texto ELSE '' END WHERE titulo = '';
+```
+
+**MySQL local (una sola vez; `crear_tablas.sql` ya trae las columnas para bases nuevas):** el servidor local da error 500 en `/api/apuntes` hasta correr esto en la base del dueño (la columna `hora` primero para que quede junto a `fecha`):
+
+```sql
+ALTER TABLE apuntes ADD COLUMN hora TIME NULL AFTER fecha, ADD COLUMN titulo VARCHAR(100) NOT NULL DEFAULT '' AFTER hora, ADD COLUMN hecho SMALLINT NOT NULL DEFAULT 0 AFTER texto;
+UPDATE apuntes SET titulo = LEFT(texto, 100), texto = CASE WHEN CHAR_LENGTH(texto) > 100 THEN texto ELSE '' END WHERE titulo = '';
+```
+
+**Pruebas (9-dic-2026):** API 42/42 en MySQL y 42/42 en PostgreSQL real (`embedded-postgres`): crear con y sin hora y detalle, límites de 100 y 1.000 caracteres, horas inválidas, inyección SQL como texto, orden por hora, marcar y desmarcar, un usuario no ve, edita, marca ni borra las notas de otro (404), el usuario no se toma del cuerpo, rangos, y las notas antiguas migradas se leen. El SQL de Neon se corrió **dos veces** sobre la tabla antigua sin error. Pantalla en Chrome 27/27 (agregar con hora y detalle, mayúsculas, «Ver más», tachar, punto violeta/gris, recargar, editar, eliminar con confirmación) y widget centrado sin desborde a 768, 375 y 320 px (la «falla» de centrado que mostró el script era la barra de scroll de 15 px que cuenta `innerWidth`); Vite y ESLint `no-undef` limpios.
+
+**Cómo volver al calendario anterior:** `git revert` de `fbf4166` en `main` y de `c780204` en `deploy/cloud` (o volver a `respaldo-antes-agenda` y `respaldo-nube-antes-agenda`); las 3 columnas nuevas pueden quedar en Neon sin uso (el código viejo no las pide).
+
+**Cómo se publicó:** 1) el dueño corre el SQL de Neon de arriba, 2) crear `respaldo-antes-agenda` y `respaldo-nube-antes-agenda` sobre lo publicado (`main` `8935511`, `deploy/cloud` `557c168`), 3) subir **solo los commits de la v2.276** con el método de «Cómo se sube solo una parte» (más abajo): `cherry-pick` sobre `origin/deploy/cloud` y luego sobre `origin/main`, en worktrees temporales **sin enlaces a `node_modules`**; 4) `git push origin HEAD:deploy/cloud`, comprobar que `/api/apuntes` responda 401 y `/api/calendario` ya no devuelva datos, y después `git push origin HEAD:main`; 5) `gh api repos/rlunasanchez/hls-soluciones/deployments`. Si el código nuevo llega a Render antes que el SQL, guardar notas da error 500.
+
+### PUBLICADO EL 9-DIC-2026: calendario + v2.274 + v2.275 (después la agenda v2.276)
+
+**Qué se subió el miércoles 9-dic-2026** (con el SQL de Neon de la v2.269 ya corrido por el dueño: tabla `apuntes` y 5 índices por fecha):
+1. `nube-calendario-listo` → `deploy/cloud` (Render quedó en `44386c6`; `/api/calendario` y `/api/apuntes` responden 401) y `calendario-listo` → `main` (Vercel `3a73494`). Solo el calendario y los apuntes (v2.269 y v2.270).
+2. **v2.274 (solo frontend, `f5d112f` en `main`):** las listas de OT, Cotizaciones, Orden de Compra e Informes mostraban la fecha **un día antes en la web** (el dueño creó una OT el 9 y la lista decía 8). Causa: Neon entrega las columnas `DATE` como `2026-12-09T00:00:00.000Z` (medianoche UTC) y `new Date(valor).toLocaleDateString()` en Chile (UTC-3) da el día anterior a las 21:00; en local no se notaba porque MySQL entrega `…T03:00:00.000Z`. Ahora `fechaDia()` de `utils/fechas.js` lee el texto `AAAA-MM-DD` (formato `09-12-2026`) en `OrdenLista.jsx` y `DocumentoLista.jsx`. Además el «hoy» por defecto de los formularios nuevos (OT, cotización, OC, informe) usa `hoyIso()` (hora local) y no `toISOString()` (UTC: después de las 21:00 proponía el día siguiente). `aIso` y `hoyIso` pasaron de `calendario.js` a `fechas.js`. **Cómo volver:** `git revert f5d112f`.
+3. **v2.275 (backend, `557c168` en `deploy/cloud` y `8935511` en `main`):** el año del número de OT (`OT-AAAA-NNNNN`) salía del reloj del servidor, que está en UTC; la noche del 31 de diciembre (desde las 21:00 en Chile) numeraba con el año siguiente. Ahora `utils/anioChile.js` (`anioChile()`, mismo archivo en las dos ramas) da el año en hora de Chile y `routes/ordenes.js` lo usa. Sin SQL de Neon. **Cómo volver:** `git revert` de esos commits.
+
+**Revisión del resto de las fechas (9-dic):** estaban bien los PDF y los formularios (recortan el texto `AAAA-MM-DD`), las fechas con hora (`fechaCL` / `fechaHoraCL` convierten a Chile), la columna «Fecha» de Usuarios, el calendario y los filtros del backend. El único otro riesgo era el año del número de OT (v2.275).
+
+**Regla para fechas (no repetir):** una columna `DATE` se muestra siempre con `fechaDia()` (o recortando el texto); **nunca** con `new Date(valor)` ni `toLocaleDateString()`. `new Date(...)` solo sirve para instantes con hora (`fechaCL`, `fechaHoraCL`). El «hoy» se obtiene con `hoyIso()`, nunca con `toISOString()`.
+
+**Qué pasó con el «choque» (explicado para no asustarse):** v2.274 y v2.275 se hicieron en el `main` local (que ya trae la trazabilidad) y se **copiaron con `git cherry-pick`** sobre lo publicado (`origin/main` y `origin/deploy/cloud`, en un `git worktree` temporal) para no subir la trazabilidad. En `frontend/src/utils/calendario.js` el cherry-pick dio **conflicto**: la versión local importa además `destinos.js` (es de la trazabilidad) y la publicada no, y el arreglo tocaba esas mismas líneas. Se resolvió dejando solo `import { aIso, hoyIso } from "./fechas"` + `export { hoyIso }`, se compiló (Vite) y pasó el lint antes de subir. **Consecuencia:** el mismo arreglo existe con **dos números de commit** (local `c18a975`, `c83ba59` y `990d41c`; publicado `f5d112f`, `8935511` y `557c168`).
+
+**Cómo se sube solo una parte (método usado el 9-dic, sin tocar la carpeta del dueño; **NUNCA enlazar `node_modules` con `mklink /J` hacia la carpeta del proyecto**: el 9-dic `git worktree remove --force` borró por el enlace el contenido de `frontend/node_modules` del dueño y hubo que reinstalarlo con `npm ci`; para compilar en un worktree, instalar sus propias dependencias o copiarlas):** `git worktree add --detach "$TEMP/hls-sube" origin/main` (o `origin/deploy/cloud`), `git cherry-pick <commit>` (resolver conflictos conservando solo lo del arreglo), compilar con `node node_modules/vite/bin/vite.js build` (con `node_modules` propias del worktree: `npm ci`, o una copia con `cp -r`, nunca un enlace), `git push origin HEAD:main`, y al terminar `git worktree remove --force` y `git worktree prune`. Con Bash de Claude Code el push usa el truco del `gh auth token` de AGENTS.md (`PowerShell` no estaba disponible). `npx` no corre en el shell de Claude Code («node no se reconoce»): usar `node node_modules/<paquete>/bin/<paquete>.js`.
+
+### PUNTOS DE RESTAURACIÓN Y ETIQUETAS (actualizado el 9-dic-2026)
+
+Etiquetas **locales** (se suben a GitHub con `git push origin <etiqueta>` solo con orden expresa; no publican nada):
+
+| Etiqueta | Qué es | Commit |
+|---|---|---|
+| `respaldo-antes-calendario` / `respaldo-nube-antes-calendario` | La web **tal como estaba el 3-dic-2026** (`main` / `deploy/cloud`, v2.268) | `c0a4f8a` / `5510491` |
+| `calendario-listo` / `nube-calendario-listo` | Solo el calendario y los apuntes (v2.269 y v2.270), lo que se publicó el 9-dic | `3a73494` / `44386c6` |
+| `respaldo-antes-agenda` / `respaldo-nube-antes-agenda` | La web **antes de la agenda** (con el calendario, v2.274 y v2.275) | `8935511` / `557c168` |
+| `agenda-publicar` / `nube-agenda-publicar` | La agenda v2.276 **tal como se publicó** el 9-dic | `fbf4166` / `c780204` |
+| `trazabilidad-completa` / `nube-trazabilidad-completa` | El programa del 9-dic **con la trazabilidad completa** (código eliminado después; ver `docs/TRAZABILIDAD.md`) | `3c43e68` / `a509678` |
+| `manual-listo` | El manual de uso recién armado, antes de ajustar sus imágenes | `a160067` |
+
+- **Ver cómo estaba antes de un cambio sin tocar nada:** `git worktree add ../hls-antes <etiqueta>` (carpeta aparte; se quita con `git worktree remove ../hls-antes`).
+- **Volver de verdad (si ya se publicó y se quiere deshacer):** `git revert` de los commits y publicar en el orden de siempre; las tablas y los índices nuevos de Neon pueden quedarse sin uso. No usar `--force` sin orden expresa del dueño.
+
+### TRAZABILIDAD ELIMINADA DEL CÓDIGO (9-dic-2026) — cómo recuperarla en `docs/TRAZABILIDAD.md`
+
+El cliente no necesita la trazabilidad por ahora y nunca se publicó. El dueño pidió quitarla del código y dejar un registro de cómo hacerla. **Qué se hizo:** `main` y `deploy/cloud` locales quedaron iguales a lo publicado (agenda v2.276) más la documentación, el manual de uso (sin la sección de Trazabilidad) y el arreglo de «Mi cuenta» (el token guarda el login como `usuario`: la pantalla de Usuarios mostraba «Usuario» vacío); las versiones v2.271 a v2.273 salieron del código y de este archivo y se guardaron en **`docs/TRAZABILIDAD.md`** (diseño, SQL de Neon, pruebas y seguridad), con dos parches (`docs/trazabilidad/trazabilidad-main.patch` y `-cloud.patch`) y las etiquetas `trazabilidad-completa` / `nube-trazabilidad-completa`. **Neon no necesita nada** (nunca recibió sus tablas). En el MySQL local las tablas `historial` e `historial_cambios` quedan sin uso.
+
+### v2.269 y v2.270: calendario y apuntes en el inicio — PUBLICADA EL 9-DIC-2026 (reemplazada ese mismo día por la agenda v2.276)
 
 **Qué es (pedido del dueño, 3-dic-2026):** un widget «Calendario» en el inicio (`Home`): un mes en español con un punto de color por cada tipo de fecha del día, y al elegir un día, un panel con sus fechas (un clic abre el documento en modo Ver) y los **apuntes personales** de ese día (agregar, editar y eliminar). Escritorio: columna a la derecha de las tarjetas (340 px); menos de 1000 px y celular: debajo de las tarjetas, a todo el ancho, con casillas de 44 px.
 - **Qué fechas muestra:** de la OT el **ingreso, término y entrega** (solo si su casilla está marcada y la fecha existe, igual que en el formulario de la OT), y el **«válido hasta»** de cotizaciones y órdenes de compra. Colores: los de cada módulo, tomados de `utils/menuModulos.js`; el apunte usa el violeta de Contactos. No muestra emisiones.

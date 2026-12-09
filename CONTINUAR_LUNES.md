@@ -8,7 +8,13 @@ Este archivo resume dónde quedó el trabajo al terminar el jueves 26-nov-2026 (
 
 Neon con `informes_tecnicos`; `deploy/cloud` y `main` subidas. El informe solo se crea desde la OT; el sello es automático (SVG). El dueño avisará si quiere cambios más adelante (texto fijo, orden de los datos, distancia del sello, logo Brother, etc.). Detalle y cómo volver en `CAMBIOS.md`.
 
-## 0b. HECHO EN LOCAL (3-dic-2026): calendario y apuntes en el inicio — SE SUBE LA SEMANA DEL 7-DIC (v2.269 y v2.270)
+## 0c. AGENDA (9-dic-2026, v2.276, PUBLICADA): el cliente quiso una agenda de notas y que se eliminaran las fechas automáticas; la TRAZABILIDAD se ELIMINÓ del código (no la necesita por ahora; cómo recuperarla: `docs/TRAZABILIDAD.md`)
+
+El calendario publicado el 9-dic pasó a ser una **agenda**: notas personales con título, detalle, hora y casilla «hecha»; se quitó `/api/calendario`. Todo el detalle (SQL de Neon ya corrido, pruebas, cómo volver) en `CAMBIOS.md` («v2.276»). **Pendiente:** que el dueño la use y diga si quiere ajustes; ideas para más adelante: vista de semana o página grande de agenda, avisos o recordatorios y notas compartidas con el equipo.
+
+## 0b. HECHO el 3-dic-2026 y PUBLICADO el 9-dic-2026: calendario y apuntes en el inicio (v2.269 y v2.270; reemplazado por la agenda v2.276)
+
+**Puntos de restauración:** etiquetas en `CAMBIOS.md`, «PUNTOS DE RESTAURACIÓN Y ETIQUETAS».
 
 El calendario que se conversó el 2-dic ya está construido **solo en local** (nada subido): widget en el `Home` con un mes propio en español (sin librería), las fechas de la OT (ingreso, término y entrega, con su casilla marcada), el «válido hasta» de cotizaciones y OC, y **apuntes personales por día**. Detalle, pruebas y cómo volver en `CAMBIOS.md` («v2.269 y v2.270»).
 - **Para publicar (orden habitual, con orden expresa del dueño):** 1) el dueño corre en Neon el SQL de `CAMBIOS.md` v2.269 (tabla `apuntes` + 5 índices; repetible), 2) merge de `main` en `deploy/cloud` **conservando la versión de `deploy/cloud` de `routes/apuntes.js` y `routes/calendario.js`** y push, 3) push de `main`. Verificar con `gh api …/deployments` y que `/api/calendario` y `/api/apuntes` den 401 (no 404 ni 500).
