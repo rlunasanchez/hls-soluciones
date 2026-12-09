@@ -67,7 +67,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
-### v2.278: PDF de la Orden de Compra con el logo de HLS centrado — SOLO LOCAL (pedido del dueño el 9-dic-2026; solo frontend, sin SQL de Neon)
+### v2.278: PDF de la Orden de Compra con el logo de HLS centrado — PUBLICADA EL 9-DIC-2026 en `main` y `deploy/cloud` (pedido del dueño; solo frontend, sin SQL de Neon; versión anterior publicada: `cec1742` en `main` y `8fcdb84` en `deploy/cloud`)
 
 El logo de HLS del encabezado de la **Orden de Compra** sube y queda centrado con los datos de la empresa, igual que en el Informe Técnico. La regla (`.logo-hls { align-self: center }`) pasó de `informeDoc.js` a **`ESTILOS_CAJA_TITULO` de `utils/pdfDocumento.js`**, que comparten la OC y el informe (un solo lugar); el PDF de la OT y el de la cotización **no cambian** (no usan esos estilos: el logo sigue abajo). **Cómo volver:** `git revert` del commit de la v2.278.
 
