@@ -67,7 +67,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
-### Manual de uso al día con los PDF nuevos (9-dic-2026)
+### Manual de uso al día con los PDF nuevos (9-dic-2026) — publicado el 9-dic-2026 en `main` y `deploy/cloud` (carpeta `docs/manual/`: `MANUAL_DE_USO.pdf` y `.html`)
 
 Se regeneraron en `docs/manual/` las 4 imágenes de los PDF (OT, cotización, orden de compra e informe técnico) y el manual (HTML y PDF) con los diseños de las v2.277 a v2.280. Solo documentación: no hay código nuevo.
 
