@@ -6,6 +6,7 @@ import { clienteDeOrden } from "../utils/clientesApi";
 import { datosAlElegirCliente } from "../utils/ordenFormato";
 import useBusquedaApi from "./useBusquedaApi";
 import useClicFuera from "./useClicFuera";
+import useAvisos from "./useAvisos";
 
 // Estado y acciones del formulario de un documento comercial (Cotización u Orden de Compra; nuevo, ver o editar): el formulario, el
 // cliente (o proveedor) elegido con su buscador en el servidor, de dónde se entró (listado u OT) y guardar.
@@ -14,6 +15,7 @@ import useClicFuera from "./useClicFuera";
 // `alGuardar` refresca el listado. `origen` (opcional) permite que una pantalla vuelva a donde estaba al cerrar (la Cotización vuelve a la OT):
 // { activo, setActivo(bool), limpiar(), alCerrar() -> función que navega, o null }. Ver useCotizacionFormulario.
 export default function useDocumentoFormulario(cfg) {
+  const avisos = useAvisos();
   const { ruta, vacio, aFormulario, aPayload, textos, alGuardar, origen, invalidarRutas = [], buscarClientes = "" } = cfg;
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -137,14 +139,14 @@ export default function useDocumentoFormulario(cfg) {
         await cargarDocumento({ id: idActual }, false);
         origen?.setActivo(origenAntes);
       } else {
-        alert(eraNuevo ? textos.guardada : textos.actualizada);
+        avisos.exito(eraNuevo ? textos.guardada : textos.actualizada);
         const vuelveAlOrigen = !!origen?.activo;
         cerrarFormulario();
         if (!vuelveAlOrigen) alGuardar(eraNuevo);
       }
     } catch (err) {
       console.error("Error al guardar:", err);
-      alert(err.response?.data?.msg || textos.errorGuardar);
+      avisos.error(err.response?.data?.msg || textos.errorGuardar);
     } finally {
       guardandoRef.current = false;
       setGuardando(false);

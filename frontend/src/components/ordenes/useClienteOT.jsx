@@ -5,6 +5,7 @@ import ClienteFormulario from "../clientes/ClienteFormulario";
 import { toUpper, normalizarRut } from "../../utils/helpers";
 import api from "../../services/api";
 import { verificarCliente, clientePorId } from "../../utils/clientesApi";
+import useAvisos from "../../hooks/useAvisos";
 
 // Cliente de la OT: ver su ficha, editarla (completa o solo sus datos) y registrar uno nuevo con lo
 // escrito en la OT. Devuelve los botones, las acciones y los modales para que la OT los coloque.
@@ -12,6 +13,7 @@ export default function useClienteOT({
   nuevaOrden, setNuevaOrden, clienteSeleccionado, setClienteSeleccionado,
   setBusquedaCliente, normTxt
 }) {
+  const avisos = useAvisos();
   const [mostrarDetalleCliente, setMostrarDetalleCliente] = useState(false);
   const [mostrarEditarClienteModal, setMostrarEditarClienteModal] = useState(false);
   const [clienteAEditar, setClienteAEditar] = useState(null);
@@ -75,11 +77,11 @@ export default function useClienteOT({
       const limpio = await api.get(`/api/clientes/${clienteAEditar.id}`);
       if (setClienteSeleccionado) setClienteSeleccionado(limpio.data);
 
-      alert("Cliente actualizado");
+      avisos.exito("Cliente actualizado");
       if (mantener) setClienteAEditar(limpio.data);
       else setMostrarEditarClienteModal(false);
     } catch (err) {
-      alert(err.response?.data?.msg || "Error al actualizar el cliente");
+      avisos.error(err.response?.data?.msg || "Error al actualizar el cliente");
     }
   };
 
@@ -125,11 +127,11 @@ export default function useClienteOT({
       const v = await verificarCliente({ rut: nuevaOrden.rut, razon_social: nuevaOrden.cliente });
       existente = v.porRut || v.porNombre;
     } catch {
-      alert("No se pudo comprobar si el cliente ya existe. Revise la conexión e intente de nuevo.");
+      avisos.error("No se pudo comprobar si el cliente ya existe. Revise la conexión e intente de nuevo.");
       return;
     }
     if (existente) {
-      alert(`El cliente ya existe (${existente.codigo || "CL-????"}).`);
+      avisos.aviso(`El cliente ya existe (${existente.codigo || "CL-????"}).`);
       setNuevaOrden((prev) => ({ ...prev, rut: "" }));
       return;
     }
@@ -145,7 +147,7 @@ export default function useClienteOT({
         const v = await verificarCliente({ rut: payload.rut, razon_social: payload.razon_social });
         const existente = v.porRut || v.porNombre;
         if (existente) {
-          alert(`El cliente ya existe (${existente.codigo || "CL-????"}).`);
+          avisos.aviso(`El cliente ya existe (${existente.codigo || "CL-????"}).`);
           return;
         }
       }
@@ -181,11 +183,11 @@ export default function useClienteOT({
           console.error("No se pudo desmarcar 'En la OT':", e);
         }
       }
-      alert(`Cliente registrado (${res.data?.codigo || "CL-????"}). Ya puede guardar la orden.`);
+      avisos.exito(`Cliente registrado (${res.data?.codigo || "CL-????"}). Ya puede guardar la orden.`);
       setMostrarRegistrarCliente(false);
       setPrefillCliente(null);
     } catch (err) {
-      alert(err.response?.data?.msg || "Error al registrar el cliente");
+      avisos.error(err.response?.data?.msg || "Error al registrar el cliente");
     }
   };
 

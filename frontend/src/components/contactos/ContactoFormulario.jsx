@@ -3,8 +3,10 @@ import { Contact, X } from "lucide-react";
 import { toUpper, upperInput, validarEmail } from "../../utils/helpers";
 import useGuardar from "../../hooks/useGuardar";
 import AccionesFicha from "../comunes/AccionesFicha";
+import useAvisos from "../../hooks/useAvisos";
 
 function ContactoFormulario({ contactoEditando, onCancel, onSave, readOnly = false }) {
+  const avisos = useAvisos();
   const [nuevoContacto, setNuevoContacto] = useState({
     codigo: "", nombre: "", email: "", fono: "", cargo: ""
   });
@@ -27,11 +29,11 @@ function ContactoFormulario({ contactoEditando, onCancel, onSave, readOnly = fal
     e.stopPropagation();
     if (guardando) return;
     if (nuevoContacto.nombre.trim().length < 3) {
-      alert("Ingrese el nombre completo del contacto (mínimo 3 caracteres).");
+      avisos.aviso("Ingrese el nombre completo del contacto (mínimo 3 caracteres).");
       return;
     }
     if (nuevoContacto.email.trim() && !validarEmail(nuevoContacto.email)) {
-      alert("Email inválido.");
+      avisos.aviso("Email inválido.");
       return;
     }
     guardar(() => onSave({ ...nuevoContacto }, contactoEditando?.id, mantener));

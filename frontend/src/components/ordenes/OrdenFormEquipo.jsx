@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import api from "../../services/api";
 import "../../styles/mantenedor.css";
 import { upperInput, toUpper } from "../../utils/helpers";
+import useAvisos from "../../hooks/useAvisos";
 
 function OrdenFormEquipo({
   children,
@@ -21,6 +22,7 @@ function OrdenFormEquipo({
   equipoExistente = null,
   onEquipoCambiado = null
 }) {
+  const avisos = useAvisos();
   const [mostrarDetalleEquipo, setMostrarDetalleEquipo] = useState(false);
   const [mostrarEditarEquipo, setMostrarEditarEquipo] = useState(false);
   const [equipoEnEdicion, setEquipoEnEdicion] = useState(null);
@@ -69,7 +71,7 @@ function OrdenFormEquipo({
         setEquipoEnEdicion(null);
       }
     } catch (err) {
-      alert(err.response?.data?.msg || "Error al guardar el equipo.");
+      avisos.error(err.response?.data?.msg || "Error al guardar el equipo.");
       // El formulario vuelve a lo guardado cuando el servidor rechaza los datos (equipo repetido)
       return err.response?.status === 400 ? "rechazado" : "error";
     }

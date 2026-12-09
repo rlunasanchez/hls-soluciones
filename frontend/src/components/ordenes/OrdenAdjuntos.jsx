@@ -2,12 +2,14 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp, Paperclip, FileText, X } from "lucide-react";
 import AdjuntoVisor from "./AdjuntoVisor";
 import { LIMITES, esImagen, esPdf, dataUrlDe } from "../../utils/adjuntos";
+import useAvisos from "../../hooks/useAvisos";
 
 // Apartado "Adjuntos" de la OT: hasta 10 imágenes y 10 PDF. Plegado por defecto; al abrirlo muestra
 // miniaturas pequeñas en una cuadrícula de altura fija (con scroll si hay muchas), de modo que
 // muchos archivos no agrandan la pantalla. Un clic abre el visor con flechas para recorrerlos.
 // `adjuntos` es lo que devuelve useAdjuntosOrden.
 function OrdenAdjuntos({ adjuntos, readOnly = false }) {
+  const avisos = useAvisos();
   const { items, cuenta, ocupado, puedeAgregar, agregar, eliminar, urlDe } = adjuntos;
   const [abierto, setAbierto] = useState(false);
   const [filtro, setFiltro] = useState("todos");          // todos | imagenes | pdf
@@ -27,9 +29,9 @@ function OrdenAdjuntos({ adjuntos, readOnly = false }) {
     setArrastrando(false);
     if (!readOnly && puedeAgregar && e.dataTransfer.files?.length) agregar(e.dataTransfer.files);
   };
-  const quitar = (e, item) => {
+  const quitar = async (e, item) => {
     e.stopPropagation();
-    if (window.confirm(`¿Eliminar el archivo "${item.nombre}"?`)) eliminar(item);
+    if ((await avisos.confirmar(`¿Eliminar el archivo "${item.nombre}"?`, { aceptar: "Eliminar", peligro: true }))) eliminar(item);
   };
 
   const chip = (valor, texto) => (

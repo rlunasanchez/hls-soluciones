@@ -10,8 +10,10 @@ import EquipoFormulario from "../components/equipos/EquipoFormulario";
 import EquipoTabla from "../components/equipos/EquipoTabla";
 import EquipoCard from "../components/equipos/EquipoCard";
 import useEquiposListado from "../hooks/useEquiposListado";
+import useAvisos from "../hooks/useAvisos";
 
 function Equipos() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [equipoEditando, setEquipoEditando] = useState(null);
@@ -42,12 +44,12 @@ function Equipos() {
   };
 
   const eliminarEquipo = async (id) => {
-    if (!window.confirm("¿Eliminar este equipo?")) return;
+    if (!(await avisos.confirmar("¿Eliminar este equipo?", { aceptar: "Eliminar", peligro: true }))) return;
     try {
       await api.delete(`/api/equipos/${id}`);
       fetchEquipos();
     } catch (err) {
-      alert("Error al eliminar");
+      avisos.error("Error al eliminar");
     }
   };
 
@@ -75,7 +77,7 @@ function Equipos() {
       return "ok";
     } catch (err) {
       const msg = err.response?.data?.msg;
-      alert(msg || "Error al guardar");
+      avisos.error(msg || "Error al guardar");
       return err.response?.status === 400 ? "rechazado" : "error";
     }
   };

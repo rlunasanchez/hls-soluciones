@@ -3,6 +3,7 @@ import api from "../services/api";
 import {
   LIMITES, esImagen, esPdf, dataUrlDe, validarArchivoNuevo, prepararArchivo, prepararAntiguo
 } from "../utils/adjuntos";
+import useAvisos from "./useAvisos";
 
 const SIN_ANTIGUOS = [];   // referencia fija: una lista nueva en cada render repetiría el efecto de carga
 
@@ -14,6 +15,7 @@ const SIN_ANTIGUOS = [];   // referencia fija: una lista nueva en cada render re
 //    (`alMigrar` los saca del formulario); en modo Ver se muestran tal cual.
 // Cada elemento de `items`: { id, kind: "guardado" | "pendiente" | "antiguo", nombre, tipo, tamano, miniatura }.
 export default function useAdjuntosOrden({ ordenId, activo, soloLectura, antiguos = SIN_ANTIGUOS, alMigrar }) {
+  const avisos = useAvisos();
   const [guardados, setGuardados] = useState([]);
   const [pendientes, setPendientes] = useState([]);
   const [ocupado, setOcupado] = useState(false);
@@ -93,7 +95,7 @@ export default function useAdjuntosOrden({ ordenId, activo, soloLectura, antiguo
     } finally {
       setOcupado(false);
     }
-    if (errores.length > 0) alert(errores.join("\n"));
+    if (errores.length > 0) avisos.error(errores.join("\n"));
   };
 
   const eliminar = async (item) => {
@@ -103,7 +105,7 @@ export default function useAdjuntosOrden({ ordenId, activo, soloLectura, antiguo
       await api.delete(`/api/adjuntos/${item.id}`);
       setGuardados((prev) => prev.filter((g) => g.id !== item.id));
     } catch (err) {
-      alert(err.response?.data?.msg || "No se pudo eliminar el archivo.");
+      avisos.error(err.response?.data?.msg || "No se pudo eliminar el archivo.");
     }
   };
 

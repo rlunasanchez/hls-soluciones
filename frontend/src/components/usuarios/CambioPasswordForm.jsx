@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Lock, Save, ArrowLeft, X } from "lucide-react";
+import useAvisos from "../../hooks/useAvisos";
 
 const ufCss = `.uf-wrap{background:white;border-radius:16px;box-shadow:var(--shadow-lg);overflow:hidden}
 .uf-head{background:var(--gradient);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
@@ -20,6 +21,7 @@ const ufCss = `.uf-wrap{background:white;border-radius:16px;box-shadow:var(--sha
 @media(max-width:768px){.uf-r2{grid-template-columns:1fr}.uf-form{padding:12px;gap:10px}.uf-f input{padding:10px 12px;font-size:.9rem;min-height:44px}.uf-sub{flex-direction:column}.uf-sub button{width:100%;justify-content:center}}`;
 
 function CambioPasswordForm({ onSave, onCancel }) {
+  const avisos = useAvisos();
   const [cambioPassword, setCambioPassword] = useState({
     passwordActual: "",
     nuevaPassword: "",
@@ -29,7 +31,7 @@ function CambioPasswordForm({ onSave, onCancel }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (cambioPassword.nuevaPassword !== cambioPassword.confirmarPassword) {
-      alert("Las contraseñas no coinciden");
+      avisos.aviso("Las contraseñas no coinciden");
       return;
     }
     onSave({

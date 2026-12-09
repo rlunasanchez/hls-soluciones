@@ -5,6 +5,7 @@ import { upperInput, validarEmail } from "../../utils/helpers";
 import CampoCatalogo from "../comunes/CampoCatalogo";
 import ModalEditarCatalogo from "../comunes/ModalEditarCatalogo";
 import BotonQuitar from "../comunes/BotonQuitar";
+import useAvisos from "../../hooks/useAvisos";
 
 // Tabla propia de Contactos / Direcciones dentro de la ficha del Cliente.
 // Los registros viven en sus mantenedores (catálogos globales); acá solo se
@@ -45,6 +46,7 @@ const duenoAjeno = (clienteId) => (r) => {
 
 // maximo: cantidad máxima de registros vinculados (una persona solo tiene una dirección); null = sin límite
 function VinculosCliente({ tipo, vinculados, onChange, clienteId = null, readOnly = false, maximo = null }) {
+  const avisos = useAvisos();
   const cfg = CONFIG[tipo];
   const [creando, setCreando] = useState(false);
   const [nuevo, setNuevo] = useState(cfg.nuevo);
@@ -68,11 +70,11 @@ function VinculosCliente({ tipo, vinculados, onChange, clienteId = null, readOnl
     const campoPrincipal = tipo === "contactos" ? "nombre" : "direccion";
     const minimo = tipo === "contactos" ? 3 : 5;
     if ((nuevo[campoPrincipal] || "").trim().length < minimo) {
-      alert(tipo === "contactos" ? "Ingrese el nombre completo del contacto (mínimo 3 caracteres)." : "Ingrese la dirección completa (mínimo 5 caracteres).");
+      avisos.aviso(tipo === "contactos" ? "Ingrese el nombre completo del contacto (mínimo 3 caracteres)." : "Ingrese la dirección completa (mínimo 5 caracteres).");
       return;
     }
     if (tipo === "contactos" && nuevo.email.trim() && !validarEmail(nuevo.email)) {
-      alert("Email inválido.");
+      avisos.aviso("Email inválido.");
       return;
     }
     setGuardando(true);
@@ -82,9 +84,9 @@ function VinculosCliente({ tipo, vinculados, onChange, clienteId = null, readOnl
       vincular(registro);
       setNuevo(cfg.nuevo);
       setCreando(false);
-      if (res.data.existente) alert("Ya existía en el mantenedor: se vinculó el registro existente.");
+      if (res.data.existente) avisos.aviso("Ya existía en el mantenedor: se vinculó el registro existente.");
     } catch (err) {
-      alert(err.response?.data?.msg || "Error al guardar");
+      avisos.error(err.response?.data?.msg || "Error al guardar");
     } finally {
       setGuardando(false);
     }

@@ -7,6 +7,7 @@ import useGuardar from "../../hooks/useGuardar";
 import useCampoRut from "../../hooks/useCampoRut";
 import AccionesFicha from "../comunes/AccionesFicha";
 import { fechaCL } from "../../utils/fechas";
+import useAvisos from "../../hooks/useAvisos";
 
 // Contactos y Direcciones viven en sus propios mantenedores (catálogos
 // globales). Acá solo se buscan y se vinculan al cliente (muchos a muchos);
@@ -19,6 +20,7 @@ const ESTADO_INICIAL_CLIENTE = {
 // soloCliente: ficha con únicamente los datos del cliente (razón social, RUT, fono, email),
 // sin las tablas de contactos y direcciones; no toca sus vínculos ni sus checks.
 function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly = false, modoRegistro = false, soloCliente = false }) {
+  const avisos = useAvisos();
   const [nuevoCliente, setNuevoCliente] = useState(ESTADO_INICIAL_CLIENTE);
   const { rutError, alCambiar: handleRutChange, alSalir: handleRutBlur, limpiarError: limpiarRutError } = useCampoRut((rut) => setNuevoCliente((prev) => ({ ...prev, rut })));
   const [guardando, guardar] = useGuardar();
@@ -78,24 +80,24 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
     e.preventDefault();
     if (guardando) return;
     if (!nuevoCliente.razon_social || !nuevoCliente.razon_social.trim()) {
-      alert("Ingrese la Razón Social.");
+      avisos.aviso("Ingrese la Razón Social.");
       return;
     }
     if (!nuevoCliente.rut || !nuevoCliente.rut.trim()) {
-      alert("Ingrese el RUT.");
+      avisos.aviso("Ingrese el RUT.");
       return;
     }
     // RUT "19" = comodín para clientes sin RUT conocido: se puede repetir sin validación
     const rutNormalizado = normalizarRut(nuevoCliente.rut);
     if (rutNormalizado !== "19") {
       if (!validarRUT(nuevoCliente.rut)) {
-        alert("RUT inválido.");
+        avisos.aviso("RUT inválido.");
         return;
       }
       // Si el RUT ya pertenece a otro cliente, el servidor lo rechaza al guardar y avisa con su código
     }
     if (String(nuevoCliente.email || "").trim() && !validarEmail(nuevoCliente.email)) {
-      alert("Email inválido.");
+      avisos.aviso("Email inválido.");
       return;
     }
     // Una persona no tiene contactos vinculados (no se envían): solo su dirección, del mantenedor

@@ -5,6 +5,7 @@ import ContactoFormulario from "../contactos/ContactoFormulario";
 import DireccionFormulario from "../direcciones/DireccionFormulario";
 import "../../styles/mantenedor.css";
 import "../../styles/campo-catalogo.css";
+import useAvisos from "../../hooks/useAvisos";
 
 const FICHAS = {
   contactos: { Formulario: ContactoFormulario, propFicha: "contactoEditando", propLista: "contactos", verbo: "contacto" },
@@ -15,6 +16,7 @@ const FICHAS = {
 // Contactos / Direcciones). Al guardar actualiza el registro en el catálogo y avisa con
 // onGuardado(registroActualizado); "Guardar" la deja abierta, "Guardar y salir" la cierra.
 function ModalEditarCatalogo({ tipo, registro, onGuardado, onCerrar }) {
+  const avisos = useAvisos();
   const cfg = FICHAS[tipo];
   const [actual, setActual] = useState(registro);
   const Formulario = cfg.Formulario;
@@ -25,7 +27,7 @@ function ModalEditarCatalogo({ tipo, registro, onGuardado, onCerrar }) {
       const actualizado = (await api.get(`/api/${tipo}/${id}`)).data;
       onGuardado(actualizado);
       if (mantener) setActual(actualizado); else onCerrar();
-    } catch (err) { alert(err.response?.data?.msg || `Error al guardar el ${cfg.verbo}.`); }
+    } catch (err) { avisos.error(err.response?.data?.msg || `Error al guardar el ${cfg.verbo}.`); }
   };
 
   return createPortal(

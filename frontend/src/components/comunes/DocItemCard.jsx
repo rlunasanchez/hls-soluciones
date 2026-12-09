@@ -1,10 +1,12 @@
 import { Trash2 } from "lucide-react";
 import { upperInput } from "../../utils/helpers";
 import { clp, soloDigitos, clpInput } from "../../utils/montosDocumento";
+import useAvisos from "../../hooks/useAvisos";
 
 // Un ítem de un documento comercial (Cotización u Orden de Compra): SKU, check «Desc.» (descripción larga), Detalle,
 // Cant., Neto, Descuento y Total de la fila.
 function DocItemCard({ item, idx, soloLectura, actualizar, quitar }) {
+  const avisos = useAvisos();
   const bruto = (Number(item.cantidad) || 0) * (Number(item.neto) || 0);
   const descuentoPct = Math.min(100, Math.max(0, Number(item.descuento) || 0));
   const totalFila = Math.max(0, bruto * (1 - descuentoPct / 100));
@@ -28,9 +30,9 @@ function DocItemCard({ item, idx, soloLectura, actualizar, quitar }) {
             <input
               type="checkbox" checked={!!item.conDescripcion} disabled={soloLectura} aria-label="Descripción"
               style={{ width: "auto", margin: 0, cursor: soloLectura ? "default" : "pointer" }}
-              onChange={(e) => {
+              onChange={async (e) => {
                 if (e.target.checked) return actualizar(idx, "conDescripcion", true);
-                if (String(item.descripcion || "").trim() && !window.confirm("¿Quitar la descripción de este ítem?")) return;
+                if (String(item.descripcion || "").trim() && !(await avisos.confirmar("¿Quitar la descripción de este ítem?", { aceptar: "Quitar", peligro: true }))) return;
                 actualizar(idx, "conDescripcion", false);
                 actualizar(idx, "descripcion", "");
               }}

@@ -5,6 +5,7 @@ import useBusquedaApi from "../../hooks/useBusquedaApi";
 import ModalEditarCatalogo from "./ModalEditarCatalogo";
 import "../../styles/campo-catalogo.css";
 import "../../styles/botones.css";
+import useAvisos from "../../hooks/useAvisos";
 
 const norm = (s) => String(s || "").toUpperCase().trim();
 
@@ -43,6 +44,7 @@ const CONFIG = {
 // En la ficha del cliente se usa para vincular: excluirIds oculta lo ya vinculado y accionExtra
 // agrega un botón al lado ("Nuevo").
 function CampoCatalogo({ tipo, etiqueta, placeholder, deCliente = [], actual, datosRegistro, onElegir, onActualizado = () => {}, onEnCatalogo = null, ajeno = null, excluirIds = [], accionExtra = null, readOnly = false }) {
+  const avisos = useAvisos();
   const cfg = CONFIG[tipo];
   const [texto, setTexto] = useState("");
   const [abierto, setAbierto] = useState(false);
@@ -86,9 +88,9 @@ function CampoCatalogo({ tipo, etiqueta, placeholder, deCliente = [], actual, da
   const registrar = async () => {
     try {
       const res = await api.post(`/api/${tipo}`, { ...datosRegistro, reutilizar: true });
-      alert(res.data.existente ? cfg.yaEstaba : cfg.registrado);
+      avisos.exito(res.data.existente ? cfg.yaEstaba : cfg.registrado);
       recargar();
-    } catch (err) { alert(err.response?.data?.msg || `Error al registrar el ${cfg.verbo}.`); }
+    } catch (err) { avisos.error(err.response?.data?.msg || `Error al registrar el ${cfg.verbo}.`); }
   };
 
   const Icono = cfg.Icono;
@@ -130,8 +132,8 @@ function CampoCatalogo({ tipo, etiqueta, placeholder, deCliente = [], actual, da
             const dueno = ajeno ? ajeno(r) : null;
             return (
             <div key={`${cfg.clave(r)}-${i}`} className="bc-opcion"
-              onClick={() => {
-                if (dueno && !window.confirm(`Este ${cfg.verbo} ya está vinculado a ${dueno}.\n\n¿Agregarlo también a este cliente?`)) return;
+              onClick={async () => {
+                if (dueno && !(await avisos.confirmar(`Este ${cfg.verbo} ya está vinculado a ${dueno}.\n\n¿Agregarlo también a este cliente?`, { aceptar: "Agregar" }))) return;
                 elegir(r);
               }}>
               <div className="bc-titulo">

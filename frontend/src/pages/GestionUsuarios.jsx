@@ -11,8 +11,10 @@ import UsuarioAcciones from "../components/usuarios/UsuarioAcciones";
 import BarraFiltros from "../components/comunes/BarraFiltros";
 import { usePaginaPersistente, useClampPagina } from "../hooks/usePaginacion";
 import useFilasPorPantalla from "../hooks/useFilasPorPantalla";
+import useAvisos from "../hooks/useAvisos";
 
 function GestionUsuarios() {
+  const avisos = useAvisos();
   const [usuarios, setUsuarios] = useState([]);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [mostrarCambioPassword, setMostrarCambioPassword] = useState(false);
@@ -58,16 +60,16 @@ function GestionUsuarios() {
           rol: nuevoUsuario.rol,
           email: nuevoUsuario.email
         });
-        alert("Usuario actualizado correctamente");
+        avisos.exito("Usuario actualizado correctamente");
       } else {
         await api.post("/api/auth/registrar", nuevoUsuario);
-        alert("Usuario creado correctamente");
+        avisos.exito("Usuario creado correctamente");
       }
       setMostrarFormulario(false);
       setUsuarioEditando(null);
       fetchUsuarios();
     } catch (err) {
-      alert(err.response?.data?.msg || "Error al guardar usuario");
+      avisos.error(err.response?.data?.msg || "Error al guardar usuario");
     }
   };
 
@@ -77,12 +79,12 @@ function GestionUsuarios() {
   };
 
   const eliminarUsuario = async (id) => {
-    if (!window.confirm("¿Eliminar este usuario?")) return;
+    if (!(await avisos.confirmar("¿Eliminar este usuario?", { aceptar: "Eliminar", peligro: true }))) return;
     try {
       await api.delete(`/api/auth/eliminar-usuario/${id}`);
       fetchUsuarios();
     } catch (err) {
-      alert("Error al eliminar usuario");
+      avisos.error("Error al eliminar usuario");
     }
   };
 
@@ -91,18 +93,18 @@ function GestionUsuarios() {
       await api.put(`/api/auth/activar-usuario/${id}`, { activo: !activo });
       fetchUsuarios();
     } catch (err) {
-      alert("Error al cambiar estado");
+      avisos.error("Error al cambiar estado");
     }
   };
 
   const resetearPassword = async (id) => {
-    const nuevaPassword = prompt("Ingrese la nueva contraseña:");
+    const nuevaPassword = await avisos.pedirTexto("Ingrese la nueva contraseña:", { aceptar: "Restablecer", tipo: "password" });
     if (!nuevaPassword) return;
     try {
       await api.put(`/api/auth/resetear-password/${id}`, { nuevaPassword });
-      alert("Password restablecida correctamente");
+      avisos.exito("Password restablecida correctamente");
     } catch (err) {
-      alert("Error al restablecer password");
+      avisos.error("Error al restablecer password");
     }
   };
 
@@ -113,10 +115,10 @@ function GestionUsuarios() {
         passwordActual: data.passwordActual,
         nuevaPassword: data.nuevaPassword
       });
-      alert("Contraseña actualizada correctamente");
+      avisos.exito("Contraseña actualizada correctamente");
       setMostrarCambioPassword(false);
     } catch (err) {
-      alert(err.response?.data?.msg || "Error al cambiar contraseña");
+      avisos.error(err.response?.data?.msg || "Error al cambiar contraseña");
     }
   };
 

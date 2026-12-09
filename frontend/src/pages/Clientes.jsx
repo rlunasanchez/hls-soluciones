@@ -10,8 +10,10 @@ import { formatearRutInput } from "../utils/helpers";
 import ClienteLista from "../components/clientes/ClienteLista";
 import ClienteFormulario from "../components/clientes/ClienteFormulario";
 import useClientesListado from "../hooks/useClientesListado";
+import useAvisos from "../hooks/useAvisos";
 
 function Clientes() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [clienteEditando, setClienteEditando] = useState(null);
@@ -29,11 +31,11 @@ function Clientes() {
       const esNuevo = !clienteEditando;
       if (clienteEditando) {
         await api.put(`/api/clientes/${clienteEditando.id}`, clienteData);
-        alert("Cliente actualizado");
+        avisos.exito("Cliente actualizado");
       } else {
         const res = await api.post("/api/clientes", clienteData);
         clienteId = res.data?.id;
-        alert("Cliente creado");
+        avisos.exito("Cliente creado");
       }
       // El listado va ordenado por id DESC: un cliente recién creado siempre
       // cae en la página 1. Si el usuario venía de otra página, sin este
@@ -52,7 +54,7 @@ function Clientes() {
         fetchClientes();
       }
     } catch (err) {
-      alert(err.response?.data?.msg || "Error al guardar");
+      avisos.error(err.response?.data?.msg || "Error al guardar");
     }
   };
 
@@ -69,12 +71,12 @@ function Clientes() {
   };
 
   const eliminarCliente = async (id) => {
-    if (!window.confirm("¿Eliminar este cliente?")) return;
+    if (!(await avisos.confirmar("¿Eliminar este cliente?", { aceptar: "Eliminar", peligro: true }))) return;
     try {
       await api.delete(`/api/clientes/${id}`);
       fetchClientes();
     } catch (err) {
-      alert("Error al eliminar");
+      avisos.error("Error al eliminar");
     }
   };
 

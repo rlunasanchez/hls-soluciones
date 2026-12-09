@@ -3,11 +3,13 @@ import api from "../services/api";
 import { toUpper } from "../utils/helpers";
 import useClicFuera from "./useClicFuera";
 import useEquipoExistente from "./useEquipoExistente";
+import useAvisos from "./useAvisos";
 
 // Equipos de la OT: si el equipo escrito ya está en el mantenedor, buscador por modelo con sus
 // sugerencias, elegir un equipo (solo copia equipo/marca/modelo, la serie se borra) y registrar el de la
 // OT en el mantenedor. Ya no se carga la lista completa de equipos: se consulta al servidor.
 export default function useEquiposOT({ nuevaOrden, setNuevaOrden }) {
+  const avisos = useAvisos();
   const [busquedaModelo, setBusquedaModelo] = useState("");
   const [mostrarDropdownModelo, setMostrarDropdownModelo] = useState(false);
   const [equiposModeloSugeridos, setEquiposModeloSugeridos] = useState([]);
@@ -54,10 +56,10 @@ export default function useEquiposOT({ nuevaOrden, setNuevaOrden }) {
     const { equipo, marca, modelo, serie } = nuevaOrden;
     try {
       const res = await api.post("/api/equipos", { equipo, marca, modelo, serie });
-      alert(`Equipo creado en el mantenedor con código ${res.data.codigo}.`);
+      avisos.exito(`Equipo creado en el mantenedor con código ${res.data.codigo}.`);
       refrescarEquipo({ equipo, marca, modelo, serie: serie || null, codigo: res.data.codigo });
     } catch (err) {
-      alert(err.response?.data?.msg || "Error al registrar el equipo en el mantenedor.");
+      avisos.error(err.response?.data?.msg || "Error al registrar el equipo en el mantenedor.");
     }
   };
 

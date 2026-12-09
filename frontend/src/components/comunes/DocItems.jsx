@@ -3,6 +3,7 @@ import { Plus, ChevronUp, ChevronDown } from "lucide-react";
 import { calcularTotales, clp } from "../../utils/montosDocumento";
 import { itemVacio } from "../../utils/documentoFormato";
 import DocItemCard from "./DocItemCard";
+import useAvisos from "../../hooks/useAvisos";
 
 // El primer ítem siempre se ve completo; con más de uno se puede plegar la lista.
 const LIMITE_ITEMS = 1;
@@ -17,6 +18,7 @@ const estiloBotonLinea = (color) => ({
 // Sección "Ítems" de un documento comercial (Cotización u Orden de Compra): lista de ítems (agregar, quitar, plegar) y totales.
 // `documento` es el formulario (con `items`); `ivaPorcentaje` 0 = exento.
 function DocItems({ documento, setDocumento, soloLectura, ivaPorcentaje = 19 }) {
+  const avisos = useAvisos();
   const [colapsado, setColapsado] = useState(false);
   const { items } = documento;
   const totales = calcularTotales(items, ivaPorcentaje);
@@ -32,8 +34,8 @@ function DocItems({ documento, setDocumento, soloLectura, ivaPorcentaje = 19 }) 
     setDocumento((prev) => ({ ...prev, items: [...prev.items, itemVacio()] }));
     setColapsado(false);
   };
-  const quitar = (idx) => {
-    if (!window.confirm(`¿Eliminar el Ítem ${idx + 1}?`)) return;
+  const quitar = async (idx) => {
+    if (!(await avisos.confirmar(`¿Eliminar el Ítem ${idx + 1}?`, { aceptar: "Eliminar", peligro: true }))) return;
     setDocumento((prev) => {
       const restantes = prev.items.filter((_, i) => i !== idx);
       // Nunca dejar la lista vacía: el formulario siempre muestra el Ítem 1.
