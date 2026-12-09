@@ -28,9 +28,11 @@ import useGuardarOrden from "../hooks/useGuardarOrden";
 import useAdjuntosOrden from "../hooks/useAdjuntosOrden";
 import useOrdenesListado from "../hooks/useOrdenesListado";
 import { hoyIso } from "../utils/fechas";
+import useAvisos from "../hooks/useAvisos";
 
 
 function OrdenTrabajo() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   
@@ -165,13 +167,13 @@ function OrdenTrabajo() {
   useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden });
 
   const eliminarOrden = async (id) => {
-    if (!window.confirm("¿Está seguro de eliminar esta orden de trabajo?")) return;
+    if (!(await avisos.confirmar("¿Está seguro de eliminar esta orden de trabajo?", { aceptar: "Eliminar", peligro: true }))) return;
     try {
       await api.delete(`/api/ordenes/${id}`);
       fetchOrdenes();
     } catch (err) {
       console.error("Error al eliminar orden:", err);
-      alert("Error al eliminar la orden");
+      avisos.error("Error al eliminar la orden");
     }
   };
 

@@ -10,8 +10,10 @@ import ContactoFormulario from "../components/contactos/ContactoFormulario";
 import ContactoTabla from "../components/contactos/ContactoTabla";
 import ContactoCard from "../components/contactos/ContactoCard";
 import useContactosListado from "../hooks/useContactosListado";
+import useAvisos from "../hooks/useAvisos";
 
 function Contactos() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const {
     contactos, loading, recargar, totalPaginas, paginaActual, setPaginaActual, filtroNombre, setFiltroNombre
@@ -39,7 +41,7 @@ function Contactos() {
   };
 
   const eliminarContacto = async (id) => {
-    if (!window.confirm("¿Eliminar este contacto?")) return;
+    if (!(await avisos.confirmar("¿Eliminar este contacto?", { aceptar: "Eliminar", peligro: true }))) return;
     try {
       try {
         await api.delete(`/api/contactos/${id}`);
@@ -47,12 +49,12 @@ function Contactos() {
         // Vinculado a clientes: se muestra cuáles y se pide confirmar antes de quitárselo a todos
         if (err.response?.status !== 409) throw err;
         const lista = err.response.data.clientes.map((c) => `• ${c.codigo} ${c.razon_social}`).join("\n");
-        if (!window.confirm(`Este contacto está vinculado a ${err.response.data.clientes.length} cliente(s):\n\n${lista}\n\nSi lo eliminas, desaparece de todos ellos. ¿Eliminar de todos modos?`)) return;
+        if (!(await avisos.confirmar(`Este contacto está vinculado a ${err.response.data.clientes.length} cliente(s):\n\n${lista}\n\nSi lo eliminas, desaparece de todos ellos. ¿Eliminar de todos modos?`, { aceptar: "Eliminar", peligro: true }))) return;
         await api.delete(`/api/contactos/${id}?forzar=1`);
       }
       recargar();
     } catch (err) {
-      alert("Error al eliminar");
+      avisos.error("Error al eliminar");
     }
   };
 
@@ -76,7 +78,7 @@ function Contactos() {
       }
     } catch (err) {
       const msg = err.response?.data?.msg;
-      alert(msg || "Error al guardar");
+      avisos.error(msg || "Error al guardar");
     }
   };
 

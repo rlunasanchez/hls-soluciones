@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, Save, X } from "lucide-react";
 import { validarEmail } from "../../utils/helpers";
 import { ROLES, ROLES_OPCIONES } from "../../utils/roles";
+import useAvisos from "../../hooks/useAvisos";
 
 const ufCss = `.uf-wrap{background:white;border-radius:16px;box-shadow:var(--shadow-lg);overflow:hidden}
 .uf-head{background:var(--gradient);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
@@ -22,6 +23,7 @@ const ufCss = `.uf-wrap{background:white;border-radius:16px;box-shadow:var(--sha
 @media(max-width:768px){.uf-r2{grid-template-columns:1fr}.uf-form{padding:12px;gap:10px}.uf-f input,.uf-f select{padding:10px 12px;font-size:.9rem;min-height:44px}.uf-sub{flex-direction:column}.uf-sub button{width:100%;justify-content:center}}`;
 
 function UsuarioFormulario({ usuarioEditando, onSave, onCancel }) {
+  const avisos = useAvisos();
   const [nuevoUsuario, setNuevoUsuario] = useState({
     usuario: usuarioEditando?.usuario || "",
     nombre: usuarioEditando?.nombre || "",
@@ -33,7 +35,7 @@ function UsuarioFormulario({ usuarioEditando, onSave, onCancel }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (nuevoUsuario.email && !validarEmail(nuevoUsuario.email)) {
-      alert("Email inválido.");
+      avisos.aviso("Email inválido.");
       return;
     }
     onSave(nuevoUsuario, usuarioEditando?.id);

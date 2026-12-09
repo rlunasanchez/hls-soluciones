@@ -15,6 +15,7 @@ import { toUpper, normalizarRut } from "../../utils/helpers";
 import api from "../../services/api";
 import { clientePorId } from "../../utils/clientesApi";
 import { contactosDeCliente, direccionesDeCliente } from "../../utils/clienteVinculos";
+import useAvisos from "../../hooks/useAvisos";
 
 function OrdenFormCliente({
   busquedaCliente, setBusquedaCliente,
@@ -32,6 +33,7 @@ function OrdenFormCliente({
   soloEmpresa = false,   // Orden de Compra: el proveedor siempre es una empresa
   etiqueta = "Cliente"   // «Proveedor» en la Orden de Compra
 }) {
+  const avisos = useAvisos();
   const contactosDisponibles = contactosDeCliente(clienteSeleccionado);
 
   const normTxt = (s) => String(s || "").toUpperCase().trim();
@@ -168,7 +170,7 @@ function OrdenFormCliente({
       const actualizado = await clientePorId(clienteSeleccionado.id);
       if (actualizado && setClienteSeleccionado) setClienteSeleccionado(actualizado);
     } catch (err) {
-      alert(err.response?.data?.msg || "Error al vincular al cliente.");
+      avisos.error(err.response?.data?.msg || "Error al vincular al cliente.");
     } finally {
       setVinculando(false);
     }

@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Package, Save, X } from "lucide-react";
 import { toUpper, upperInput } from "../../utils/helpers";
+import useAvisos from "../../hooks/useAvisos";
 
 function EquipoFormulario({ equipoEditando, onCancel, onSave, readOnly = false }) {
+  const avisos = useAvisos();
   const [nuevoEquipo, setNuevoEquipo] = useState({
     codigo: "", equipo: "", modelo: "", marca: "", serie: ""
   });
@@ -29,7 +31,7 @@ function EquipoFormulario({ equipoEditando, onCancel, onSave, readOnly = false }
     e.stopPropagation();
     if (guardandoRef.current) return;
     if (nuevoEquipo.equipo.trim().length < 2) {
-      alert("Ingrese el Equipo (mínimo 2 caracteres) antes de guardar.");
+      avisos.aviso("Ingrese el Equipo (mínimo 2 caracteres) antes de guardar.");
       return;
     }
     guardandoRef.current = true;

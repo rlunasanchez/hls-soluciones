@@ -1,7 +1,9 @@
 import { Plus, Trash2 } from "lucide-react";
 import { MAX_INSUMOS } from "../../utils/constantes";
+import useAvisos from "../../hooks/useAvisos";
 
 function OrdenFormInsumos({ insumos, insumosVisibles, setInsumosVisibles, setInsumos, readOnly }) {
+  const avisos = useAvisos();
   const actualizarInsumo = (idx, valor) => {
     const nuevos = [...insumos];
     nuevos[idx].nombre = valor.toUpperCase();
@@ -35,8 +37,8 @@ function OrdenFormInsumos({ insumos, insumosVisibles, setInsumosVisibles, setIns
               <input type="text" value={ins.nombre} onChange={(e) => actualizarInsumo(idx, e.target.value)} disabled={readOnly} />
             </div>
             {!readOnly && (
-              <button type="button" className="of-ins-del" onClick={() => {
-                if (!window.confirm(`¿Eliminar insumo ${idx + 1}?`)) return;
+              <button type="button" className="of-ins-del" onClick={async () => {
+                if (!(await avisos.confirmar(`¿Eliminar insumo ${idx + 1}?`, { aceptar: "Eliminar", peligro: true }))) return;
                 const nuevas = insumos.filter((_, i) => i !== idx);
                 while (nuevas.length < MAX_INSUMOS) nuevas.push({ nombre: "" });
                 setInsumos(nuevas);

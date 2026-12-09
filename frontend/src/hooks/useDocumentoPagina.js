@@ -1,19 +1,21 @@
 import api from "../services/api";
 import { invalidar } from "../services/cache";
 import { imprimirHtml } from "../utils/imprimir";
+import useAvisos from "./useAvisos";
 
 // Eliminar y generar el PDF de un documento comercial desde su pantalla (Cotizaciones u Orden de Compra).
 // cfg = { ruta, generarHtml(doc), titulo(doc), alEliminar(), invalidarRutas, textos: { confirmarEliminar, errorEliminar, errorPDF } }.
 export default function useDocumentoPagina({ ruta, generarHtml, titulo, alEliminar, invalidarRutas = [], textos }) {
+  const avisos = useAvisos();
   const eliminar = async (id) => {
-    if (!confirm(textos.confirmarEliminar)) return;
+    if (!(await avisos.confirmar(textos.confirmarEliminar, { aceptar: "Eliminar", peligro: true }))) return;
     try {
       await api.delete(`${ruta}/${id}`);
       invalidarRutas.forEach(invalidar);
       alEliminar();
     } catch (err) {
       console.error("Error al eliminar:", err);
-      alert(textos.errorEliminar);
+      avisos.error(textos.errorEliminar);
     }
   };
 
@@ -25,7 +27,7 @@ export default function useDocumentoPagina({ ruta, generarHtml, titulo, alElimin
       imprimirHtml(generarHtml(doc), titulo(doc));
     } catch (err) {
       console.error("Error al generar el PDF:", err);
-      alert(textos.errorPDF);
+      avisos.error(textos.errorPDF);
     }
   };
 

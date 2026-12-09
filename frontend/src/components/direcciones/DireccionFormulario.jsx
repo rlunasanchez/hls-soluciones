@@ -3,8 +3,10 @@ import { MapPin, X } from "lucide-react";
 import { toUpper, upperInput } from "../../utils/helpers";
 import useGuardar from "../../hooks/useGuardar";
 import AccionesFicha from "../comunes/AccionesFicha";
+import useAvisos from "../../hooks/useAvisos";
 
 function DireccionFormulario({ direccionEditando, onCancel, onSave, readOnly = false }) {
+  const avisos = useAvisos();
   const [nuevaDireccion, setNuevaDireccion] = useState({
     codigo: "", direccion: "", ciudad: "", comuna: ""
   });
@@ -26,7 +28,7 @@ function DireccionFormulario({ direccionEditando, onCancel, onSave, readOnly = f
     e.stopPropagation();
     if (guardando) return;
     if (nuevaDireccion.direccion.trim().length < 5) {
-      alert("Ingrese la dirección completa (mínimo 5 caracteres).");
+      avisos.aviso("Ingrese la dirección completa (mínimo 5 caracteres).");
       return;
     }
     guardar(() => onSave({ ...nuevaDireccion }, direccionEditando?.id, mantener));

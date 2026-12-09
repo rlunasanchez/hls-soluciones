@@ -10,8 +10,10 @@ import DireccionFormulario from "../components/direcciones/DireccionFormulario";
 import DireccionTabla from "../components/direcciones/DireccionTabla";
 import DireccionCard from "../components/direcciones/DireccionCard";
 import useDireccionesListado from "../hooks/useDireccionesListado";
+import useAvisos from "../hooks/useAvisos";
 
 function Direcciones() {
+  const avisos = useAvisos();
   const navigate = useNavigate();
   const {
     direcciones, loading, recargar, totalPaginas, paginaActual, setPaginaActual, filtroDireccion, setFiltroDireccion
@@ -39,7 +41,7 @@ function Direcciones() {
   };
 
   const eliminarDireccion = async (id) => {
-    if (!window.confirm("¿Eliminar esta dirección?")) return;
+    if (!(await avisos.confirmar("¿Eliminar esta dirección?", { aceptar: "Eliminar", peligro: true }))) return;
     try {
       try {
         await api.delete(`/api/direcciones/${id}`);
@@ -47,12 +49,12 @@ function Direcciones() {
         // Vinculada a clientes: se muestra cuáles y se pide confirmar antes de quitársela a todos
         if (err.response?.status !== 409) throw err;
         const lista = err.response.data.clientes.map((c) => `• ${c.codigo} ${c.razon_social}`).join("\n");
-        if (!window.confirm(`Esta dirección está vinculada a ${err.response.data.clientes.length} cliente(s):\n\n${lista}\n\nSi la eliminas, desaparece de todos ellos. ¿Eliminar de todos modos?`)) return;
+        if (!(await avisos.confirmar(`Esta dirección está vinculada a ${err.response.data.clientes.length} cliente(s):\n\n${lista}\n\nSi la eliminas, desaparece de todos ellos. ¿Eliminar de todos modos?`, { aceptar: "Eliminar", peligro: true }))) return;
         await api.delete(`/api/direcciones/${id}?forzar=1`);
       }
       recargar();
     } catch (err) {
-      alert("Error al eliminar");
+      avisos.error("Error al eliminar");
     }
   };
 
@@ -76,7 +78,7 @@ function Direcciones() {
       }
     } catch (err) {
       const msg = err.response?.data?.msg;
-      alert(msg || "Error al guardar");
+      avisos.error(msg || "Error al guardar");
     }
   };
 
