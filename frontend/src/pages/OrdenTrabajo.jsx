@@ -27,6 +27,7 @@ import useOrdenDesdeNavegacion from "../hooks/useOrdenDesdeNavegacion";
 import useGuardarOrden from "../hooks/useGuardarOrden";
 import useAdjuntosOrden from "../hooks/useAdjuntosOrden";
 import useOrdenesListado from "../hooks/useOrdenesListado";
+import { hoyIso } from "../utils/fechas";
 
 
 function OrdenTrabajo() {
@@ -95,7 +96,7 @@ function OrdenTrabajo() {
       ...ordenVacia(tecnicoDeSesion()),
       ...(clienteInicial ? ordenParaCliente(clienteInicial) : {}),
       numeroOrden: numeroOt,
-      fecha: new Date().toISOString().split("T")[0]
+      fecha: hoyIso()
     });
     setEditingId(null);
     setOrdenIdActual(null);

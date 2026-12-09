@@ -1,4 +1,5 @@
 import { toUpper } from "./helpers";
+import { hoyIso } from "./fechas";
 import { terceroVacio, terceroAFormulario, terceroDesdeOrden } from "./documentoFormato";
 
 // Formato del formulario del Informe Técnico. Lo común a los documentos (cliente, contacto, dirección y ejecutivo) está en
@@ -8,7 +9,7 @@ import { terceroVacio, terceroAFormulario, terceroDesdeOrden } from "./documento
 const dia = (v) => String(v || "").substring(0, 10);
 
 export const informeVacio = () => ({
-  fechaEmision: new Date().toISOString().split("T")[0],
+  fechaEmision: hoyIso(),
   atencion: "",
   ...terceroVacio(),
   equipo: "", marca: "", modelo: "", serie: "", nivelTinta: "", contadorPaginas: "", fechaIngreso: "", falla: "",

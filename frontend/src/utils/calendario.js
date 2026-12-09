@@ -1,4 +1,7 @@
 import { MENU_MODULOS } from "./menuModulos";
+import { aIso, hoyIso } from "./fechas";
+
+export { hoyIso };
 
 // Lógica sin interfaz del calendario del inicio: fechas del mes, textos en español y qué evento abre cada pantalla.
 // Todas las fechas viajan como texto AAAA-MM-DD (sin hora): así no hay desfase de zona horaria con el servidor.
@@ -6,9 +9,6 @@ import { MENU_MODULOS } from "./menuModulos";
 export const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 export const DIAS_SEMANA = ["L", "M", "M", "J", "V", "S", "D"];
 
-const dos = (n) => String(n).padStart(2, "0");
-export const aIso = (fecha) => `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
-export const hoyIso = () => aIso(new Date());
 const deIso = (iso) => { const [a, m, d] = iso.split("-").map(Number); return new Date(a, m - 1, d); };
 
 // «Jueves, 3 de diciembre de 2026» a partir de AAAA-MM-DD

@@ -1,4 +1,5 @@
 import { toUpper } from "./helpers";
+import { hoyIso } from "./fechas";
 import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroDesdeOrden, guiaFacturaDeOrden, formularioAPayload } from "./documentoFormato";
 
 // Formato del formulario de la Orden de Compra. Lo común a los documentos comerciales (cliente = proveedor, contacto, dirección,
@@ -14,7 +15,7 @@ export const CONDICIONES_OC = [
 ];
 
 export const ordenCompraVacia = () => ({
-  fechaEmision: new Date().toISOString().split("T")[0],
+  fechaEmision: hoyIso(),
   fechaValidoHasta: "",
   condicion: "Sin condición",
   estado: "PENDIENTE",
