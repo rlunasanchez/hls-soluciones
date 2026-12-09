@@ -67,6 +67,10 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
+### Manual de uso al día con los PDF nuevos (9-dic-2026)
+
+Se regeneraron en `docs/manual/` las 4 imágenes de los PDF (OT, cotización, orden de compra e informe técnico) y el manual (HTML y PDF) con los diseños de las v2.277 a v2.280. Solo documentación: no hay código nuevo.
+
 ### v2.280: PDF de la Orden de Servicio (OT) con el recuadro «ORDEN DE SERVICIO / N°» en el encabezado y sin el logo de Brother — PUBLICADA EL 9-DIC-2026 en `main` y `deploy/cloud` (pedido del dueño; solo frontend, sin SQL de Neon; versión anterior publicada: `474600d` en `main` y `e4d8182` en `deploy/cloud`)
 
 El encabezado de la **OT** ahora usa el mismo bloque compartido que la OC, el informe y la cotización (`cabeceraEmpresa` + `cajaTitulo` de `utils/pdfDocumento.js`): a la derecha el recuadro con **«ORDEN DE SERVICIO», «N° 02800»**, el RUT y la razón social de HLS (`cajaTitulo` ganó un tercer parámetro, `etiqueta`, para escribir «N°» en vez de «Folio N°» sin tocar los otros PDF). Como el número ya va en el recuadro, se quitó el título grande «Orden de Servicio N° …» de la barra de abajo; esa barra queda con el chip **«Garantía»** a la izquierda (solo si la OT es de garantía) y la **Fecha** a la derecha. **El logo de Brother con su leyenda «Autorizado» se quitó «de momento»**: se borró del PDF su marcado y sus tres reglas de estilo, y `LOGO_BROTHER` y `EMPRESA.leyendaBrother` **se conservan en `utils/empresa.js`** (sin uso) para poder devolverlo. **Cómo devolver el logo de Brother:** `git revert` del commit de la v2.280 (o poner `slotLogo(LOGO_BROTHER, "BROTHER", "logo-brother")` y la leyenda en una columna del encabezado). Efecto de la reutilización: el logo de HLS de la OT queda centrado, como en los demás PDF.
