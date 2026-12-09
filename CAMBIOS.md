@@ -67,7 +67,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Hecho el 4-dic-2026:** la columna `unidad` de `ordenes_compra_items` ya fue borrada en Neon (por el dueño) y en el MySQL local, con Render sirviendo v2.263 o posterior. Ninguna base la tiene ya, igual que `crear_tablas.sql`.
 
-### v2.279: PDF de la Cotización con el recuadro «COTIZACIÓN / Folio N°» en el encabezado — SOLO LOCAL (pedido del dueño el 9-dic-2026; solo frontend, sin SQL de Neon)
+### v2.279: PDF de la Cotización con el recuadro «COTIZACIÓN / Folio N°» en el encabezado — PUBLICADA EL 9-DIC-2026 en `main` y `deploy/cloud` (pedido del dueño; solo frontend, sin SQL de Neon; versión anterior publicada: `123145e` en `main` y `712e0b6` en `deploy/cloud`)
 
 El recuadro de la derecha del encabezado de la Orden de Compra (título, folio, RUT y razón social de HLS) ahora también va en la **cotización**, con el texto «COTIZACIÓN» y su folio. Como el folio ya va en el recuadro, se quitó de la barra de abajo el título grande «Cotización N° …» (el recuadro azul del folio); esa barra queda solo con las dos fechas, **Emisión** y **Válido hasta**, alineadas a la derecha. Se reutilizan `ESTILOS_CAJA_TITULO` y `cajaTitulo` de `utils/pdfDocumento.js` (los mismos de la OC y el informe), así que se quitó el ajuste propio del encabezado de la v2.226 (`.enc` de 28 mm + 1fr + 28 mm). **Efecto:** el logo de HLS de la cotización queda centrado, igual que en la OC y el informe (la regla es compartida); el PDF de la OT no cambia. **Cómo volver:** `git revert` del commit de la v2.279.
 
