@@ -53,6 +53,7 @@ export const filaTexto = (etiqueta, texto) => (
 export const ESTILOS_CAJA_TITULO = `
 /* Encabezado: logo y datos de HLS a la izquierda y el recuadro con el título y el folio del documento a la derecha. */
 .enc { grid-template-columns: 28mm 1fr 50mm; }
+.logo-hls { align-self: center; }   /* el logo de HLS sube y queda centrado con los datos de la empresa (en la OT y la cotización va abajo) */
 .caja-oc { border: .75pt solid #0C4A8C; border-radius: 6pt; padding: 2mm 3mm; text-align: center; }
 .caja-oc .t { font-size: 10pt; font-weight: 800; letter-spacing: .04em; color: #0C4A8C; }
 .caja-oc .n { font-size: 11pt; font-weight: 800; color: #111827; font-variant-numeric: tabular-nums; }

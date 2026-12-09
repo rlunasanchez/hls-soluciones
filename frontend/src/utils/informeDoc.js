@@ -13,7 +13,6 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}${ESTILOS_SELLO}
 .carta p { margin: 0 0 3.5mm; }
 .carta .fecha { text-align: right; }
 .carta .up { text-transform: uppercase; }
-.logo-hls { align-self: center; }   /* el logo de HLS sube y queda centrado con los datos de la empresa (en los otros PDF va abajo) */
 /* Datos del equipo: un bloque centrado en la hoja (ancho de su contenido, hasta 150 mm). La conclusión y el saludo van a la izquierda, alineados con «Sr. (es)». */
 .carta .bloque { width: fit-content; max-width: 150mm; margin: 0 auto; }
 .carta .datos { display: grid; grid-template-columns: 38mm auto; row-gap: 1mm; margin: 0 0 5mm; }
