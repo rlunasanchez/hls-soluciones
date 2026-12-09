@@ -13,11 +13,14 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}${ESTILOS_SELLO}
 .carta p { margin: 0 0 3.5mm; }
 .carta .fecha { text-align: right; }
 .carta .up { text-transform: uppercase; }
-.carta .datos { display: grid; grid-template-columns: 38mm 1fr; row-gap: 1mm; margin: 0 0 5mm 10mm; }
+.logo-hls { align-self: center; }   /* el logo de HLS sube y queda centrado con los datos de la empresa (en los otros PDF va abajo) */
+/* Datos del equipo, conclusión y saludo: un solo bloque centrado en la hoja (ancho de su contenido, hasta 150 mm) con el mismo borde izquierdo. */
+.carta .bloque { width: fit-content; max-width: 150mm; margin: 0 auto; }
+.carta .datos { display: grid; grid-template-columns: 38mm auto; row-gap: 1mm; margin: 0 0 5mm; }
 .carta .datos .k { color: #6B7280; }
 .carta .datos .v { font-weight: 600; text-transform: uppercase; overflow-wrap: anywhere; }
-.carta .conclusion { margin: 0 0 6mm 10mm; white-space: pre-wrap; overflow-wrap: anywhere; }
-.firma { position: relative; width: 78mm; margin-top: 36mm; text-align: center; break-inside: avoid; }
+.carta .conclusion { margin: 0 0 6mm; white-space: pre-wrap; overflow-wrap: anywhere; }
+.firma { position: relative; width: 78mm; margin: 36mm auto 0; text-align: center; break-inside: avoid; }
 .firma .sello-pos { position: absolute; left: 50%; top: -34mm; margin-left: -15mm; }
 .firma .linea { border-top: .5pt solid #64748B; padding-top: 1mm; font-weight: 600; }
 .firma .peque { font-size: 7.5pt; color: #6B7280; }
@@ -46,6 +49,7 @@ export function generarHtmlInforme(inf) {
     ${String(inf.atencion || "").trim() ? `<p><b>Atención:</b> <span class="up">${esc(inf.atencion)}</span></p>` : ""}
     <p>De nuestra consideración: en conformidad a lo solicitado informo a UD.:</p>
     <p>En revisión efectuada a:</p>
+    <div class="bloque">
     <div class="datos">
       ${fila("Equipo", equipo)}
       ${fila("Serie", inf.serie)}
@@ -59,6 +63,7 @@ export function generarHtmlInforme(inf) {
     </div>
     ${String(inf.conclusion || "").trim() ? `<div class="conclusion">${esc(inf.conclusion)}</div>` : ""}
     <p>Saludos cordiales,</p>
+    </div>
     <div class="firma">
       <div class="sello-pos">${selloSvg(fecha(inf.fecha_emision))}</div>
       <div class="linea">${esc(capitalizarNombre(inf.ejecutivo || ""))}</div>
