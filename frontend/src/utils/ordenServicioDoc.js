@@ -1,9 +1,10 @@
 // Generador del documento "Orden de Servicio" (HTML listo para imprimir/guardar como PDF).
 // Función pura: no toca el DOM ni React. La impresión la dispara utils/imprimir.js.
-import { EMPRESA, LOGO_HLS, LOGO_BROTHER, CONDICIONES_ORDEN_SERVICIO } from "./empresa";
+import { CONDICIONES_ORDEN_SERVICIO } from "./empresa";
 import { capitalizarNombre } from "./helpers";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
-import { esc, fecha, campo, h2, slotLogo } from "./pdfHelpers";
+import { esc, fecha, campo, h2 } from "./pdfHelpers";
+import { ESTILOS_CAJA_TITULO, cabeceraEmpresa, cajaTitulo } from "./pdfDocumento";
 
 const parseJsonArray = (val) => {
   try {
@@ -73,12 +74,11 @@ function piePagina(orden) {
 // respecto al informe en papel: secciones como tarjetas con tinte suave,
 // barra de acento en vez de línea completa, folio como badge, chips
 // rellenos. Mismo orden de datos que antes, solo cambia la piel visual.
-const ESTILOS = `${ESTILOS_COMUNES}
-.logo-brother { width: 20mm; height: 8mm; }
-.brother-box { text-align: center; align-self: flex-end; }
-.brother-leyenda { margin-top: 2pt; font-size: 6pt; text-transform: uppercase; letter-spacing: .1em; color: #6B7280; }
+const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
+/* El encabezado lleva a la derecha el recuadro «ORDEN DE SERVICIO / N°» (el mismo de la OC y la cotización, v2.280); el logo de Brother se quitó «de momento». */
+.titulo-barra { justify-content: flex-end; }
 .emitida { margin: 2pt 0 0; font-size: 7pt; color: #6B7280; }
-.garantia-chip { display: inline-block; margin-left: 8pt; background: #0C4A8C; border-radius: 999px; padding: 2pt 9pt; font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #fff; vertical-align: middle; }
+.garantia-chip { display: inline-block; margin-right: auto; background: #0C4A8C; border-radius: 999px; padding: 2pt 9pt; font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #fff; vertical-align: middle; }
 .chips { margin-top: .8mm; }
 .chip { display: inline-block; max-width: 100%; overflow-wrap: anywhere; background: #E8F1FB; border: .5pt solid rgba(12,74,140,.15); border-radius: 999px; padding: 1.5pt 7pt; font-size: 9pt; font-weight: 600; color: #0C4A8C; margin: 0 3pt 2pt 0; }
 .txt { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; font-size: 9pt; orphans: 3; widows: 3; }
@@ -166,27 +166,10 @@ export function generarHtmlOrdenServicio(orden, opciones) {
 </head>
 <body>
   <div class="page">
-  <div class="header-card">
-    <div class="enc">
-      ${slotLogo(LOGO_HLS, "HLS", "logo-hls")}
-      <div class="emp-datos">
-        <h1>${esc(EMPRESA.nombre)}</h1>
-        <p>${esc(EMPRESA.direccion)}</p>
-        <p>Fono: ${esc(EMPRESA.fono)} · ${esc(EMPRESA.email)} · ${esc(EMPRESA.web)}</p>
-      </div>
-      <div class="brother-box">
-        ${slotLogo(LOGO_BROTHER, "BROTHER", "logo-brother")}
-        <div class="brother-leyenda">${esc(EMPRESA.leyendaBrother)}</div>
-      </div>
-    </div>
-    <div class="filete-1"></div>
-    <div class="filete-2"></div>
-  </div>
+  ${cabeceraEmpresa(cajaTitulo("ORDEN DE SERVICIO", numero, "N°"))}
 
   <div class="titulo-barra">
-    <div>
-      <h1>Orden de Servicio <span class="folio-numero"><span class="l">N°</span><span class="v">${esc(numero)}</span></span>${orden.es_garantia ? '<span class="garantia-chip">Garantía</span>' : ""}</h1>
-    </div>
+    ${orden.es_garantia ? '<span class="garantia-chip">Garantía</span>' : ""}
     <div class="folio">
       <span class="l">Fecha</span>
       <span class="v">${esc(fecha(orden.fecha))}</span>
