@@ -2,7 +2,8 @@
 // Este archivo es idéntico en `main` (MySQL) y en `deploy/cloud` (PostgreSQL): usa
 // marcadores "?" y `numerarMarcadores` los convierte a $1, $2… solo para PostgreSQL.
 
-const LIMITE_MAXIMO = 100;
+import { LIMITE_PAGINA, leerLimite } from "./limites.js";
+
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 // Escapa % _ \ para que el texto buscado se tome literal dentro de un LIKE.
@@ -12,7 +13,7 @@ export const comoLike = (texto) => `%${escaparLike(texto)}%`;
 // Página y límite desde la consulta (acepta pagina/limite y los antiguos page/limit).
 export function leerPaginacion(query) {
   const pagina = Math.max(parseInt(query.pagina ?? query.page, 10) || 1, 1);
-  const limite = Math.min(Math.max(parseInt(query.limite ?? query.limit, 10) || 10, 1), LIMITE_MAXIMO);
+  const limite = leerLimite({ limite: query.limite ?? query.limit }, 10, LIMITE_PAGINA);
   return { pagina, limite, offset: (pagina - 1) * limite };
 }
 

@@ -3,6 +3,7 @@ import { ToggleLeft, ToggleRight, Users, Key } from "lucide-react";
 import api from "../services/api";
 import { getCached } from "../services/cache";
 import { parseToken } from "../utils/helpers";
+import { esAdmin, USUARIO_ADMIN } from "../utils/roles";
 import HeaderModulo from "../components/comunes/HeaderModulo";
 import UsuarioFormulario from "../components/usuarios/UsuarioFormulario";
 import CambioPasswordForm from "../components/usuarios/CambioPasswordForm";
@@ -140,9 +141,9 @@ function GestionUsuarios() {
 
   return (
     <div className="container">
-      <HeaderModulo titulo={rol === 'admin' ? 'Gestión de Usuarios' : 'Mi Cuenta'} Icono={Users} />
+      <HeaderModulo titulo={esAdmin(rol) ? 'Gestión de Usuarios' : 'Mi Cuenta'} Icono={Users} />
 
-      {rol === 'admin' && (
+      {esAdmin(rol) && (
         <BarraFiltros
           acciones={[
             { texto: "Nuevo Usuario", onClick: () => setMostrarFormulario(true) },
@@ -156,7 +157,7 @@ function GestionUsuarios() {
         />
       )}
 
-      {rol === 'admin' ? (
+      {esAdmin(rol) ? (
         <>
           <div className="table-container">
             <table>
@@ -180,10 +181,10 @@ function GestionUsuarios() {
                     <td data-label="Usuario"><strong>{u.usuario}</strong></td>
                     <td data-label="Correo" style={{ textTransform: 'none' }}>{u.email || '-'}</td>
                     <td data-label="Rol">
-                      <span className={`badge ${u.rol === 'admin' ? 'badge-primary' : 'badge-info'}`}>{u.rol}</span>
+                      <span className={`badge ${esAdmin(u.rol) ? 'badge-primary' : 'badge-info'}`}>{u.rol}</span>
                     </td>
                     <td data-label="Estado">
-                      {u.usuario === 'admin' ? (
+                      {u.usuario === USUARIO_ADMIN ? (
                         <span className="badge badge-success">Activo</span>
                       ) : (
                         <button className="table-btn" onClick={() => toggleActivo(u.id, u.activo)}
@@ -213,7 +214,7 @@ function GestionUsuarios() {
               <div key={u.id} className="data-card">
                 <div className="data-card-header">
                   <strong>{u.usuario}</strong>
-                  <span className={`badge ${u.rol === 'admin' ? 'badge-primary' : 'badge-info'}`}>{u.rol}</span>
+                  <span className={`badge ${esAdmin(u.rol) ? 'badge-primary' : 'badge-info'}`}>{u.rol}</span>
                 </div>
                 <div className="data-card-row">
                   <span className="data-card-label">Nombre</span>
@@ -234,7 +235,7 @@ function GestionUsuarios() {
                   <span className="data-card-value">{u.fecha_creacion ? new Date(u.fecha_creacion).toLocaleDateString("es-CL") : '-'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginTop: '12px' }}>
-                  {u.usuario === 'admin' ? (
+                  {u.usuario === USUARIO_ADMIN ? (
                     <span className="badge badge-success">Activo</span>
                   ) : (
                     <button className="table-btn" onClick={() => toggleActivo(u.id, u.activo)}

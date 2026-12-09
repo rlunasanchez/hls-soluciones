@@ -1,38 +1,12 @@
-import { useState } from "react";
-import { upperInput, validarRUT } from "../../utils/helpers";
+import useCampoRut from "../../hooks/useCampoRut";
+import { upperInput } from "../../utils/helpers";
 
 // Datos propios del cliente en la OT (nombre, RUT, fono, email) y su tipo. bloqueados: campos que
 // coinciden con la ficha del cliente seleccionado y solo se cambian con "Editar".
 // soloEmpresa (Orden de Compra): no hay selector Empresa/Persona; `etiqueta` es «Proveedor» en vez de «Cliente».
 function OrdenDatosCliente({ nuevaOrden, setNuevaOrden, readOnly = false, esPersona = false, tieneCliente = false, bloqueados = {}, soloEmpresa = false, etiqueta = "Cliente" }) {
-  const [rutError, setRutError] = useState("");
 
-  const handleRutChange = (e) => {
-    let val = upperInput(e, /[^0-9K-]/g);
-    if (val.length > 12) val = val.slice(0, 12);
-    const partes = val.split("-");
-    if (partes.length === 2) {
-      if (partes[1].length > 1) partes[1] = partes[1][0];
-      if (partes[0].length > 0) partes[0] = partes[0].replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
-    } else if (partes.length === 1 && partes[0].length > 0) {
-      partes[0] = partes[0].replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
-    }
-    val = partes.join("-");
-    setNuevaOrden({ ...nuevaOrden, rut: val });
-    if (rutError && val.length >= 9 && validarRUT(val)) setRutError("");
-  };
-
-  const handleRutBlur = (e) => {
-    const val = e.target.value;
-    if (!val) { setRutError(""); return; }
-    const limpio = val.replace(/\./g, "").toUpperCase();
-    const tieneGuion = limpio.includes("-");
-    const match = limpio.match(/^(\d+)-([K0-9])$/);
-    if (match) { if (validarRUT(val)) setRutError(""); else setRutError("RUT inválido"); return; }
-    if (tieneGuion && !match) setRutError("RUT inválido");
-    else if (!tieneGuion && limpio.length >= 5) setRutError("Falta el guion y dígito verificador");
-    else setRutError("");
-  };
+  const { rutError, alCambiar: handleRutChange, alSalir: handleRutBlur } = useCampoRut((rut) => setNuevaOrden((prev) => ({ ...prev, rut })));
 
   return (
   <div className="of-caja">

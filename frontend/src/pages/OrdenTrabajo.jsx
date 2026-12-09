@@ -36,7 +36,7 @@ function OrdenTrabajo() {
   
   // Listado de órdenes: carga, filtros y paginación
   const {
-    ordenes, loading, fetchOrdenes, ordenesPag, totalPaginas, paginaActual, setPaginaActual,
+    loading, fetchOrdenes, ordenesPag, totalPaginas, paginaActual, setPaginaActual,
     filtroNumeroOrden, setFiltroNumeroOrden, filtroCliente, setFiltroCliente, filtroSerie, setFiltroSerie,
     filtroEstado, setFiltroEstado, filtroGarantia, setFiltroGarantia,
     filtroFechaDesde, setFiltroFechaDesde, filtroFechaHasta, setFiltroFechaHasta
@@ -61,7 +61,7 @@ function OrdenTrabajo() {
   // Ref para detectar clics fuera del desplegable de clientes
   const clienteDropdownRef = useRef(null);
   
-  // Insumos dinámicos (se muestran de a 2; hasta 12)
+  // Insumos dinámicos (se muestran de a 2; hasta MAX_INSUMOS)
   const [insumos, setInsumos] = useState(insumosVacios);
   const [insumosVisibles, setInsumosVisibles] = useState(2);
 

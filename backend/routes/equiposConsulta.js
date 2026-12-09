@@ -3,6 +3,8 @@ import pool from "../config/db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { filtrosListadoEquipos, filtrosBusquedaEquipos, ordenSugerenciasEquipos, leerLimiteSugerencias } from "../utils/filtrosEquipos.js";
 import { leerPaginacion, paginacion } from "../utils/filtrosOrdenes.js";
+import { LIMITE_SIN_FILTROS } from "../utils/limites.js";
+import { errorServidor } from "../utils/errores.js";
 
 // Consultas de Equipos: listado (con paginación en el servidor), buscador por texto y verificación de
 // un equipo repetido. Las altas, ediciones y bajas están en equipos.js, que monta este router antes
@@ -28,11 +30,10 @@ router.get("/", authMiddleware, async (req, res) => {
       const [rows] = await pool.query(`SELECT * FROM equipos ${where} ${orderBy} LIMIT ?`, [...params, ...paramsOrden, leerLimiteSugerencias(req.query)]);
       return res.json(rows);
     }
-    const [rows] = await pool.query("SELECT * FROM equipos ORDER BY id DESC LIMIT 100");
+    const [rows] = await pool.query(`SELECT * FROM equipos ORDER BY id DESC LIMIT ${LIMITE_SIN_FILTROS}`);
     res.json(rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -50,8 +51,7 @@ router.get("/verificar", authMiddleware, async (req, res) => {
     );
     res.json({ equipo: rows[0] || null });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 

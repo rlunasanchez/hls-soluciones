@@ -4,6 +4,7 @@ import pool from "../config/db.js";
 import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
 import consultaRouter from "./equiposConsulta.js";
 import { sincronizarOrdenesDeEquipo, reenlazarOrdenesDeEquipo, desvincularOrdenes } from "./ordenesVinculos.js";
+import { errorServidor } from "../utils/errores.js";
 
 dotenv.config();
 const router = express.Router();
@@ -30,8 +31,7 @@ router.get("/:id", authMiddleware, async (req, res) => {
     }
     res.json(rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -59,8 +59,7 @@ router.post("/", authMiddleware, async (req, res) => {
     await reenlazarOrdenesDeEquipo(pool, ins.insertId, { equipo, marca, modelo });
     res.status(201).json({ msg: "Equipo creado", codigo });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -94,8 +93,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
     await sincronizarOrdenesDeEquipo(pool, id, { equipo: equipo.trim(), marca: marca || '', modelo: modelo || '' });
     res.json({ msg: "Equipo actualizado", codigo });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -106,8 +104,7 @@ router.delete("/:id", authMiddleware, adminOnly, async (req, res) => {
     await desvincularOrdenes(pool, "equipo", id);
     res.json({ msg: "Equipo eliminado" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 

@@ -1,4 +1,4 @@
-function Pagination({ currentPage, totalPages, onPageChange, label, enLinea = false }) {
+function Pagination({ currentPage, totalPages, onPageChange, enLinea = false }) {
   if (totalPages <= 1) return null;
 
   const pages = [];

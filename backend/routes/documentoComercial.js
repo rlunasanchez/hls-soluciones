@@ -10,6 +10,7 @@ import { leerPaginacion, paginacion } from "../utils/filtrosOrdenes.js";
 import { esNumeroRepetido } from "../utils/numeroRepetido.js";
 import { crearCola } from "../utils/colaNumeracion.js";
 import { resolverVinculos } from "./ordenesVinculos.js";
+import { errorServidor } from "../utils/errores.js";
 
 // Columnas de cada ítem, con su conversión (vacío -> NULL en los textos). La FK y el orden se agregan solos.
 // Veces que se reintenta al repetirse el folio por un guardado simultáneo.
@@ -79,8 +80,7 @@ export function crearRutasDocumento(cfg) {
       const [totalResult] = await pool.query(`SELECT COUNT(*) as total FROM ${tabla} ${where}`, params);
       res.json({ [clave]: filas, pagination: paginacion(pagina, limite, parseInt(totalResult[0].total)) });
     } catch (err) {
-      console.error(err);
-      res.status(500).json({ msg: "Error del servidor" });
+      errorServidor(res, err);
     }
   });
 
@@ -95,8 +95,7 @@ export function crearRutasDocumento(cfg) {
       );
       res.json({ ...rows[0], items });
     } catch (err) {
-      console.error(err);
-      res.status(500).json({ msg: "Error del servidor" });
+      errorServidor(res, err);
     }
   });
 
@@ -134,8 +133,7 @@ export function crearRutasDocumento(cfg) {
       const { id, folio } = await enCola(() => crearDocumento(req.body, req.user.nombre || req.user.usuario));
       res.status(201).json({ msg: textos.creada, id, folio });
     } catch (err) {
-      console.error(err);
-      res.status(500).json({ msg: "Error del servidor" });
+      errorServidor(res, err);
     }
   });
 
@@ -154,8 +152,7 @@ export function crearRutasDocumento(cfg) {
       res.json({ msg: textos.actualizada });
     } catch (err) {
       await connection.rollback();
-      console.error(err);
-      res.status(500).json({ msg: "Error del servidor" });
+      errorServidor(res, err);
     } finally {
       connection.release();
     }
@@ -167,8 +164,7 @@ export function crearRutasDocumento(cfg) {
       await pool.query(`DELETE FROM ${tabla} WHERE id = ?`, [req.params.id]);
       res.json({ msg: textos.eliminada });
     } catch (err) {
-      console.error(err);
-      res.status(500).json({ msg: "Error del servidor" });
+      errorServidor(res, err);
     }
   });
 

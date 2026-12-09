@@ -4,6 +4,8 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
 import { normalizarRut } from "../utils/validaciones.js";
 import { buscarClientesSql, filtrosListadoClientes, leerLimiteBusqueda, MIN_BUSQUEDA, RUT_NORMALIZADO } from "../utils/busquedaClientes.js";
 import { leerPaginacion, paginacion } from "../utils/filtrosOrdenes.js";
+import { LIMITE_SIN_FILTROS } from "../utils/limites.js";
+import { errorServidor } from "../utils/errores.js";
 
 // Consultas de Clientes: listado (con paginación en el servidor), buscador de la OT, verificación de
 // RUT o razón social repetidos y armado de cada cliente con su contacto y dirección de la OT.
@@ -35,11 +37,10 @@ router.get("/", authMiddleware, async (req, res) => {
       const [total] = await pool.query(`SELECT COUNT(*) AS total FROM clientes ${where}`, params);
       return res.json({ clientes: await enriquecerClientes(rows), pagination: paginacion(pagina, limite, parseInt(total[0].total)) });
     }
-    const [rows] = await pool.query(`SELECT * FROM clientes ORDER BY id DESC LIMIT 100`);
+    const [rows] = await pool.query(`SELECT * FROM clientes ORDER BY id DESC LIMIT ${LIMITE_SIN_FILTROS}`);
     res.json(await enriquecerClientes(rows));
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -55,8 +56,7 @@ router.get("/verificar", authMiddleware, async (req, res) => {
     const porNombre = nombre ? await unico(`SELECT ${campos} FROM clientes WHERE UPPER(TRIM(razon_social)) = ? LIMIT 1`, [nombre]) : null;
     res.json({ porRut, porNombre });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 

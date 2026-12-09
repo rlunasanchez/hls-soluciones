@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { MoreHorizontal, Edit, Key, Trash2 } from "lucide-react";
+import { USUARIO_ADMIN } from "../../utils/roles";
 
 function UsuarioAcciones({ usuario, onEditar, onResetearPassword, onEliminar }) {
   const [abierto, setAbierto] = useState(false);
@@ -47,7 +48,7 @@ function UsuarioAcciones({ usuario, onEditar, onResetearPassword, onEliminar }) 
           <button className="acciones-item reset" onClick={() => { setAbierto(false); onResetearPassword(usuario.id); }}>
             <Key size={14} /> Reset
           </button>
-          {usuario.usuario !== 'admin' && (
+          {usuario.usuario !== USUARIO_ADMIN && (
             <button className="acciones-item delete" onClick={() => { setAbierto(false); onEliminar(usuario.id); }}>
               <Trash2 size={14} /> Eliminar
             </button>

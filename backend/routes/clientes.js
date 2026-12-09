@@ -4,6 +4,7 @@ import pool from "../config/db.js";
 import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
 import { normalizarRut, validarRutChileno, validarEmail } from "../utils/validaciones.js";
 import consultaRouter, { enriquecerClientes, buscarDuplicadoRut } from "./clientesConsulta.js";
+import { errorServidor } from "../utils/errores.js";
 
 dotenv.config();
 const router = express.Router();
@@ -122,8 +123,7 @@ router.post("/:id/limpiar-a-ot", authMiddleware, async (req, res) => {
     await pool.query("UPDATE cliente_direcciones SET a_ot = 0 WHERE cliente_id = ?", [req.params.id]);
     res.json({ msg: "Marcas limpiadas" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -136,8 +136,7 @@ router.get("/:id/:tipo(contactos|direcciones)", authMiddleware, async (req, res)
     );
     res.json(rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -153,8 +152,7 @@ router.post("/:id/:tipo(contactos|direcciones)", authMiddleware, async (req, res
     );
     res.status(201).json({ msg: "Vinculado" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -164,8 +162,7 @@ router.delete("/:id/:tipo(contactos|direcciones)/:refId", authMiddleware, async 
     await pool.query(`DELETE FROM ${tabla} WHERE cliente_id = ? AND ${columna} = ?`, [req.params.id, req.params.refId]);
     res.json({ msg: "Vínculo eliminado" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -175,8 +172,7 @@ router.get("/:id", authMiddleware, async (req, res) => {
     if (rows.length === 0) return res.status(404).json({ msg: "Cliente no encontrado" });
     res.json((await enriquecerClientes(rows))[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -227,8 +223,7 @@ router.post("/", authMiddleware, async (req, res) => {
     }
   } catch (err) {
     if (err.http) return res.status(err.http).json({ msg: err.message });
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -299,8 +294,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
   } catch (err) {
     await connection.rollback();
     if (err.http) return res.status(err.http).json({ msg: err.message });
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   } finally {
     connection.release();
   }
@@ -312,8 +306,7 @@ router.delete("/:id", authMiddleware, adminOnly, async (req, res) => {
     await pool.query("DELETE FROM clientes WHERE id = ?", [id]);
     res.json({ msg: "Cliente eliminado" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 

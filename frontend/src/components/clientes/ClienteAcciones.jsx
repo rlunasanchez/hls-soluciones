@@ -1,6 +1,7 @@
 import useMenuFlotante from "../../hooks/useMenuFlotante";
 import { MoreHorizontal, ClipboardList, FileSpreadsheet, Eye, Edit, Trash2 } from "lucide-react";
 import { parseToken } from "../../utils/helpers";
+import { esAdmin } from "../../utils/roles";
 
 function ClienteAcciones({ cliente, onVer, onEditar, onEliminar, onOT, onCotizacion }) {
   const { rol } = parseToken();
@@ -31,7 +32,7 @@ function ClienteAcciones({ cliente, onVer, onEditar, onEliminar, onOT, onCotizac
           <button className="acciones-item edit" onClick={() => { setAbierto(false); onEditar(cliente); }}>
             <Edit size={14} /> Editar
           </button>
-          {rol === 'admin' && (
+          {esAdmin(rol) && (
             <button className="acciones-item delete" onClick={() => { setAbierto(false); onEliminar(cliente.id); }}>
               <Trash2 size={14} /> Eliminar
             </button>

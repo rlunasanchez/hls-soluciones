@@ -1,3 +1,4 @@
+import { ROLES } from "./roles";
 export const toUpper = (v) => (v || "").toUpperCase();
 
 // Solo para mostrar: el técnico se guarda en mayúsculas (mismo criterio que
@@ -63,9 +64,10 @@ export const validarRUT = (rut) => {
 
 // Formatea progresivamente un RUT con puntos mientras se escribe (igual que el formulario
 // de nuevo cliente): el usuario escribe números/K/guion y los puntos se agregan solos
+export const RUT_MAX_LARGO = 12;   // 8 dígitos con puntos, el guion y el verificador
 export const formatearRutInput = (valor) => {
   let v = (valor || "").toUpperCase().replace(/[^0-9K-]/g, "");
-  if (v.length > 12) v = v.slice(0, 12);
+  if (v.length > RUT_MAX_LARGO) v = v.slice(0, RUT_MAX_LARGO);
   const partes = v.split("-");
   if (partes.length === 2) {
     if (partes[1].length > 1) partes[1] = partes[1][0];
@@ -77,14 +79,24 @@ export const formatearRutInput = (valor) => {
   return partes.join("-");
 };
 
+// Aviso del RUT al salir del campo: texto vacío si está bien o vacío el campo.
+export const mensajeErrorRut = (val) => {
+  if (!val) return "";
+  const limpio = val.replace(/\./g, "").toUpperCase();
+  const tieneGuion = limpio.includes("-");
+  if (/^(\d+)-([K0-9])$/.test(limpio)) return validarRUT(val) ? "" : "RUT inválido";
+  if (tieneGuion) return "RUT inválido";
+  return limpio.length >= 5 ? "Falta el guion y dígito verificador" : "";
+};
+
 export const parseToken = () => {
   const token = localStorage.getItem("token");
-  if (!token) return { usuario: "Usuario", nombre: "", email: "", rol: "tecnico" };
+  if (!token) return { usuario: "Usuario", nombre: "", email: "", rol: ROLES.TECNICO };
   try {
     const payload = JSON.parse(atob(token.split(".")[1]));
-    return { usuario: payload.usuario, nombre: payload.nombre || "", email: payload.email || "", rol: payload.rol || "tecnico" };
+    return { usuario: payload.usuario, nombre: payload.nombre || "", email: payload.email || "", rol: payload.rol || ROLES.TECNICO };
   } catch {
-    return { usuario: "Usuario", nombre: "", email: "", rol: "tecnico" };
+    return { usuario: "Usuario", nombre: "", email: "", rol: ROLES.TECNICO };
   }
 };
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus, Save, X } from "lucide-react";
 import { validarEmail } from "../../utils/helpers";
+import { ROLES, ROLES_OPCIONES } from "../../utils/roles";
 
 const ufCss = `.uf-wrap{background:white;border-radius:16px;box-shadow:var(--shadow-lg);overflow:hidden}
 .uf-head{background:var(--gradient);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
@@ -25,7 +26,7 @@ function UsuarioFormulario({ usuarioEditando, onSave, onCancel }) {
     usuario: usuarioEditando?.usuario || "",
     nombre: usuarioEditando?.nombre || "",
     password: "",
-    rol: usuarioEditando?.rol || "tecnico",
+    rol: usuarioEditando?.rol || ROLES.TECNICO,
     email: usuarioEditando?.email || ""
   });
 
@@ -77,8 +78,7 @@ function UsuarioFormulario({ usuarioEditando, onSave, onCancel }) {
                   <div className="uf-f">
                     <label>Rol</label>
                     <select value={nuevoUsuario.rol} onChange={e => setNuevoUsuario({...nuevoUsuario, rol: e.target.value})}>
-                      <option value="tecnico">Técnico</option>
-                      <option value="admin">Administrador</option>
+                      {ROLES_OPCIONES.map(({ valor, etiqueta }) => <option key={valor} value={valor}>{etiqueta}</option>)}
                     </select>
                   </div>
                 </div>
@@ -87,8 +87,7 @@ function UsuarioFormulario({ usuarioEditando, onSave, onCancel }) {
                 <div className="uf-f" style={{ marginTop: '8px' }}>
                   <label>Rol</label>
                   <select value={nuevoUsuario.rol} onChange={e => setNuevoUsuario({...nuevoUsuario, rol: e.target.value})}>
-                    <option value="tecnico">Técnico</option>
-                    <option value="admin">Administrador</option>
+                      {ROLES_OPCIONES.map(({ valor, etiqueta }) => <option key={valor} value={valor}>{etiqueta}</option>)}
                   </select>
                 </div>
               )}

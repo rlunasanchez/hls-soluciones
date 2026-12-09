@@ -2,8 +2,8 @@
 // Cada catálogo se describe con una configuración (tabla, vínculo con clientes y columnas por las que se busca);
 // el SQL y la paginación son los mismos, así que no se repiten en contactos.js y direcciones.js.
 import { comoLike, escaparLike } from "./filtrosOrdenes.js";
+import { leerLimite, SUGERENCIAS_POR_DEFECTO, LIMITE_SUGERENCIAS } from "./limites.js";
 
-const LIMITE_SUGERENCIAS = 50;
 
 // Contactos y Direcciones: `filtro` es la columna del filtro del listado (?nombre= / ?direccion=) y
 // `busqueda` las columnas donde busca el texto (?q=) del buscador de la OT, la cotización y la ficha del cliente.
@@ -42,4 +42,4 @@ export function ordenBusqueda(cfg, q) {
   };
 }
 
-export const limiteSugerencias = (query) => Math.min(Math.max(parseInt(query.limite, 10) || 20, 1), LIMITE_SUGERENCIAS);
+export const limiteSugerencias = (query) => leerLimite(query, SUGERENCIAS_POR_DEFECTO, LIMITE_SUGERENCIAS);
