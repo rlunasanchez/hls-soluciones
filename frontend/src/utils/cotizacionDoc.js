@@ -4,13 +4,13 @@
 import { EMPRESA, EMPRESA_RUT, DATOS_BANCARIOS, CONDICIONES_COTIZACION } from "./empresa";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2, unir } from "./pdfHelpers";
-import { ESTILOS_ITEMS, documentoHtml, cabeceraEmpresa, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
+import { ESTILOS_ITEMS, ESTILOS_CAJA_TITULO, documentoHtml, cabeceraEmpresa, cajaTitulo, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
 
 // Lo propio de la cotización, encima de los estilos comunes: las fechas de emisión y validez,
 // tabla de ítems, condiciones, totales y datos bancarios.
-const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}
-/* Encabezado simétrico: sin el cuadro de la derecha (v2.226), la columna derecha queda vacía y se reserva del mismo ancho que la del logo para que el nombre de HLS quede centrado en la tarjeta (la Orden de Servicio tiene el logo Brother a la derecha). */
-.enc { grid-template-columns: 28mm 1fr 28mm; }
+const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}
+/* El encabezado lleva a la derecha el recuadro con «COTIZACIÓN», su folio y los datos de HLS (el mismo de la Orden de Compra, v2.279); debajo van solo las fechas. */
+.titulo-barra { justify-content: flex-end; }
 .folios { display: flex; gap: 4mm; }
 
 .legales { flex: 1 1 auto; font-size: 6.5pt; color: #6B7280; }
@@ -61,12 +61,9 @@ function seccionesCliente(cot) {
 export function generarHtmlCotizacion(cot) {
   const items = Array.isArray(cot.items) ? cot.items : [];
 
-  const cuerpo = `${cabeceraEmpresa()}
+  const cuerpo = `${cabeceraEmpresa(cajaTitulo("COTIZACIÓN", cot.folio))}
 
   <div class="titulo-barra">
-    <div>
-      <h1>Cotización <span class="folio-numero"><span class="l">N°</span><span class="v">${esc(cot.folio)}</span></span></h1>
-    </div>
     <div class="folios">
       <div class="folio">
         <span class="l">Emisión</span>
