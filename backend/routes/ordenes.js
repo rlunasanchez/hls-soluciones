@@ -8,6 +8,7 @@ import { resolverVinculos } from "./ordenesVinculos.js";
 import { esNumeroRepetido } from "../utils/numeroRepetido.js";
 import { crearCola } from "../utils/colaNumeracion.js";
 import { anioChile } from "../utils/anioChile.js";
+import { errorServidor } from "../utils/errores.js";
 
 dotenv.config();
 const router = express.Router();
@@ -52,8 +53,7 @@ router.get("/", authMiddleware, async (req, res) => {
     const total = parseInt(totalResult.rows[0].total);
     res.json({ ordenes: ordenesResult.rows, pagination: { currentPage: pagina, totalPages: Math.ceil(total / limite), totalItems: total, itemsPerPage: limite } });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -61,8 +61,7 @@ router.get("/siguiente-numero", authMiddleware, async (req, res) => {
   try {
     res.json({ numeroOrden: await calcularSiguienteNumero() });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -72,8 +71,7 @@ router.get("/:id", authMiddleware, async (req, res) => {
     if (result.rows.length === 0) return res.status(404).json({ msg: "Orden no encontrada" });
     res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -109,8 +107,7 @@ router.post("/", authMiddleware, async (req, res) => {
     const { id, numeroOrden } = await enCola(() => crearOrden(req.body));
     res.status(201).json({ msg: "Orden creada", id, numeroOrden });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -127,8 +124,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
     res.json({ msg: "Orden actualizada" });
   } catch (err) {
     await client.query("ROLLBACK");
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   } finally {
     client.release();
   }
@@ -139,8 +135,7 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     await pool.query("DELETE FROM ordenes_trabajo WHERE id = $1", [req.params.id]);
     res.json({ msg: "Orden eliminada" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 

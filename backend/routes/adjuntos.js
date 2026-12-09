@@ -2,6 +2,7 @@ import express from "express";
 import pool from "../config/db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { LIMITES, coincideConTipo, validarNuevoAdjunto } from "../utils/limitesAdjuntos.js";
+import { errorServidor } from "../utils/errores.js";
 
 const router = express.Router();
 
@@ -16,8 +17,7 @@ router.get("/", authMiddleware, async (req, res) => {
     );
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -44,8 +44,7 @@ router.post("/", authMiddleware, async (req, res) => {
     );
     res.status(201).json({ id: r.rows[0].id, orden_id: ordenId, nombre: nombreFinal, tipo, tamano: archivo.length, miniatura: mini });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -61,8 +60,7 @@ router.get("/:id/archivo", authMiddleware, async (req, res) => {
     res.set("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(fila.nombre)}`);
     res.send(fila.archivo);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -74,8 +72,7 @@ router.post("/migrado", authMiddleware, async (req, res) => {
     await pool.query("UPDATE ordenes_trabajo SET adjunto = NULL WHERE id = $1", [ordenId]);
     res.json({ msg: "Adjuntos antiguos migrados" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -86,8 +83,7 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     await pool.query("DELETE FROM orden_adjuntos WHERE id = $1", [id]);
     res.json({ msg: "Adjunto eliminado" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 

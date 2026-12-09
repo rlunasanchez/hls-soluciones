@@ -1,5 +1,6 @@
 // Conversión de una orden guardada (fila de ordenes_trabajo) al estado del formulario de la OT.
 import { toUpper, parseToken } from "./helpers";
+import { MAX_INSUMOS } from "./constantes";
 
 const fmtDate = (d) => {
   if (!d) return "";
@@ -77,15 +78,15 @@ export function ordenAFormulario(orden) {
   };
 }
 
-// Los 12 insumos de la orden como lista de { nombre } y cuántos mostrar (mínimo 2).
+// Los insumos de la orden como lista de { nombre } y cuántos mostrar (mínimo 2).
 export function insumosDeOrden(orden) {
   const usados = [];
-  for (let i = 1; i <= 12; i++) {
+  for (let i = 1; i <= MAX_INSUMOS; i++) {
     const nombre = orden[`insumo${i}`];
     if (nombre) usados.push({ nombre });
   }
   const insumos = [...usados];
-  while (insumos.length < 12) insumos.push({ nombre: "" });
+  while (insumos.length < MAX_INSUMOS) insumos.push({ nombre: "" });
   return { insumos, visibles: Math.max(2, usados.length) };
 }
 
@@ -108,8 +109,8 @@ export function ordenVacia(tecnicoAsignado = "") {
   };
 }
 
-// Los 12 insumos en blanco (cada uno es un objeto propio).
-export const insumosVacios = () => Array.from({ length: 12 }, () => ({ nombre: "" }));
+// Los insumos en blanco (cada uno es un objeto propio).
+export const insumosVacios = () => Array.from({ length: MAX_INSUMOS }, () => ({ nombre: "" }));
 
 // Campos de la OT que se llevan de la ficha de un cliente al abrir una OT nueva desde Clientes.
 // Viaja solo el contacto y la dirección marcados "En la OT" (sin marca, vacíos).
@@ -141,7 +142,7 @@ export const tecnicoDeSesion = () => {
 
 // Una persona no tiene contacto: va sin datos de contacto y con la dirección que tiene vinculada
 // (copia, snapshot). En una empresa el contacto y la dirección se eligen aparte.
-export const datosDelTipo = (cliente) => cliente.tipo === "PERSONA"
+const datosDelTipo = (cliente) => cliente.tipo === "PERSONA"
   ? {
       clienteTipo: "PERSONA",
       contacto: "", fonoContacto: "", emailContacto: "", cargoContacto: "",

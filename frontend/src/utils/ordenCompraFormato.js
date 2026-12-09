@@ -1,6 +1,7 @@
 import { toUpper } from "./helpers";
 import { hoyIso } from "./fechas";
 import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroDesdeOrden, guiaFacturaDeOrden, formularioAPayload } from "./documentoFormato";
+import { MAX_INSUMOS } from "./constantes";
 
 // Formato del formulario de la Orden de Compra. Lo común a los documentos comerciales (cliente = proveedor, contacto, dirección,
 // ejecutivo, ítems y payload) está en documentoFormato.js; aquí queda lo propio de la OC: estado, centro de costo, tipo de compra
@@ -49,7 +50,7 @@ export const ordenCompraAFormulario = (c, tipoCliente) => ({
 // empresa, así que un cliente Persona no viaja), sus insumos como ítems (uno por insumo, cantidad 1) y, en el comentario, la OT y el equipo.
 export function formularioDesdeOrden(base, orden, cliente) {
   const proveedor = orden.cliente_tipo === "PERSONA" ? guiaFacturaDeOrden(orden) : terceroDesdeOrden(orden, cliente);
-  const insumos = Array.from({ length: 12 }, (_, i) => String(orden[`insumo${i + 1}`] || "").trim()).filter(Boolean);
+  const insumos = Array.from({ length: MAX_INSUMOS }, (_, i) => String(orden[`insumo${i + 1}`] || "").trim()).filter(Boolean);
   const equipo = [orden.equipo, orden.marca, orden.modelo].map((v) => String(v || "").trim()).filter(Boolean).join(" ");
   const numero = String(orden.numero_orden || "");
   return {

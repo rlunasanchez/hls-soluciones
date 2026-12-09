@@ -2,6 +2,7 @@
 // y en `deploy/cloud` (PostgreSQL): usa "?" y `numerarMarcadores` (de filtrosOrdenes.js) los
 // convierte a $1, $2… solo en PostgreSQL.
 import { comoLike, escaparLike } from "./filtrosOrdenes.js";
+import { leerLimite, BUSQUEDA_CLIENTES_POR_DEFECTO, LIMITE_SUGERENCIAS } from "./limites.js";
 
 export const MIN_BUSQUEDA = 2;
 
@@ -9,7 +10,7 @@ export const MIN_BUSQUEDA = 2;
 export const RUT_NORMALIZADO = "REPLACE(REPLACE(REPLACE(UPPER(rut), '.', ''), '-', ''), ' ', '')";
 
 // Cantidad de resultados: por defecto 10, máximo 50.
-export const leerLimiteBusqueda = (query) => Math.min(Math.max(parseInt(query.limite, 10) || 10, 1), 50);
+export const leerLimiteBusqueda = (query) => leerLimite(query, BUSQUEDA_CLIENTES_POR_DEFECTO, LIMITE_SUGERENCIAS);
 
 // WHERE para buscar por razón social, código (CL-0001) o, si el texto parte con un número, por
 // los dígitos del RUT (ignora puntos, guion y DV: "14900" encuentra "14.900.665-6").

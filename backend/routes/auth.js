@@ -4,6 +4,8 @@ import bcrypt from "bcrypt";
 import dotenv from "dotenv";
 import pool from "../config/db.js";
 import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
+import { ROLES, USUARIO_ADMIN } from "../utils/roles.js";
+import { errorServidor } from "../utils/errores.js";
 
 dotenv.config();
 const router = express.Router();
@@ -35,8 +37,7 @@ router.post("/login", async (req, res) => {
     }
     res.status(401).json({ msg: "Credenciales incorrectas" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -55,8 +56,7 @@ router.get("/perfil", authMiddleware, async (req, res) => {
     const u = result.rows[0];
     res.json({ usuario: u.usuario, nombre: u.nombre || "", email: u.email || "", rol: u.rol });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -69,15 +69,14 @@ router.post("/registrar", authMiddleware, adminOnly, async (req, res) => {
     const passwordEncriptada = await bcrypt.hash(password, 10);
     await pool.query(
       "INSERT INTO usuarios (usuario, nombre, password, rol, email, activo) VALUES ($1, $2, $3, $4, $5, true)",
-      [usuario, nombre || null, passwordEncriptada, rol || "tecnico", email || null]
+      [usuario, nombre || null, passwordEncriptada, rol || ROLES.TECNICO, email || null]
     );
     res.status(201).json({ msg: "Usuario creado correctamente" });
   } catch (err) {
     if (err.code === "23505") {
       return res.status(400).json({ msg: "El usuario ya existe" });
     }
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -98,8 +97,7 @@ router.put("/cambiar-password", authMiddleware, async (req, res) => {
     await pool.query("UPDATE usuarios SET password = $1 WHERE usuario = $2", [nuevaPasswordEncriptada, usuario]);
     res.json({ msg: "Contraseña actualizada correctamente" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -108,8 +106,7 @@ router.get("/usuarios", authMiddleware, adminOnly, async (req, res) => {
     const result = await pool.query("SELECT id, usuario, nombre, email, rol, activo, fecha_creacion FROM usuarios ORDER BY id DESC");
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -121,8 +118,7 @@ router.put("/resetear-password/:id", authMiddleware, adminOnly, async (req, res)
     await pool.query("UPDATE usuarios SET password = $1 WHERE id = $2", [nuevaPasswordEncriptada, id]);
     res.json({ msg: "Contraseña restablecida correctamente" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -134,14 +130,13 @@ router.put("/activar-usuario/:id", authMiddleware, adminOnly, async (req, res) =
     if (result.rows.length === 0) {
       return res.status(404).json({ msg: "Usuario no encontrado" });
     }
-    if (result.rows[0].usuario === "admin" && activo === false) {
+    if (result.rows[0].usuario === USUARIO_ADMIN && activo === false) {
       return res.status(400).json({ msg: "El usuario admin no puede desactivarse" });
     }
     await pool.query("UPDATE usuarios SET activo = $1 WHERE id = $2", [activo, id]);
     res.json({ msg: activo ? "Usuario activado" : "Usuario desactivado" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -151,14 +146,13 @@ router.delete("/eliminar-usuario/:id", authMiddleware, adminOnly, async (req, re
     if (result.rows.length === 0) {
       return res.status(404).json({ msg: "Usuario no encontrado" });
     }
-    if (result.rows[0].usuario === "admin") {
+    if (result.rows[0].usuario === USUARIO_ADMIN) {
       return res.status(400).json({ msg: "El usuario admin no puede eliminarse" });
     }
     await pool.query("DELETE FROM usuarios WHERE id = $1", [req.params.id]);
     res.json({ msg: "Usuario eliminado" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -175,8 +169,7 @@ router.put("/actualizar-usuario/:id", authMiddleware, adminOnly, async (req, res
     if (err.code === "23505") {
       return res.status(400).json({ msg: "El usuario ya existe" });
     }
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 

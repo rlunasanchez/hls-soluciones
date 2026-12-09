@@ -3,7 +3,7 @@
 // El comprador (HLS) es siempre el mismo (utils/empresa.js); el proveedor es el «cliente» de la orden (siempre una empresa).
 import { EMPRESA, EMPRESA_RUT, EMPRESA_RAZON_SOCIAL, EMPRESA_GIRO, EMPRESA_CIUDAD } from "./empresa";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
-import { esc, fecha, campo, h2, unir } from "./pdfHelpers";
+import { fecha, campo, h2, unir } from "./pdfHelpers";
 import { ESTILOS_ITEMS, ESTILOS_CAJA_TITULO, documentoHtml, cabeceraEmpresa, cajaTitulo, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
 
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}/* La división entre «Ejecutivo comprador» y «Proveedor» va 2 cm más a la izquierda que el centro: el proveedor gana ese ancho. */

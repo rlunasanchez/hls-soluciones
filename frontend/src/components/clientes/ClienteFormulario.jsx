@@ -4,6 +4,7 @@ import { toUpper, validarRUT, upperInput, normalizarRut, validarEmail } from "..
 import api from "../../services/api";
 import VinculosCliente from "./VinculosCliente";
 import useGuardar from "../../hooks/useGuardar";
+import useCampoRut from "../../hooks/useCampoRut";
 import AccionesFicha from "../comunes/AccionesFicha";
 import { fechaCL } from "../../utils/fechas";
 
@@ -19,7 +20,7 @@ const ESTADO_INICIAL_CLIENTE = {
 // sin las tablas de contactos y direcciones; no toca sus vínculos ni sus checks.
 function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly = false, modoRegistro = false, soloCliente = false }) {
   const [nuevoCliente, setNuevoCliente] = useState(ESTADO_INICIAL_CLIENTE);
-  const [rutError, setRutError] = useState("");
+  const { rutError, alCambiar: handleRutChange, alSalir: handleRutBlur, limpiarError: limpiarRutError } = useCampoRut((rut) => setNuevoCliente((prev) => ({ ...prev, rut })));
   const [guardando, guardar] = useGuardar();
   const [contactos, setContactos] = useState([]);
   const [direcciones, setDirecciones] = useState([]);
@@ -50,7 +51,7 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
 
   useEffect(() => {
     if (clienteEditando) {
-      setRutError("");
+      limpiarRutError();
       setNuevoCliente({
         codigo: clienteEditando.codigo || "",
         tipo: clienteEditando.tipo === "PERSONA" ? "PERSONA" : "EMPRESA",
@@ -68,7 +69,7 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
 
   const resetFormulario = () => {
     setNuevoCliente(ESTADO_INICIAL_CLIENTE);
-    setRutError("");
+    limpiarRutError();
     setContactos([]);
     setDirecciones([]);
   };
@@ -112,33 +113,6 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
         }
       : {};
     guardar(() => onSave({ ...nuevoCliente, ...vinculos }, resetFormulario, mantener));
-  };
-
-  const handleRutChange = (e) => {
-    let val = upperInput(e, /[^0-9K-]/g);
-    if (val.length > 12) val = val.slice(0, 12);
-    const partes = val.split("-");
-    if (partes.length === 2) {
-      if (partes[1].length > 1) partes[1] = partes[1][0];
-      if (partes[0].length > 0) partes[0] = partes[0].replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
-    } else if (partes.length === 1 && partes[0].length > 0) {
-      partes[0] = partes[0].replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
-    }
-    val = partes.join("-");
-    setNuevoCliente({ ...nuevoCliente, rut: val });
-    if (rutError && val.length >= 9 && validarRUT(val)) setRutError("");
-  };
-
-  const handleRutBlur = (e) => {
-    const val = e.target.value;
-    if (!val) { setRutError(""); return; }
-    const limpio = val.replace(/\./g, "").toUpperCase();
-    const tieneGuion = limpio.includes("-");
-    const match = limpio.match(/^(\d+)-([K0-9])$/);
-    if (match) { if (validarRUT(val)) setRutError(""); else setRutError("RUT inválido"); return; }
-    if (tieneGuion && !match) setRutError("RUT inválido");
-    else if (!tieneGuion && limpio.length >= 5) setRutError("Falta el guion y dígito verificador");
-    else setRutError("");
   };
 
   const esPersona = nuevoCliente.tipo === "PERSONA";

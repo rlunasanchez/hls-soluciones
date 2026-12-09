@@ -1,5 +1,6 @@
 // Validaciones previas a guardar una OT y armado de lo que se envía al servidor.
 import { validarRUT, normalizarRut, validarEmail } from "./helpers";
+import { MAX_INSUMOS } from "./constantes";
 
 // Devuelve el mensaje del primer problema encontrado, o null si la orden se puede guardar.
 // `verificacion` es la respuesta de verificarCliente({ rut, razon_social }) hecha antes de llamar.
@@ -52,6 +53,6 @@ export function armarPayloadOrden(orden, insumos, clienteSeleccionado) {
   // Los adjuntos no viajan con la OT: se suben aparte (ver useAdjuntosOrden)
   const { adjuntosAntiguos, ...datos } = orden;
   const payload = { ...datos, clienteId: clienteSeleccionado?.id || null };
-  for (let n = 1; n <= 12; n++) payload[`insumo${n}`] = nombres[n - 1] || "";
+  for (let n = 1; n <= MAX_INSUMOS; n++) payload[`insumo${n}`] = nombres[n - 1] || "";
   return payload;
 }

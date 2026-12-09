@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
+import { ROLES } from "../utils/roles.js";
 
 dotenv.config();
 
@@ -23,7 +24,7 @@ export const authMiddleware = (req, res, next) => {
 };
 
 export const adminOnly = (req, res, next) => {
-  if (!req.user || req.user.rol !== "admin") {
+  if (!req.user || req.user.rol !== ROLES.ADMIN) {
     return res.status(403).json({ msg: "Requiere rol de administrador" });
   }
   next();

@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from "lucide-react";
+import { MAX_INSUMOS } from "../../utils/constantes";
 
 function OrdenFormInsumos({ insumos, insumosVisibles, setInsumosVisibles, setInsumos, readOnly }) {
   const actualizarInsumo = (idx, valor) => {
@@ -14,12 +15,12 @@ function OrdenFormInsumos({ insumos, insumosVisibles, setInsumosVisibles, setIns
         {!readOnly && insumos.some(i => i.nombre) && (
           <div style={{ display: 'flex', gap: '6px' }}>
             <button type="button" className="of-btn-a" onClick={() => {
-              setInsumos(Array.from({ length: 12 }, () => ({ nombre: "" })));
+              setInsumos(Array.from({ length: MAX_INSUMOS }, () => ({ nombre: "" })));
               setInsumosVisibles(2);
             }}>
               <Trash2 size={14} /> Limpiar
             </button>
-            {insumosVisibles < 12 && (
+            {insumosVisibles < MAX_INSUMOS && (
               <button type="button" className="of-btn-a" onClick={() => setInsumosVisibles(insumosVisibles + 1)}>
                 <Plus size={14} /> Agregar
               </button>
@@ -37,7 +38,7 @@ function OrdenFormInsumos({ insumos, insumosVisibles, setInsumosVisibles, setIns
               <button type="button" className="of-ins-del" onClick={() => {
                 if (!window.confirm(`¿Eliminar insumo ${idx + 1}?`)) return;
                 const nuevas = insumos.filter((_, i) => i !== idx);
-                while (nuevas.length < 12) nuevas.push({ nombre: "" });
+                while (nuevas.length < MAX_INSUMOS) nuevas.push({ nombre: "" });
                 setInsumos(nuevas);
                 setInsumosVisibles(Math.max(2, insumosVisibles - 1));
               }}><Trash2 size={14} /></button>

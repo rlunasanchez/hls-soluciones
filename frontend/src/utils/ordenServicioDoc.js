@@ -5,6 +5,7 @@ import { capitalizarNombre } from "./helpers";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2 } from "./pdfHelpers";
 import { ESTILOS_CAJA_TITULO, cabeceraEmpresa, cajaTitulo } from "./pdfDocumento";
+import { MAX_INSUMOS } from "./constantes";
 
 const parseJsonArray = (val) => {
   try {
@@ -20,7 +21,7 @@ const parseJsonArray = (val) => {
 // filtro que el generador: así no hay dos verdades sobre qué índice es qué.
 export function derivarListas(orden) {
   const insumos = [];
-  for (let i = 1; i <= 12; i++) {
+  for (let i = 1; i <= MAX_INSUMOS; i++) {
     const nombre = String(orden[`insumo${i}`] || "").trim();
     if (nombre) insumos.push({ n: i, nombre });
   }

@@ -67,7 +67,7 @@ const base64De = (dataUrl) => dataUrl.slice(dataUrl.indexOf(",") + 1);
 const bytesDeBase64 = (b64) => Math.floor((b64.length * 3) / 4) - (b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0);
 
 // Miniatura (data URL JPEG chica) de una imagen dada como data URL; null si no se puede.
-export async function miniaturaDe(dataUrl) {
+async function miniaturaDe(dataUrl) {
   try {
     return aJpeg(await cargarImagen(dataUrl), LADO_MINIATURA, 0.7);
   } catch {

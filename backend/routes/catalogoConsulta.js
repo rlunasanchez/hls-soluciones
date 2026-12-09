@@ -3,6 +3,8 @@ import pool from "../config/db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { filtroListado, filtroBusqueda, ordenBusqueda, limiteSugerencias } from "../utils/catalogoConsulta.js";
 import { leerPaginacion, paginacion, numerarMarcadores } from "../utils/filtrosOrdenes.js";
+import { LIMITE_SIN_FILTROS } from "../utils/limites.js";
+import { errorServidor } from "../utils/errores.js";
 
 // GET / de un catálogo (Contactos o Direcciones). Los routers de contactos.js y direcciones.js lo montan
 // antes de sus rutas /:id.
@@ -33,11 +35,10 @@ export default function consultaCatalogo(cfg) {
         const result = await pool.query(numerarMarcadores(`SELECT ${columnas} FROM ${cfg.tabla} ${where} ${orderBy} LIMIT ?`), [...params, ...paramsOrden, limiteSugerencias(req.query)]);
         return res.json(result.rows);
       }
-      const result = await pool.query(`SELECT ${columnas} FROM ${cfg.tabla} ORDER BY id DESC LIMIT 100`);
+      const result = await pool.query(`SELECT ${columnas} FROM ${cfg.tabla} ORDER BY id DESC LIMIT ${LIMITE_SIN_FILTROS}`);
       res.json(result.rows);
     } catch (err) {
-      console.error(err);
-      res.status(500).json({ msg: "Error del servidor" });
+      errorServidor(res, err);
     }
   });
 

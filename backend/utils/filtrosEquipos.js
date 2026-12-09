@@ -2,6 +2,7 @@
 // Idéntico en `main` (MySQL) y en `deploy/cloud` (PostgreSQL): usa marcadores "?" y `numerarMarcadores`
 // (de filtrosOrdenes.js) los convierte a $1, $2… solo en PostgreSQL.
 import { comoLike, escaparLike } from "./filtrosOrdenes.js";
+import { leerLimite, SUGERENCIAS_POR_DEFECTO, LIMITE_SUGERENCIAS } from "./limites.js";
 
 // Listado de Equipos: ?modelo= (el modelo contiene el texto, sin distinguir mayúsculas)
 export function filtrosListadoEquipos(query) {
@@ -29,4 +30,4 @@ export function ordenSugerenciasEquipos(q) {
 }
 
 // Cantidad de sugerencias del buscador: por defecto 20, máximo 50.
-export const leerLimiteSugerencias = (query) => Math.min(Math.max(parseInt(query.limite, 10) || 20, 1), 50);
+export const leerLimiteSugerencias = (query) => leerLimite(query, SUGERENCIAS_POR_DEFECTO, LIMITE_SUGERENCIAS);

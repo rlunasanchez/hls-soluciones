@@ -1,6 +1,7 @@
 import useMenuFlotante from "../../hooks/useMenuFlotante";
 import { MoreHorizontal, Eye, Edit, Trash2 } from "lucide-react";
 import { parseToken } from "../../utils/helpers";
+import { esAdmin } from "../../utils/roles";
 
 function EquipoAcciones({ equipo, onVer, onEditar, onEliminar }) {
   const { rol } = parseToken();
@@ -25,7 +26,7 @@ function EquipoAcciones({ equipo, onVer, onEditar, onEliminar }) {
           <button className="acciones-item edit" onClick={() => { setAbierto(false); onEditar(equipo); }}>
             <Edit size={14} /> Editar
           </button>
-          {rol === 'admin' && (
+          {esAdmin(rol) && (
             <button className="acciones-item delete" onClick={() => { setAbierto(false); onEliminar(equipo.id); }}>
               <Trash2 size={14} /> Eliminar
             </button>

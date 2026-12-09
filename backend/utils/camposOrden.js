@@ -11,6 +11,9 @@ export const toDateMySQL = (val) => {
 };
 
 // Conversiones de cada dato del formulario al valor que se guarda
+// Cuántos insumos tiene una OT (columnas insumo1 … insumo12).
+const MAX_INSUMOS = 12;
+
 const tal = (v) => v;                                   // obligatorios: se guardan tal cual
 const texto = (v) => v || null;                         // vacío -> NULL
 const marca = (v) => v || false;                        // casilla -> false si no viene
@@ -51,7 +54,7 @@ export const CAMPOS = [
   ["serie", "serie", texto],
   ["contador_pag_out", "contadorPagOut", texto],
   ["nivel_tinta", "nivelTinta", texto],
-  ...Array.from({ length: 12 }, (_, i) => [`insumo${i + 1}`, `insumo${i + 1}`, texto]),
+  ...Array.from({ length: MAX_INSUMOS }, (_, i) => [`insumo${i + 1}`, `insumo${i + 1}`, texto]),
   ["averia", "averia", texto],
   ["actividad", "actividad", texto],
   ["observaciones", "observaciones", texto],

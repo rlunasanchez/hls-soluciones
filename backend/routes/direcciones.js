@@ -5,6 +5,7 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
 import consultaCatalogo from "./catalogoConsulta.js";
 import { CATALOGOS } from "../utils/catalogoConsulta.js";
 import { sincronizarOrdenesDeDireccion, reenlazarOrdenesDeDireccion, desvincularOrdenes } from "./ordenesVinculos.js";
+import { errorServidor } from "../utils/errores.js";
 
 dotenv.config();
 const router = express.Router();
@@ -30,8 +31,7 @@ router.get("/:id", authMiddleware, async (req, res) => {
     }
     res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -67,8 +67,7 @@ router.post("/", authMiddleware, async (req, res) => {
     await reenlazarOrdenesDeDireccion(pool, ins.rows[0].id, direccion);
     res.status(201).json({ msg: "Dirección creada", id: ins.rows[0].id, codigo });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -92,8 +91,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
     await sincronizarOrdenesDeDireccion(pool, id, { direccion: direccion.trim(), ciudad, comuna });
     res.json({ msg: "Dirección actualizada", codigo });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
@@ -114,8 +112,7 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     await desvincularOrdenes(pool, "direccion", id);
     res.json({ msg: "Dirección eliminada" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error del servidor" });
+    errorServidor(res, err);
   }
 });
 
