@@ -7,6 +7,7 @@ import { armarInsertOrden, armarUpdateOrden } from "../utils/camposOrden.js";
 import { resolverVinculos } from "./ordenesVinculos.js";
 import { esNumeroRepetido } from "../utils/numeroRepetido.js";
 import { crearCola } from "../utils/colaNumeracion.js";
+import { anioChile } from "../utils/anioChile.js";
 
 dotenv.config();
 const router = express.Router();
@@ -46,7 +47,7 @@ router.get("/", authMiddleware, async (req, res) => {
 });
 
 async function calcularSiguienteNumero() {
-  const year = new Date().getFullYear();
+  const year = anioChile();
   const [rows] = await pool.query("SELECT numero_orden FROM ordenes_trabajo WHERE numero_orden LIKE ? ORDER BY numero_orden DESC LIMIT 1", [`OT-${year}-%`]);
   let siguiente = 2800;
   if (rows.length > 0) {
