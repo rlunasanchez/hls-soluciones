@@ -1,25 +1,20 @@
 import { useState, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import PanelDia from "./PanelDia";
 import useCalendarioMes from "../../hooks/useCalendarioMes";
-import { MESES, DIAS_SEMANA, COLORES, LEYENDA, hoyIso, diasDelMes, moverMes, gruposDelDia, fechaLarga, destinoEvento } from "../../utils/calendario";
+import { MESES, DIAS_SEMANA, COLORES, LEYENDA, hoyIso, diasDelMes, moverMes, estadoDelDia, fechaLarga } from "../../utils/calendario";
 import "../../styles/calendario.css";
 
 const mesDeHoy = () => { const h = new Date(); return { anio: h.getFullYear(), mes: h.getMonth() }; };
 const mesDeDia = (iso) => ({ anio: Number(iso.slice(0, 4)), mes: Number(iso.slice(5, 7)) - 1 });
 
-// Widget «Calendario» del inicio: un mes con un punto de color por cada tipo de fecha del día (OT, cotización, orden de compra y
-// apuntes propios) y, debajo, el panel del día elegido. Los datos y los apuntes salen de useCalendarioMes.
+// Widget «Agenda» del inicio: un mes con un punto en cada día que tiene notas (violeta si queda algo pendiente, gris si todo está hecho)
+// y, debajo, la agenda del día elegido. Las notas salen de useCalendarioMes.
 export default function CalendarioInicio() {
-  const navigate = useNavigate();
   const hoy = hoyIso();
-  // Al volver de un documento abierto desde el calendario (Cerrar/Cancelar) llega `state.dia`: se muestra ese mes con ese día elegido.
-  const diaDeVuelta = useLocation().state?.dia;
-  const diaInicial = /^\d{4}-\d{2}-\d{2}$/.test(diaDeVuelta || "") ? diaDeVuelta : hoy;
-  const [{ anio, mes }, setMesVisto] = useState(() => mesDeDia(diaInicial));
-  const [seleccionado, setSeleccionado] = useState(diaInicial);
-  const { porDia, error, guardarApunte, eliminarApunte } = useCalendarioMes(anio, mes);
+  const [{ anio, mes }, setMesVisto] = useState(() => mesDeDia(hoy));
+  const [seleccionado, setSeleccionado] = useState(hoy);
+  const { porDia, error, guardarApunte, marcarHecho, eliminarApunte } = useCalendarioMes(anio, mes);
   const dias = useMemo(() => diasDelMes(anio, mes), [anio, mes]);
 
   const elegirDia = (dia) => {
@@ -27,12 +22,11 @@ export default function CalendarioInicio() {
     if (!dia.delMes) setMesVisto({ anio: Number(dia.iso.slice(0, 4)), mes: Number(dia.iso.slice(5, 7)) - 1 });
   };
   const irAHoy = () => { setMesVisto(mesDeHoy()); setSeleccionado(hoy); };
-  const abrir = (evento) => { const { ruta, state } = destinoEvento(evento); navigate(ruta, { state: { ...state, volverAInicio: seleccionado } }); };
 
   return (
-    <section className="cal-widget" aria-label="Calendario">
+    <section className="cal-widget" aria-label="Agenda">
       <header className="cal-cabecera">
-        <h2><CalendarDays size={18} /> Calendario</h2>
+        <h2><CalendarDays size={18} /> Agenda</h2>
         <button type="button" className="cal-hoy" onClick={irAHoy}>Hoy</button>
       </header>
 
@@ -45,23 +39,23 @@ export default function CalendarioInicio() {
       <div className="cal-grid">
         {DIAS_SEMANA.map((letra, i) => <div key={i} className="cal-sem">{letra}</div>)}
         {dias.map((dia) => {
-          const grupos = gruposDelDia(porDia[dia.iso]);
+          const estado = estadoDelDia(porDia[dia.iso]);
           const clase = ["cal-dia", dia.delMes ? "" : "cal-dia--fuera", dia.iso === hoy ? "cal-dia--hoy" : "", dia.iso === seleccionado ? "cal-dia--sel" : ""].join(" ");
           return (
             <button key={dia.iso} type="button" className={clase} onClick={() => elegirDia(dia)} aria-label={fechaLarga(dia.iso)} aria-pressed={dia.iso === seleccionado}>
               <span>{dia.dia}</span>
-              <span className="cal-puntos">{grupos.map((g) => <i key={g} style={{ background: COLORES[g] }} />)}</span>
+              <span className="cal-puntos">{estado && <i style={{ background: COLORES[estado] }} />}</span>
             </button>
           );
         })}
       </div>
 
       <ul className="cal-leyenda">
-        {LEYENDA.map(([grupo, nombre]) => <li key={grupo}><i style={{ background: COLORES[grupo] }} />{nombre}</li>)}
+        {LEYENDA.map(([estado, nombre]) => <li key={estado}><i style={{ background: COLORES[estado] }} />{nombre}</li>)}
       </ul>
-      {error && <p className="cal-error">No se pudo cargar el calendario. Si acabas de actualizar el programa, reinicia el servidor (node server.js).</p>}
+      {error && <p className="cal-error">No se pudo cargar la agenda. Si acabas de actualizar el programa, reinicia el servidor (node server.js).</p>}
 
-      <PanelDia key={seleccionado} iso={seleccionado} datos={porDia[seleccionado]} onAbrir={abrir} onGuardar={guardarApunte} onEliminar={eliminarApunte} />
+      <PanelDia key={seleccionado} iso={seleccionado} notas={porDia[seleccionado]} onGuardar={guardarApunte} onMarcar={marcarHecho} onEliminar={eliminarApunte} />
     </section>
   );
 }

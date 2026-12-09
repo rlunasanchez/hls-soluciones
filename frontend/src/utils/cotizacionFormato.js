@@ -1,4 +1,5 @@
 import { toUpper } from "./helpers";
+import { hoyIso } from "./fechas";
 import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroDesdeOrden, formularioAPayload } from "./documentoFormato";
 
 // Formato del formulario de la cotización. Lo común a los documentos comerciales (ítems, cliente, contacto, dirección, ejecutivo y el
@@ -6,7 +7,7 @@ import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroD
 export { itemVacio, itemsDelServidor, formularioAPayload };
 
 export const cotizacionVacia = () => ({
-  fechaEmision: new Date().toISOString().split("T")[0],
+  fechaEmision: hoyIso(),
   fechaValidoHasta: "",
   condicion: "Contado - CLP",
   glosa: "",

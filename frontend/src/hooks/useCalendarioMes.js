@@ -3,42 +3,41 @@ import api from "../services/api";
 import { getCached } from "../services/cache";
 import { rangoVisible, agruparPorDia } from "../utils/calendario";
 
-// Datos del calendario del inicio para el mes que se está viendo: las fechas del sistema (OT, cotizaciones y órdenes de compra) y los
-// apuntes del usuario, agrupados por día. Una respuesta vieja nunca pisa a una más nueva (se cambia de mes rápido). Las escrituras de
-// apuntes recargan solas (el interceptor de api.js ya invalida el caché de /api/apuntes).
+// Notas de la agenda del inicio para el mes que se está viendo, agrupadas por día. Una respuesta vieja nunca pisa a una más nueva (se
+// cambia de mes rápido). Las escrituras recargan solas (el interceptor de api.js ya invalida el caché de /api/apuntes).
 export default function useCalendarioMes(anio, mes) {
   const { desde, hasta } = rangoVisible(anio, mes);
-  const [datos, setDatos] = useState({ eventos: [], apuntes: [] });
-  const [cargando, setCargando] = useState(true);
+  const [apuntes, setApuntes] = useState([]);
   const [error, setError] = useState(false);
   const secuencia = useRef(0);
 
   const recargar = useCallback(async () => {
     const mia = ++secuencia.current;
-    const consulta = `desde=${desde}&hasta=${hasta}`;
     try {
-      const [eventos, apuntes] = await Promise.all([getCached(`/api/calendario?${consulta}`), getCached(`/api/apuntes?${consulta}`)]);
+      const { data } = await getCached(`/api/apuntes?desde=${desde}&hasta=${hasta}`);
       if (mia !== secuencia.current) return;
-      // Un servidor sin estas rutas (sin reiniciar tras actualizar) responde con una página en vez de una lista: se trata como error,
-      // nunca como datos, para que el calendario falle en silencio y el inicio siga funcionando.
-      if (!Array.isArray(eventos.data) || !Array.isArray(apuntes.data)) throw new Error("Respuesta no válida del servidor");
-      setDatos({ eventos: eventos.data, apuntes: apuntes.data });
+      // Un servidor sin esta ruta (sin reiniciar tras actualizar) responde con una página en vez de una lista: se trata como error,
+      // nunca como datos, para que la agenda falle en silencio y el inicio siga funcionando.
+      if (!Array.isArray(data)) throw new Error("Respuesta no válida del servidor");
+      setApuntes(data);
       setError(false);
     } catch {
       if (mia === secuencia.current) setError(true);
-    } finally {
-      if (mia === secuencia.current) setCargando(false);
     }
   }, [desde, hasta]);
 
   useEffect(() => { recargar(); }, [recargar]);
 
-  const porDia = useMemo(() => agruparPorDia(datos.eventos, datos.apuntes), [datos]);
+  const porDia = useMemo(() => agruparPorDia(apuntes), [apuntes]);
 
-  // Crea (sin id) o cambia el texto (con id) de un apunte propio
-  const guardarApunte = async ({ id, fecha, texto }) => {
-    if (id) await api.put(`/api/apuntes/${id}`, { texto });
-    else await api.post("/api/apuntes", { fecha, texto });
+  // Crea (sin id) o cambia (con id) una nota propia: { id?, fecha, titulo, texto, hora }
+  const guardarApunte = async ({ id, fecha, titulo, texto, hora }) => {
+    if (id) await api.put(`/api/apuntes/${id}`, { titulo, texto, hora });
+    else await api.post("/api/apuntes", { fecha, titulo, texto, hora });
+    await recargar();
+  };
+  const marcarHecho = async (id, hecho) => {
+    await api.patch(`/api/apuntes/${id}/hecho`, { hecho: hecho ? 1 : 0 });
     await recargar();
   };
   const eliminarApunte = async (id) => {
@@ -46,5 +45,5 @@ export default function useCalendarioMes(anio, mes) {
     await recargar();
   };
 
-  return { porDia, cargando, error, guardarApunte, eliminarApunte };
+  return { porDia, error, guardarApunte, marcarHecho, eliminarApunte };
 }

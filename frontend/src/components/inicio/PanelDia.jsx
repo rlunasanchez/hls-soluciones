@@ -1,90 +1,78 @@
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
-import BotonQuitar from "../comunes/BotonQuitar";
+import NotaAgenda from "./NotaAgenda";
 import useGuardar from "../../hooks/useGuardar";
 import { upperInput } from "../../utils/helpers";
-import { fechaLarga, COLORES, grupoDe, etiquetaEvento } from "../../utils/calendario";
+import { fechaLarga } from "../../utils/calendario";
 
-const MAX_APUNTE = 1000;
+const MAX_TITULO = 100;
+const MAX_DETALLE = 1000;
+const VACIO = { titulo: "", texto: "", hora: "" };
 
-// Panel del día elegido en el calendario del inicio: las fechas del sistema que caen ese día (un clic abre el documento) y los apuntes
-// del usuario, con agregar, editar y eliminar. Se vuelve a crear al cambiar de día (key), así el borrador no pasa de un día a otro.
-export default function PanelDia({ iso, datos, onAbrir, onGuardar, onEliminar }) {
-  const [texto, setTexto] = useState("");
+// Agenda del día elegido: las notas del usuario (por hora, con casilla «hecha», «Ver más», editar y eliminar) y el formulario para
+// agregar o editar una. Se vuelve a crear al cambiar de día (key), así el borrador no pasa de un día a otro.
+export default function PanelDia({ iso, notas = [], onGuardar, onMarcar, onEliminar }) {
+  const [form, setForm] = useState(VACIO);
   const [editandoId, setEditandoId] = useState(null);
   const [error, setError] = useState("");
   const [guardando, guardar] = useGuardar();
-  const eventos = datos?.eventos || [];
-  const apuntes = datos?.apuntes || [];
 
-  const cancelar = () => { setTexto(""); setEditandoId(null); setError(""); };
-  const empezarEdicion = (apunte) => { setEditandoId(apunte.id); setTexto(apunte.texto); setError(""); };
+  const cambiar = (campo, valor) => setForm((f) => ({ ...f, [campo]: valor }));
+  const cancelar = () => { setForm(VACIO); setEditandoId(null); setError(""); };
+  const empezarEdicion = (nota) => { setEditandoId(nota.id); setForm({ titulo: nota.titulo, texto: nota.texto || "", hora: nota.hora || "" }); setError(""); };
 
   const enviar = (e) => {
     e.preventDefault();
-    if (!texto.trim()) return;
+    if (!form.titulo.trim()) return;
     guardar(async () => {
       try {
-        await onGuardar({ id: editandoId, fecha: iso, texto: texto.trim() });
+        await onGuardar({ id: editandoId, fecha: iso, titulo: form.titulo.trim(), texto: form.texto.trim(), hora: form.hora || null });
         cancelar();
       } catch (err) {
-        setError(err.response?.data?.msg || "No se pudo guardar el apunte");
+        setError(err.response?.data?.msg || "No se pudo guardar la nota");
       }
     });
   };
 
-  const eliminar = async (id) => {
-    try { await onEliminar(id); if (id === editandoId) cancelar(); } catch { setError("No se pudo eliminar el apunte"); }
+  const accion = (funcion) => async (...args) => {
+    try { await funcion(...args); setError(""); } catch { setError("No se pudo completar la acción"); }
   };
+  const eliminar = accion(async (id) => { await onEliminar(id); if (id === editandoId) cancelar(); });
 
   return (
     <div className="cal-panel">
       <div className="cal-panel-fecha">{fechaLarga(iso)}</div>
 
-      {eventos.length > 0 && (
-        <ul className="cal-lista">
-          {eventos.map((evento) => (
-            <li key={`${evento.tipo}-${evento.id}`}>
-              <button type="button" className="cal-evento" onClick={() => onAbrir(evento)} title="Abrir en modo Ver">
-                <span className="cal-punto" style={{ background: COLORES[grupoDe(evento)] }} />
-                {etiquetaEvento(evento)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {apuntes.length > 0 && (
-        <ul className="cal-lista">
-          {apuntes.map((apunte) => (
-            <li key={apunte.id} className="cal-apunte">
-              <span className="cal-punto" style={{ background: COLORES.apunte }} />
-              <span className="cal-apunte-texto">{apunte.texto}</span>
-              <button type="button" className="btn-mini btn-mini--warning" onClick={() => empezarEdicion(apunte)} title="Editar el apunte" aria-label="Editar el apunte">
-                <Pencil size={12} />
-              </button>
-              <BotonQuitar titulo="¿Eliminar este apunte?" confirmar="Eliminar" onConfirmar={() => eliminar(apunte.id)} />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {eventos.length === 0 && apuntes.length === 0 && <p className="cal-vacio">Sin fechas ni apuntes este día.</p>}
+      {notas.length > 0
+        ? <ul className="cal-lista">{notas.map((nota) => <NotaAgenda key={nota.id} nota={nota} onMarcar={accion(onMarcar)} onEditar={empezarEdicion} onEliminar={eliminar} />)}</ul>
+        : <p className="cal-vacio">Sin notas este día.</p>}
 
       <form className="cal-form" onSubmit={enviar}>
+        <div className="cal-fila-form">
+          <input type="time" className="cal-input cal-input-hora" value={form.hora} onChange={(e) => cambiar("hora", e.target.value)} aria-label="Hora (opcional)" title="Hora (opcional)" />
+          <input
+            type="text"
+            className="cal-input"
+            maxLength={MAX_TITULO}
+            placeholder={editandoId ? "Editar título" : "Título de la nota"}
+            aria-label="Título"
+            value={form.titulo}
+            onChange={(e) => cambiar("titulo", upperInput(e))}
+          />
+        </div>
         <textarea
           className="cal-textarea"
           rows={2}
-          maxLength={MAX_APUNTE}
-          placeholder={editandoId ? "Editar apunte" : "Escribir un apunte para este día"}
-          aria-label="Apunte"
-          value={texto}
-          onChange={(e) => setTexto(upperInput(e))}
+          maxLength={MAX_DETALLE}
+          placeholder="Detalle"
+          aria-label="Detalle"
+          value={form.texto}
+          onChange={(e) => cambiar("texto", upperInput(e))}
         />
         {error && <div className="cal-error">{error}</div>}
         <div className="cal-form-botones">
-          <button type="submit" className="btn-mini btn-mini--success" disabled={guardando || !texto.trim()}>
-            {editandoId ? <Pencil size={12} /> : <Plus size={12} />} {editandoId ? "Guardar cambios" : "Agregar apunte"}
+          <button type="submit" className="btn-mini btn-mini--success" disabled={guardando || !form.titulo.trim()}>
+            {editandoId ? <Pencil size={12} /> : <Plus size={12} />} {editandoId ? "Guardar cambios" : "Agregar nota"}
           </button>
           {editandoId && <button type="button" className="btn-mini btn-mini--neutro" onClick={cancelar}>Cancelar</button>}
         </div>

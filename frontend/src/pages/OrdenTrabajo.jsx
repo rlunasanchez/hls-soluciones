@@ -27,6 +27,7 @@ import useOrdenDesdeNavegacion from "../hooks/useOrdenDesdeNavegacion";
 import useGuardarOrden from "../hooks/useGuardarOrden";
 import useAdjuntosOrden from "../hooks/useAdjuntosOrden";
 import useOrdenesListado from "../hooks/useOrdenesListado";
+import { hoyIso } from "../utils/fechas";
 
 
 function OrdenTrabajo() {
@@ -46,7 +47,6 @@ function OrdenTrabajo() {
   // Ver (a diferencia de editingId, que en modo Ver queda en null). Sirve para
   // consultar las cotizaciones y órdenes de compra asociadas sin importar el modo.
   const [ordenIdActual, setOrdenIdActual] = useState(null);
-  const [volverAInicio, setVolverAInicio] = useState(null);   // día del calendario del inicio desde el que se abrió la orden (Cerrar vuelve a él)
   const asociados = useAsociadosDeOrden(ordenIdActual);
 
   const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
@@ -95,7 +95,7 @@ function OrdenTrabajo() {
       ...ordenVacia(tecnicoDeSesion()),
       ...(clienteInicial ? ordenParaCliente(clienteInicial) : {}),
       numeroOrden: numeroOt,
-      fecha: new Date().toISOString().split("T")[0]
+      fecha: hoyIso()
     });
     setEditingId(null);
     setOrdenIdActual(null);
@@ -162,7 +162,7 @@ function OrdenTrabajo() {
   });
 
   // Abrir lo que viene desde Clientes o Cotizaciones (orden a editar, volver a una OT, OT nueva de un cliente)
-  useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden, setVolverAInicio });
+  useOrdenDesdeNavegacion({ setMostrarFormulario, setEditingId, editarOrden, verOrden, abrirNuevaOrden });
 
   const eliminarOrden = async (id) => {
     if (!window.confirm("¿Está seguro de eliminar esta orden de trabajo?")) return;
@@ -209,7 +209,6 @@ function OrdenTrabajo() {
       setMostrarFormulario(false);
       resetFormulario();
       setSoloLectura(false);
-      setVolverAInicio(null);
       window.history.replaceState({}, document.title);
       if (eraOrdenNueva) setPaginaActual(1);
       fetchOrdenes();
@@ -242,11 +241,7 @@ function OrdenTrabajo() {
     setOrdenIdActual(null);
     setSoloLectura(false);
     window.history.replaceState({}, document.title);
-    const alInicio = volverAInicio;
-    setVolverAInicio(null);
-    if (alInicio) {
-      navigate("/home", { state: { dia: alInicio } });
-    } else if (vinoDeCliente) {
+    if (vinoDeCliente) {
       navigate("/clientes");
     } else {
       fetchOrdenes();

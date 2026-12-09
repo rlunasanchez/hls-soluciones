@@ -1,8 +1,7 @@
 import BarraFiltros from "./BarraFiltros";
 import MenuAcciones from "./MenuAcciones";
 import { clp } from "../../utils/montosDocumento";
-
-const fechaCorta = (v) => (v ? new Date(v).toLocaleDateString() : "-");
+import { fechaDia } from "../../utils/fechas";
 
 // Listado de documentos comerciales (Cotizaciones u Orden de Compra): barra de filtros, tabla y tarjetas móviles.
 // - textos: { nueva ("Nueva Cotización"), cargando, vacio, Icono }; etiquetaTercero: "Cliente" / "Proveedor".
@@ -59,7 +58,7 @@ function DocumentoLista({
                   <tr key={fila.id}>
                     <td data-label="Folio"><span className="codigo-badge">{fila.folio}</span></td>
                     <td data-label={etiquetaTercero}>{fila.cliente}</td>
-                    <td data-label="Emisión">{fechaCorta(fila.fecha_emision)}</td>
+                    <td data-label="Emisión">{fechaDia(fila.fecha_emision)}</td>
                     <td data-label="Ejecutivo">{fila.ejecutivo}</td>
                     {columnaExtra && <td data-label={columnaExtra.titulo}>{columnaExtra.valor(fila)}</td>}
                     {!sinTotal && <td data-label="Total">{clp(fila.total)} CLP</td>}
@@ -86,7 +85,7 @@ function DocumentoLista({
                 </div>
                 <div className="data-card-row">
                   <span className="label">Emisión</span>
-                  <span className="value">{fechaCorta(fila.fecha_emision)}</span>
+                  <span className="value">{fechaDia(fila.fecha_emision)}</span>
                 </div>
                 <div className="data-card-row">
                   <span className="label">Ejecutivo</span>

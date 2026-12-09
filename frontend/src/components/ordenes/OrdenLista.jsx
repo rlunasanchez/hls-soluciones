@@ -4,6 +4,7 @@ import { ClipboardList, Plus, RotateCcw } from "lucide-react";
 import Pagination from "../Pagination";
 import OrdenAcciones from "./OrdenAcciones";
 import { capitalizarNombre } from "../../utils/helpers";
+import { fechaDia } from "../../utils/fechas";
 
 function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtroCliente, onFiltroClienteChange, filtroSerie, onFiltroSerieChange, filtroEstado, onFiltroEstadoChange, filtroGarantia, onFiltroGarantiaChange, filtroFechaDesde, onFiltroFechaDesdeChange, filtroFechaHasta, onFiltroFechaHastaChange, onLimpiar, onNueva, paginaActual, totalPaginas, onPageChange, onVer, onEditar, onEliminar, onInforme, onCotizacion, onOrdenCompra, onPDF }) {
 
@@ -129,7 +130,7 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                       <span className="codigo-badge">{orden.numero_orden?.split("-").pop()}</span>
                     </td>
                     <td data-label="Fecha">
-                      {orden.fecha ? new Date(orden.fecha).toLocaleDateString() : "-"}
+                      {fechaDia(orden.fecha)}
                     </td>
                     <td data-label="Cliente">{orden.cliente}</td>
                     <td data-label="Equipo">
@@ -177,7 +178,7 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                 <div className="data-card-row">
                   <span className="label">Fecha</span>
                   <span className="value">
-                    {orden.fecha ? new Date(orden.fecha).toLocaleDateString() : "-"}
+                    {fechaDia(orden.fecha)}
                   </span>
                 </div>
                 <div className="data-card-row">

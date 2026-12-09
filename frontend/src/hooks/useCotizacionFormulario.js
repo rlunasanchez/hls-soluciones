@@ -6,7 +6,7 @@ import useOrigenOT from "./useOrigenOT";
 // `navigate` y `alGuardar` los pone la pantalla: alGuardar(eraNueva) refresca el listado. Se devuelve con los nombres de la
 // cotización (cotizacion, cargarCotizacion…) además de los comunes (documento, cargarDocumento…).
 export default function useCotizacionFormulario({ navigate, alGuardar }) {
-  const { origen, setOrigenOT, setOrdenOrigen, setVolverAInicio } = useOrigenOT(navigate);
+  const { origen, setOrigenOT, setOrdenOrigen } = useOrigenOT(navigate);
   const f = useDocumentoFormulario({
     ruta: "/api/cotizaciones",
     vacio: cotizacionVacia,
@@ -24,7 +24,7 @@ export default function useCotizacionFormulario({ navigate, alGuardar }) {
   });
   return {
     ...f,
-    setOrigenOT, setOrdenOrigen, setVolverAInicio,
+    setOrigenOT, setOrdenOrigen,
     abrirConDatos: ({ desdeOT = false, ...resto }) => f.abrirConDatos({ ...resto, conOrigen: desdeOT }),
     cotizacion: f.documento, setCotizacion: f.setDocumento,
     nuevaCotizacion: f.nuevoDocumento, abrirNueva: f.abrirNuevo,
