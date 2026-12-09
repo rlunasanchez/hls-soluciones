@@ -33,7 +33,7 @@ function GestionUsuarios() {
   const indiceInicio = (paginaActual - 1) * usuariosPorPagina;
   const usuariosPagina = usuariosFiltrados.slice(indiceInicio, indiceInicio + usuariosPorPagina);
 
-  const { usuarioActual, rol } = parseToken();
+  const { usuario: usuarioActual, rol } = parseToken();   // el token guarda el login como «usuario»
 
   const fetchUsuarios = async () => {
     try {
