@@ -60,10 +60,10 @@ export const ESTILOS_CAJA_TITULO = `
 .caja-oc .r { font-size: 7.5pt; color: #6B7280; margin-top: .6mm; }
 `;
 
-export const cajaTitulo = (titulo, folio) => `
+export const cajaTitulo = (titulo, folio, etiqueta = "Folio N°") => `
       <div class="caja-oc">
         <div class="t">${esc(titulo)}</div>
-        <div class="n">Folio N° ${esc(folio)}</div>
+        <div class="n">${esc(etiqueta)} ${esc(folio)}</div>
         <div class="r">${esc(EMPRESA_RUT)}</div>
         <div class="r">${esc(EMPRESA_RAZON_SOCIAL)}</div>
       </div>`;
