@@ -5,17 +5,13 @@ import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
 import { normalizarRut, validarRutChileno, validarEmail } from "../utils/validaciones.js";
 import consultaRouter, { enriquecerClientes, buscarDuplicadoRut } from "./clientesConsulta.js";
 import { errorServidor } from "../utils/errores.js";
+import { siguienteCodigo } from "../utils/codigos.js";
 import vinculosRouter, { sincronizarVinculos, idsDeVinculos } from "./clientesVinculos.js";
 
 dotenv.config();
 const router = express.Router();
 
-async function generarCodigo() {
-  const result = await pool.query("SELECT codigo FROM clientes WHERE codigo LIKE 'CL-%' ORDER BY id DESC LIMIT 1");
-  if (result.rows.length === 0) return "CL-0001";
-  const num = parseInt(result.rows[0].codigo.split("-")[1], 10) || 0;
-  return `CL-${String(num + 1).padStart(4, "0")}`;
-}
+const generarCodigo = () => siguienteCodigo(pool, "clientes", "CL");
 
 // Consultas: listado, búsqueda y verificación (ver clientesConsulta.js). Va antes de las rutas con /:id.
 router.use("/", consultaRouter);
