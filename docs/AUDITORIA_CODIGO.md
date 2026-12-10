@@ -52,7 +52,7 @@ Herramientas usadas (no son parte del proyecto, viven en la carpeta temporal): `
 
 ## 3. Plan sugerido (cada paso chico, probado y por separado)
 
-> **Avance (9-dic-2026):** el **paso 2** (avisos y confirmaciones estándar, v2.282) quedó hecho en local; el **paso 1** quedó hecho en la v2.281 (roles, `MAX_INSUMOS`, RUT en un hook, `limites.js`, `errorServidor`, variables y exportaciones sin uso). Las tablas de la sección 2 describen el estado **antes** de ese paso.
+> **Avance (10-dic-2026):** el **paso 3, parte del frontend** (v2.283: `useMantenedor`, `PaginaMantenedor`, `ListaRegistros` y los menús `MenuFila`/`AccionesRegistro`; −516 líneas) quedó hecho en local; falta de ese paso solo la fábrica CRUD del backend. El **paso 2** (avisos y confirmaciones estándar, v2.282) quedó hecho en local; el **paso 1** quedó hecho en la v2.281 (roles, `MAX_INSUMOS`, RUT en un hook, `limites.js`, `errorServidor`, variables y exportaciones sin uso). Las tablas de la sección 2 describen el estado **antes** de ese paso.
 
 1. **Hardcode barato (1 sesión):** `roles.js`/`esAdmin`, `MAX_INSUMOS`, `limites.js`, RUT en un solo lugar, `manejarErrores`, variables sin uso y exportaciones sobrantes.
 2. **Avisos estándar:** hook `useAviso`/`useConfirmar` y reemplazar los 59 `alert` y 14 `confirm`.
