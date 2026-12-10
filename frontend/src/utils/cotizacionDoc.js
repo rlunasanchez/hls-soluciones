@@ -10,9 +10,7 @@ import { PDF_COLOR } from "./pdfColores";
 // Lo propio de la cotización, encima de los estilos comunes: las fechas de emisión y validez,
 // tabla de ítems, condiciones, totales y datos bancarios.
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}
-/* El encabezado lleva a la derecha el recuadro con «COTIZACIÓN», su folio y los datos de HLS (el mismo de la Orden de Compra, v2.279); debajo van solo las fechas. */
-.titulo-barra { justify-content: flex-end; }
-.folios { display: flex; gap: 4mm; }
+/* El encabezado lleva a la derecha el recuadro con «COTIZACIÓN», su folio y los datos de HLS (el mismo de la Orden de Compra, v2.279); las fechas de emisión y de validez van junto a la Condición, al pie del detalle (v2.291). */
 
 .legales { flex: 1 1 auto; font-size: 6.5pt; color: ${PDF_COLOR.gris}; }
 .legales p { margin: 0; }
@@ -64,18 +62,6 @@ export function generarHtmlCotizacion(cot) {
 
   const cuerpo = `${cabeceraEmpresa(cajaTitulo("COTIZACIÓN", cot.folio))}
 
-  <div class="titulo-barra">
-    <div class="folios">
-      <div class="folio">
-        <span class="l">Emisión</span>
-        <span class="v">${esc(fecha(cot.fecha_emision))}</span>
-      </div>
-      ${fecha(cot.fecha_valido_hasta) ? `<div class="folio">
-        <span class="l">Válido hasta</span>
-        <span class="v">${esc(fecha(cot.fecha_valido_hasta))}</span>
-      </div>` : ""}
-    </div>
-  </div>
   ${seccionesCliente(cot)}
 
   <section class="sec">
@@ -96,6 +82,8 @@ export function generarHtmlCotizacion(cot) {
         ${CONDICIONES_COTIZACION.map((t) => `<p>${esc(t)}</p>`).join("")}
         <div class="grid cond-pie">
           ${campo("Condición", cot.condicion)}
+          ${campo("Emisión", fecha(cot.fecha_emision), true)}
+          ${campo("Válido hasta", fecha(cot.fecha_valido_hasta), true)}
           ${campo("Guía", cot.guia, true)}
           ${campo("Factura", cot.factura, true)}
         </div>
