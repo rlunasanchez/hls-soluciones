@@ -162,7 +162,7 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
               <h3 style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
                 Empresa o Persona
                 {clienteEditando?.fecha_creacion && (
-                  <span style={{ fontWeight: 400, fontSize: ".7rem", color: "#64748b" }} title="Fecha en que se creó el cliente">
+                  <span style={{ fontWeight: 400, fontSize: ".7rem", color: "var(--text-muted)" }} title="Fecha en que se creó el cliente">
                     Creado el {fechaCL(clienteEditando.fecha_creacion)}
                   </span>
                 )}
@@ -182,10 +182,10 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
                   </select>
                 </div>
                 <div className="cf-field" style={{ position: "relative" }}>
-                  <label>RUT {rutError && <span style={{ position: "absolute", right: 0, top: 0, whiteSpace: "nowrap", color: "#dc2626", fontSize: ".7rem" }}>{rutError}</span>}</label>
+                  <label>RUT {rutError && <span style={{ position: "absolute", right: 0, top: 0, whiteSpace: "nowrap", color: "var(--danger-strong)", fontSize: ".7rem" }}>{rutError}</span>}</label>
                   <input value={nuevoCliente.rut}
                     disabled={readOnly}
-                    style={rutError ? { border: "1px solid #f87171", background: "#fef2f2" } : {}}
+                    style={rutError ? { border: "1px solid var(--danger-line)", background: "var(--danger-bg)" } : {}}
                     onChange={handleRutChange} onBlur={handleRutBlur} />
                 </div>
               </div>

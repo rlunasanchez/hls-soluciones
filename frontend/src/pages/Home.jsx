@@ -1,19 +1,11 @@
 import { useNavigate } from "react-router-dom";
-import { Package, Users, Contact, MapPin, UserCog, FileText, FileSpreadsheet, ClipboardList, Home as HomeIcon, LogOut, ShoppingCart } from "lucide-react";
+import { UserCog, Home as HomeIcon, LogOut } from "lucide-react";
 import { cerrarSesion } from "../utils/helpers";
+import { MENU_MODULOS } from "../utils/menuModulos";
 import CalendarioInicio from "../components/inicio/CalendarioInicio";
 
-// Módulos de la pantalla de inicio: color del icono y color suave del círculo (mismos del menú superior)
-const menuItems = [
-  { title: "Clientes", icon: Users, path: "/clientes", desc: "Mantenedor de clientes", color: "var(--primary)", fondo: "var(--primary-light)" },
-  { title: "Contactos", icon: Contact, path: "/contactos", desc: "Mantenedor de contactos", color: "#7C3AED", fondo: "#EDE9FE" },
-  { title: "Direcciones", icon: MapPin, path: "/direcciones", desc: "Mantenedor de direcciones", color: "#0891B2", fondo: "#CFFAFE" },
-  { title: "Equipos", icon: Package, path: "/equipos", desc: "Mantenedor de equipos técnicos", color: "var(--success)", fondo: "var(--success-light)" },
-  { title: "Orden de Trabajo", icon: ClipboardList, path: "/orden-trabajo", desc: "Crear y gestionar órdenes de trabajo", color: "var(--warning)", fondo: "var(--warning-light)" },
-  { title: "Informes Técnicos", icon: FileText, path: "/informes", desc: "Mantenedor de informes técnicos", color: "#EA580C", fondo: "#FFEDD5" },
-  { title: "Cotizaciones", icon: FileSpreadsheet, path: "/cotizaciones", desc: "Mantenedor de cotizaciones", color: "#DB2777", fondo: "#FCE7F3" },
-  { title: "Orden de Compra", icon: ShoppingCart, path: "/orden-compra", desc: "Gestión de órdenes de compra", color: "#1E40AF", fondo: "#E0F2FE" },
-];
+// Tarjetas de la pantalla de inicio: los módulos del menú (utils/menuModulos.js) que llevan descripción: nombre, icono, color y color suave del círculo.
+const tarjetas = MENU_MODULOS.filter((m) => m.desc);
 
 function Home() {
   const navigate = useNavigate();
@@ -38,7 +30,7 @@ function Home() {
 
       <div className="home-layout">
       <div className="home-grid">
-        {menuItems.map((item) => (
+        {tarjetas.map((item) => (
           <div
             key={item.path}
             onClick={() => navigate(item.path)}
@@ -78,10 +70,10 @@ function Home() {
               alignItems: 'center',
               justifyContent: 'center'
             }}>
-              <item.icon size={22} />
+              <item.Icono size={22} />
             </div>
             <div>
-              <h2 style={{ margin: 0, fontSize: '1rem', color: 'var(--text)' }}>{item.title}</h2>
+              <h2 style={{ margin: 0, fontSize: '1rem', color: 'var(--text)' }}>{item.label}</h2>
               <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '0.76rem', lineHeight: 1.3 }}>{item.desc}</p>
             </div>
           </div>

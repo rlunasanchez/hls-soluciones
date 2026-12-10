@@ -11,7 +11,7 @@ function DocItemCard({ item, idx, soloLectura, actualizar, quitar }) {
   const descuentoPct = Math.min(100, Math.max(0, Number(item.descuento) || 0));
   const totalFila = Math.max(0, bruto * (1 - descuentoPct / 100));
   return (
-    <div style={{ border: "1px solid var(--border)", borderRadius: 6, padding: "6px 8px 8px", marginBottom: 8, background: "#fff" }}>
+    <div style={{ border: "1px solid var(--border)", borderRadius: 6, padding: "6px 8px 8px", marginBottom: 8, background: "var(--white)" }}>
       {/* Fila compacta (separación de 4 px y anchos justos) para que SKU, campos y basurero queden en UNA línea en escritorio; en pantallas angostas se parte en varias */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8, alignItems: "flex-end" }}>
         {/* Solo el número del ítem, al lado del SKU */}
@@ -81,7 +81,7 @@ function DocItemCard({ item, idx, soloLectura, actualizar, quitar }) {
         </div>
         {!soloLectura && (
           <button type="button" onClick={() => quitar(idx)} title="Quitar ítem"
-            style={{ background: "#FEF2F2", color: "#DC2626", border: "1px solid #FECACA", borderRadius: 6, padding: "4px 7px", cursor: "pointer", display: "flex", alignSelf: "flex-end", marginBottom: 2 }}>
+            style={{ background: "var(--danger-bg)", color: "var(--danger-strong)", border: "1px solid var(--danger-border)", borderRadius: 6, padding: "4px 7px", cursor: "pointer", display: "flex", alignSelf: "flex-end", marginBottom: 2 }}>
             <Trash2 size={13} />
           </button>
         )}

@@ -36,14 +36,14 @@ function OrdenAdjuntos({ adjuntos, readOnly = false }) {
 
   const chip = (valor, texto) => (
     <button key={valor} type="button" onClick={() => setFiltro(valor)}
-      style={{ border: '1px solid var(--border)', background: filtro === valor ? 'var(--primary)' : '#fff', color: filtro === valor ? '#fff' : 'var(--text)', borderRadius: '12px', padding: '1px 9px', fontSize: '.68rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+      style={{ border: '1px solid var(--border)', background: filtro === valor ? 'var(--primary)' : 'var(--white)', color: filtro === valor ? 'var(--white)' : 'var(--text)', borderRadius: '12px', padding: '1px 9px', fontSize: '.68rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
       {texto}
     </button>
   );
 
   return (
     <>
-      <div style={{ marginTop: '10px', padding: '4px 10px', background: '#EFF6FF', border: `1px solid ${arrastrando ? 'var(--primary)' : '#BFDBFE'}`, borderRadius: '8px', lineHeight: '1.2' }}
+      <div style={{ marginTop: '10px', padding: '4px 10px', background: 'var(--blue-bg)', border: `1px solid ${arrastrando ? 'var(--primary)' : 'var(--blue-line)'}`, borderRadius: '8px', lineHeight: '1.2' }}
         onDragOver={(e) => { if (!readOnly && puedeAgregar) { e.preventDefault(); setArrastrando(true); } }}
         onDragLeave={() => setArrastrando(false)} onDrop={soltar}>
         <button type="button" onClick={() => setAbierto(!abierto)}
@@ -73,15 +73,15 @@ function OrdenAdjuntos({ adjuntos, readOnly = false }) {
                     <div key={item.id} onClick={() => setVerIndice(idx)} title={item.nombre} role="button" tabIndex={0}
                       onKeyDown={(e) => { if (e.key === "Enter") setVerIndice(idx); }}
                       style={{ position: 'relative', cursor: 'pointer', textAlign: 'center', minWidth: 0 }}>
-                      <div style={{ width: '100%', aspectRatio: '1 / 1', borderRadius: '6px', border: '1px solid var(--border)', background: esPdf(item.tipo) ? '#FEF2F2' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                        {esPdf(item.tipo) ? <FileText size={26} style={{ color: '#DC2626' }} />
+                      <div style={{ width: '100%', aspectRatio: '1 / 1', borderRadius: '6px', border: '1px solid var(--border)', background: esPdf(item.tipo) ? 'var(--danger-bg)' : 'var(--white)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                        {esPdf(item.tipo) ? <FileText size={26} style={{ color: 'var(--danger-strong)' }} />
                           : miniatura ? <img src={miniatura} alt={item.nombre} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           : <Paperclip size={22} style={{ color: 'var(--muted)' }} />}
                       </div>
                       <div style={{ fontSize: '.62rem', color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.nombre}</div>
                       {!readOnly && item.kind !== "antiguo" && (
                         <button type="button" onClick={(e) => quitar(e, item)} aria-label={`Eliminar ${item.nombre}`}
-                          style={{ position: 'absolute', top: '-4px', right: '-4px', width: '18px', height: '18px', borderRadius: '50%', border: 'none', background: '#DC2626', color: '#fff', cursor: 'pointer', lineHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                          style={{ position: 'absolute', top: '-4px', right: '-4px', width: '18px', height: '18px', borderRadius: '50%', border: 'none', background: 'var(--danger-strong)', color: 'var(--white)', cursor: 'pointer', lineHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
                           <X size={12} />
                         </button>
                       )}

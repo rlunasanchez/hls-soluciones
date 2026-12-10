@@ -5,6 +5,7 @@ import { EMPRESA, EMPRESA_RUT, EMPRESA_RAZON_SOCIAL, EMPRESA_GIRO, EMPRESA_CIUDA
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { fecha, campo, h2, unir } from "./pdfHelpers";
 import { ESTILOS_ITEMS, ESTILOS_CAJA_TITULO, documentoHtml, cabeceraEmpresa, cajaTitulo, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
+import { PDF_COLOR } from "./pdfColores";
 
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}/* La división entre «Ejecutivo comprador» y «Proveedor» va 2 cm más a la izquierda que el centro: el proveedor gana ese ancho. */
 .dos { display: grid; grid-template-columns: calc(50% - 22mm) 1fr; column-gap: 4mm; }
@@ -12,13 +13,13 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}/* La d
 /* «Otros datos» sin la línea bajo cada valor. */
 .sin-linea .f .v { border-bottom: 0; padding-bottom: 0; }
 /* «Favor facturar a» dentro de un recuadro cerrado, con el mismo borde y esquinas de las demás tarjetas. */
-.facturar { flex: 0 0 auto; box-shadow: 0 0 0 .4pt #64748B; border-radius: 7pt; padding: 2.2mm 4mm; break-inside: avoid; }
+.facturar { flex: 0 0 auto; box-shadow: 0 0 0 .4pt ${PDF_COLOR.pizarra}; border-radius: 7pt; padding: 2.2mm 4mm; break-inside: avoid; }
 /* Recuadro del ancho de su contenido (no se estira) y los totales a la derecha. Una sola grilla de 2 columnas, sin líneas: RUT | Razón social, Giro (fila completa), Dirección | Ciudad, Email | Teléfono. */
 .pie-tabla .totales { margin-left: auto; }
 .facturar .fac-grid { grid-template-columns: auto auto; column-gap: 6mm; row-gap: 1.2mm; justify-content: start; }
 .facturar .fac-ancho { grid-column: 1 / -1; }
 .facturar .f .v { border-bottom: 0; padding-bottom: 0; font-size: 8pt; }
-.facturar .sub { margin: 0 0 1.5mm; font-weight: 700; color: #0C4A8C; }
+.facturar .sub { margin: 0 0 1.5mm; font-weight: 700; color: ${PDF_COLOR.primario}; }
 `;
 
 const mayusculaInicial = (t) => String(t || "").charAt(0).toUpperCase() + String(t || "").slice(1).toLowerCase();

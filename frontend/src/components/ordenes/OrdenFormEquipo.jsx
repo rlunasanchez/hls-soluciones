@@ -82,7 +82,7 @@ function OrdenFormEquipo({
       {equipoFijo && equipoExistente && (
         <div style={{
           flex: 1,
-          background: '#DCFCE7', border: '1.5px solid var(--success)',
+          background: 'var(--green-bg)', border: '1.5px solid var(--success)',
           padding: '2px 8px', borderRadius: 'var(--radius-sm)',
           display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap',
           marginBottom: '10px'
@@ -118,7 +118,7 @@ function OrdenFormEquipo({
                   if (busquedaModelo.length >= 2) setMostrarDropdownModelo(true);
                 }}
                 disabled={readOnly}
-                style={{ borderRadius: '6px', ...(equipoExistente ? { background: '#E0F2FE' } : {}) }}
+                style={{ borderRadius: '6px', ...(equipoExistente ? { background: 'var(--sky-bg)' } : {}) }}
               />
             </div>
 
@@ -206,7 +206,7 @@ function OrdenFormEquipo({
             title="Ver datos del equipo"
             style={{
               display: 'flex', alignItems: 'center', gap: '4px',
-              background: '#0D9488', color: 'white', border: 'none',
+              background: 'var(--teal)', color: 'white', border: 'none',
               padding: '2px 8px', borderRadius: 'var(--radius-sm)', cursor: 'pointer',
               fontWeight: 600, fontSize: '0.75rem', whiteSpace: 'nowrap',
               flexShrink: 0, height: '24px', alignSelf: 'end'

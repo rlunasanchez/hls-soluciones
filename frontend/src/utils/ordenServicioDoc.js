@@ -6,6 +6,7 @@ import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2 } from "./pdfHelpers";
 import { ESTILOS_CAJA_TITULO, cabeceraEmpresa, cajaTitulo } from "./pdfDocumento";
 import { MAX_INSUMOS } from "./constantes";
+import { PDF_COLOR } from "./pdfColores";
 
 const parseJsonArray = (val) => {
   try {
@@ -71,26 +72,26 @@ function piePagina(orden) {
 }
 
 // ── Estilos de impresión ─────────────────────────────────────────────────
-// Un solo acento (#0C4A8C, el --primary de la app). La modernización
+// Un solo acento (${PDF_COLOR.primario}, el --primary de la app). La modernización
 // respecto al informe en papel: secciones como tarjetas con tinte suave,
 // barra de acento en vez de línea completa, folio como badge, chips
 // rellenos. Mismo orden de datos que antes, solo cambia la piel visual.
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
 /* El encabezado lleva a la derecha el recuadro «ORDEN DE SERVICIO / N°» (el mismo de la OC y la cotización, v2.280); el logo de Brother se quitó «de momento». */
 .titulo-barra { justify-content: flex-end; }
-.emitida { margin: 2pt 0 0; font-size: 7pt; color: #6B7280; }
-.garantia-chip { display: inline-block; margin-right: auto; background: #0C4A8C; border-radius: 999px; padding: 2pt 9pt; font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #fff; vertical-align: middle; }
+.emitida { margin: 2pt 0 0; font-size: 7pt; color: ${PDF_COLOR.gris}; }
+.garantia-chip { display: inline-block; margin-right: auto; background: ${PDF_COLOR.primario}; border-radius: 999px; padding: 2pt 9pt; font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.blanco}; vertical-align: middle; }
 .chips { margin-top: .8mm; }
-.chip { display: inline-block; max-width: 100%; overflow-wrap: anywhere; background: #E8F1FB; border: .5pt solid rgba(12,74,140,.15); border-radius: 999px; padding: 1.5pt 7pt; font-size: 9pt; font-weight: 600; color: #0C4A8C; margin: 0 3pt 2pt 0; }
+.chip { display: inline-block; max-width: 100%; overflow-wrap: anywhere; background: ${PDF_COLOR.fondoAzul}; border: .5pt solid rgba(12,74,140,.15); border-radius: 999px; padding: 1.5pt 7pt; font-size: 9pt; font-weight: 600; color: ${PDF_COLOR.primario}; margin: 0 3pt 2pt 0; }
 .txt { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; font-size: 9pt; orphans: 3; widows: 3; }
 .sec-grande { padding: 5mm 4mm 4.5mm; }
 .txt-grande { font-size: 9pt; line-height: 1.6; min-height: 18mm; }
-.pie { margin-top: auto; padding-top: 2.5mm; break-inside: avoid; border-top: .5pt solid #CBD5E1; }
+.pie { margin-top: auto; padding-top: 2.5mm; break-inside: avoid; border-top: .5pt solid ${PDF_COLOR.bordeFuerte}; }
 .firmas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14mm; }
-.firma-linea { border-top: .5pt solid #9CA3AF; width: 60mm; margin-top: 7mm; padding-top: 1.5mm; text-align: center; }
-.firma-linea .t { font-size: 6pt; text-transform: uppercase; letter-spacing: .06em; color: #6B7280; }
+.firma-linea { border-top: .5pt solid ${PDF_COLOR.grisClaro}; width: 60mm; margin-top: 7mm; padding-top: 1.5mm; text-align: center; }
+.firma-linea .t { font-size: 6pt; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.gris}; }
 .firma-linea .n { font-size: 8pt; font-weight: 600; margin-top: .8mm; overflow-wrap: anywhere; }
-.legales { margin-top: 3mm; font-size: 6pt; color: #6B7280; }
+.legales { margin-top: 3mm; font-size: 6pt; color: ${PDF_COLOR.gris}; }
 .legales p { margin: 0 0 1.2mm; padding-left: 8pt; text-indent: -8pt; }
 `;
 

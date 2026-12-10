@@ -6,23 +6,24 @@ import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, unir } from "./pdfHelpers";
 import { ESTILOS_CAJA_TITULO, ESTILOS_SELLO, documentoHtml, cabeceraEmpresa, cajaTitulo, selloSvg, marcaAgua } from "./pdfDocumento";
 import { capitalizarNombre } from "./helpers";
+import { PDF_COLOR } from "./pdfColores";
 
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}${ESTILOS_SELLO}
 /* La carta: mismo tamaño de letra que el resto de los PDF (9 pt). Los datos que se escriben salen en mayúscula; la conclusión, como se escribió. */
-.carta { position: relative; z-index: 1; margin-top: 6mm; font-size: 9pt; line-height: 1.55; color: #111827; }
+.carta { position: relative; z-index: 1; margin-top: 6mm; font-size: 9pt; line-height: 1.55; color: ${PDF_COLOR.tinta}; }
 .carta p { margin: 0 0 3.5mm; }
 .carta .fecha { text-align: right; }
 .carta .up { text-transform: uppercase; }
 /* Datos del equipo: un bloque centrado en la hoja (ancho de su contenido, hasta 150 mm). La conclusión y el saludo van a la izquierda, alineados con «Sr. (es)». */
 .carta .bloque { width: fit-content; max-width: 150mm; margin: 0 auto; }
 .carta .datos { display: grid; grid-template-columns: 38mm auto; row-gap: 1mm; margin: 0 0 5mm; }
-.carta .datos .k { color: #6B7280; }
+.carta .datos .k { color: ${PDF_COLOR.gris}; }
 .carta .datos .v { font-weight: 600; text-transform: uppercase; overflow-wrap: anywhere; }
 .carta .conclusion { margin: 0 0 6mm; white-space: pre-wrap; overflow-wrap: anywhere; }
 .firma { position: relative; width: 78mm; margin: 36mm auto 0; text-align: center; break-inside: avoid; }
 .firma .sello-pos { position: absolute; left: 50%; top: -34mm; margin-left: -15mm; }
-.firma .linea { border-top: .5pt solid #64748B; padding-top: 1mm; font-weight: 600; }
-.firma .peque { font-size: 7.5pt; color: #6B7280; }
+.firma .linea { border-top: .5pt solid ${PDF_COLOR.pizarra}; padding-top: 1mm; font-weight: 600; }
+.firma .peque { font-size: 7.5pt; color: ${PDF_COLOR.gris}; }
 `;
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];

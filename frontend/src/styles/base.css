@@ -24,7 +24,55 @@
   --secondary: #059669;
   --secondary-light: #D1FAE5;
   --border: #e2e8f0;
-  --gradient: linear-gradient(135deg, #0C4A8C 0%, #009EE3 100%);
+  --gradient: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  /* Paleta (v2.284): cada color que antes estaba escrito a mano en los estilos y en los componentes, con su valor exacto */
+  --accent: #009EE3;
+  --white: #ffffff;
+  --surface-soft: #f1f5f9;
+  --surface-faint: #f8fafc;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --gray: #6b7280;
+  --danger-strong: #dc2626;
+  --danger-bg: #fef2f2;
+  --danger-soft: #fee2e2;
+  --danger-border: #fecaca;
+  --danger-line: #f87171;
+  --warning-dark: #b45309;
+  --warning-text: #8a4b00;
+  --warning-bg: #fef9e7;
+  --warning-line: #f5d48c;
+  --amber-bg: #fef3c7;
+  --amber-text: #92400e;
+  --teal: #0d9488;
+  --teal-dark: #0f766e;
+  --green: #16a34a;
+  --green-bg: #dcfce7;
+  --green-dark: #065f46;
+  --blue: #1a73e8;
+  --blue-hover: #1a6bc4;
+  --blue-light: #e8f0fe;
+  --blue-dark: #1e40af;
+  --blue-bg: #eff6ff;
+  --blue-soft: #dbeafe;
+  --blue-faint: #f0f7ff;
+  --blue-line: #bfdbfe;
+  --sky: #0284c7;
+  --sky-bg: #e0f2fe;
+  --cyan: #0891b2;
+  --cyan-bg: #cffafe;
+  --indigo: #6366f1;
+  --indigo-bg: #eef2ff;
+  --indigo-line: #c7d2fe;
+  --violet-dark: #5b21b6;
+  --orange: #f97316;
+  --orange-dark: #ea580c;
+  --orange-bg: #ffedd5;
+  --pink: #db2777;
+  --pink-bg: #fce7f3;
 }
 
 * {

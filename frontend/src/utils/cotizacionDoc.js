@@ -5,6 +5,7 @@ import { EMPRESA, EMPRESA_RUT, DATOS_BANCARIOS, CONDICIONES_COTIZACION } from ".
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2, unir } from "./pdfHelpers";
 import { ESTILOS_ITEMS, ESTILOS_CAJA_TITULO, documentoHtml, cabeceraEmpresa, cajaTitulo, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
+import { PDF_COLOR } from "./pdfColores";
 
 // Lo propio de la cotización, encima de los estilos comunes: las fechas de emisión y validez,
 // tabla de ítems, condiciones, totales y datos bancarios.
@@ -13,12 +14,12 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}
 .titulo-barra { justify-content: flex-end; }
 .folios { display: flex; gap: 4mm; }
 
-.legales { flex: 1 1 auto; font-size: 6.5pt; color: #6B7280; }
+.legales { flex: 1 1 auto; font-size: 6.5pt; color: ${PDF_COLOR.gris}; }
 .legales p { margin: 0; }
 .cond-pie { margin-top: 4mm; grid-template-columns: 1fr 1fr 1fr; }
 
-.bancarios { font-size: 9pt; color: #374151; }
-.bancarios b { color: #111827; }
+.bancarios { font-size: 9pt; color: ${PDF_COLOR.grisMuyOscuro}; }
+.bancarios b { color: ${PDF_COLOR.tinta}; }
 `;
 
 // Secciones de cliente y contacto como en la OT: una empresa lleva su contacto y la dirección en la sección
