@@ -78,9 +78,9 @@ function piePagina(orden) {
 // rellenos. Mismo orden de datos que antes, solo cambia la piel visual.
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
 /* El encabezado lleva a la derecha el recuadro «ORDEN DE SERVICIO / N°» (el mismo de la OC y la cotización, v2.280); el logo de Brother se quitó «de momento». */
-.titulo-barra { justify-content: flex-end; }
+.folio-esquina { position: absolute; top: 1.6mm; right: 4mm; padding: 1pt 10pt; }   /* la fecha va en la esquina superior derecha de «Datos de Cliente» */
 .emitida { margin: 2pt 0 0; font-size: 7pt; color: ${PDF_COLOR.gris}; }
-.garantia-chip { display: inline-block; margin-right: auto; background: ${PDF_COLOR.primario}; border-radius: 999px; padding: 2pt 9pt; font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.blanco}; vertical-align: middle; }
+.garantia-chip { position: absolute; top: 2.2mm; right: 4mm; background: ${PDF_COLOR.primario}; border-radius: 999px; padding: 2pt 9pt; font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.blanco}; }
 .chips { margin-top: .8mm; }
 .chip { display: inline-block; max-width: 100%; overflow-wrap: anywhere; background: ${PDF_COLOR.fondoAzul}; border: .5pt solid rgba(12,74,140,.15); border-radius: 999px; padding: 1.5pt 7pt; font-size: 9pt; font-weight: 600; color: ${PDF_COLOR.primario}; margin: 0 3pt 2pt 0; }
 .txt { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; font-size: 9pt; orphans: 3; widows: 3; }
@@ -128,7 +128,8 @@ export function generarHtmlOrdenServicio(orden, opciones) {
     </section>`;
 
   const seccionCliente = `
-    <section class="sec">
+    <section class="sec" style="position: relative">
+      <div class="folio folio-esquina"><span class="l">Fecha</span><span class="v">${esc(fecha(orden.fecha))}</span></div>
       ${h2("Datos de Cliente")}
       <div class="grid grid-3">
         ${campo("Cliente", orden.cliente)}
@@ -141,7 +142,8 @@ export function generarHtmlOrdenServicio(orden, opciones) {
   // El título ya no dice "Técnico Asignado" porque ese dato se muestra abajo
   // en el bloque "Técnico" (línea ~103); el campo sigue en formulario y BD.
   const seccionEquipo = `
-    <section class="sec">
+    <section class="sec" style="position: relative">
+      ${orden.es_garantia ? '<span class="garantia-chip">Garantía</span>' : ""}
       ${h2("Datos de Equipo")}
       <div class="grid grid-3">
         ${campo("Equipo", orden.equipo)}
@@ -169,14 +171,6 @@ export function generarHtmlOrdenServicio(orden, opciones) {
 <body>
   <div class="page">
   ${cabeceraEmpresa(cajaTitulo("ORDEN DE SERVICIO", numero, "N°"))}
-
-  <div class="titulo-barra">
-    ${orden.es_garantia ? '<span class="garantia-chip">Garantía</span>' : ""}
-    <div class="folio">
-      <span class="l">Fecha</span>
-      <span class="v">${esc(fecha(orden.fecha))}</span>
-    </div>
-  </div>
 
   ${seccionCliente}
   ${seccionEquipo}
