@@ -1,47 +1,15 @@
-import useMenuFlotante from "../../hooks/useMenuFlotante";
-import { MoreHorizontal, FileText, FileSpreadsheet, ShoppingCart, FileDown, Eye, Edit, Trash2 } from "lucide-react";
+import { FileText, FileSpreadsheet, ShoppingCart, FileDown } from "lucide-react";
+import AccionesRegistro from "../comunes/AccionesRegistro";
 
+// Menú «Acciones» de una OT de la lista: crear sus documentos (informe, cotización, orden de compra), el PDF y el menú estándar.
 function OrdenAcciones({ orden, onVer, onEditar, onEliminar, onInforme, onCotizacion, onOrdenCompra, onPDF }) {
-  const { abierto, setAbierto, pos, btnRef, menuRef, toggle } = useMenuFlotante();
-
-  return (
-    <div className="acciones-menu" style={{ position: "relative" }}>
-      <button
-        type="button"
-        ref={btnRef}
-        className="acciones-menu-btn"
-        onClick={toggle}
-        aria-label="Acciones"
-      >
-        <MoreHorizontal size={16} />
-      </button>
-      {abierto && (
-        <div className="acciones-dropdown" ref={menuRef} style={{ position: "fixed", top: pos.top, left: pos.left }}>
-          <button className="acciones-item informe" onClick={() => { setAbierto(false); onInforme(orden); }}>
-            <FileText size={14} /> Informe
-          </button>
-          <button className="acciones-item cotizacion" onClick={() => { setAbierto(false); onCotizacion(orden); }}>
-            <FileSpreadsheet size={14} /> Cotización
-          </button>
-          <button className="acciones-item ordencompra" onClick={() => { setAbierto(false); onOrdenCompra(orden); }}>
-            <ShoppingCart size={14} /> Orden de Compra
-          </button>
-          <button className="acciones-item pdf" onClick={() => { setAbierto(false); onPDF(orden); }}>
-            <FileDown size={14} /> PDF
-          </button>
-          <button className="acciones-item ver" onClick={() => { setAbierto(false); onVer(orden); }}>
-            <Eye size={14} /> Ver
-          </button>
-          <button className="acciones-item edit" onClick={() => { setAbierto(false); onEditar(orden); }}>
-            <Edit size={14} /> Editar
-          </button>
-          <button className="acciones-item delete" onClick={() => { setAbierto(false); onEliminar(orden.id); }}>
-            <Trash2 size={14} /> Eliminar
-          </button>
-        </div>
-      )}
-    </div>
-  );
+  const extras = [
+    { clase: "informe", Icono: FileText, texto: "Informe", onClick: () => onInforme(orden) },
+    { clase: "cotizacion", Icono: FileSpreadsheet, texto: "Cotización", onClick: () => onCotizacion(orden) },
+    { clase: "ordencompra", Icono: ShoppingCart, texto: "Orden de Compra", onClick: () => onOrdenCompra(orden) },
+    { clase: "pdf", Icono: FileDown, texto: "PDF", onClick: () => onPDF(orden) },
+  ];
+  return <AccionesRegistro registro={orden} onVer={onVer} onEditar={onEditar} onEliminar={onEliminar} extras={extras} />;
 }
 
 export default OrdenAcciones;
