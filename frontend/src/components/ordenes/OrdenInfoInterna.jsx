@@ -6,17 +6,17 @@ import { upperInput } from "../../utils/helpers";
 function OrdenInfoInterna({ nuevaOrden, setNuevaOrden, readOnly = false }) {
   const [mostrarInfoInterna, setMostrarInfoInterna] = useState(false);
   return (
-    <div style={{ marginTop: '10px', padding: '4px 10px', background: '#FEF9E7', border: '1px solid #F5D48C', borderRadius: '8px', lineHeight: '1.2' }}>
+    <div style={{ marginTop: '10px', padding: '4px 10px', background: 'var(--warning-bg)', border: '1px solid var(--warning-line)', borderRadius: '8px', lineHeight: '1.2' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '600', color: 'var(--text)', cursor: 'pointer', fontSize: '0.8rem', width: 'fit-content', maxWidth: '100%' }}>
             <button
               type="button"
               onClick={() => setMostrarInfoInterna(!mostrarInfoInterna)}
               style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text)', fontWeight: 600, fontSize: '0.8rem', fontFamily: 'inherit' }}
             >
-              {mostrarInfoInterna ? <ChevronUp size={14} style={{ color: '#B45309', flexShrink: 0 }} /> : <ChevronDown size={14} style={{ color: '#B45309', flexShrink: 0 }} />}
+              {mostrarInfoInterna ? <ChevronUp size={14} style={{ color: 'var(--warning-dark)', flexShrink: 0 }} /> : <ChevronDown size={14} style={{ color: 'var(--warning-dark)', flexShrink: 0 }} />}
               Información Interna
               {String(nuevaOrden.infoInterna || "").trim() && (
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#B45309', flexShrink: 0 }} title="Tiene información interna" />
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--warning-dark)', flexShrink: 0 }} title="Tiene información interna" />
               )}
             </button>
           </label>

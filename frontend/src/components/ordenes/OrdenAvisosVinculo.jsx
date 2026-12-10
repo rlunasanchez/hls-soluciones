@@ -2,7 +2,7 @@ import { Link2 } from "lucide-react";
 
 const avisoDesvinculado = {
     display: 'inline-flex', alignItems: 'center', height: '24px', boxSizing: 'border-box',
-    background: 'var(--warning-light)', color: '#8A4B00', border: '1px solid color-mix(in srgb, var(--warning) 45%, white)',
+    background: 'var(--warning-light)', color: 'var(--warning-text)', border: '1px solid color-mix(in srgb, var(--warning) 45%, white)',
     borderRadius: 'var(--radius-sm)', padding: '0 10px', fontSize: '.74rem', fontWeight: 600
   };
 

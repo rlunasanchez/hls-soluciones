@@ -29,7 +29,7 @@ function OrdenBuscadorCliente({
             alignItems: 'center',
             gap: '6px',
             padding: '2px 8px',
-            background: '#E0F2FE',
+            background: 'var(--sky-bg)',
             border: '1.5px solid var(--primary)',
             borderRadius: 'var(--radius-sm)',
             flexWrap: 'wrap'
@@ -41,7 +41,7 @@ function OrdenBuscadorCliente({
               {clienteSeleccionado.razon_social}
             </span>
             {clienteInactivo ? (
-              <span style={{ background: '#F97316', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem' }}>
+              <span style={{ background: 'var(--orange)', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem' }}>
                 ⚠ Cliente desactivado
               </span>
             ) : null}
@@ -55,7 +55,7 @@ function OrdenBuscadorCliente({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '4px',
-                background: '#0D9488',
+                background: 'var(--teal)',
                 color: 'white',
                 border: 'none',
                 padding: '2px 8px',
@@ -103,7 +103,7 @@ function OrdenBuscadorCliente({
               right: '40px',
               top: '50%',
               transform: 'translateY(-50%)',
-              background: '#F97316',
+              background: 'var(--orange)',
               color: 'white',
               padding: '2px 8px',
               borderRadius: '4px',
@@ -190,7 +190,7 @@ function OrdenBuscadorCliente({
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              background: '#0D9488',
+              background: 'var(--teal)',
               color: 'white',
               border: 'none',
               padding: '2px 8px',

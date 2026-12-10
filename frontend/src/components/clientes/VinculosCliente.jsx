@@ -97,7 +97,7 @@ function VinculosCliente({ tipo, vinculados, onChange, clienteId = null, readOnl
       <h3>{cfg.titulo}</h3>
 
       {!readOnly && lleno && (
-        <p className="cf-vacio" style={{ fontSize: ".75rem", color: "#6b7280", margin: "4px 0 8px" }}>
+        <p className="cf-vacio" style={{ fontSize: ".75rem", color: "var(--gray)", margin: "4px 0 8px" }}>
           Solo se permite {maximo} {cfg.verbo}. Quita la actual para elegir otra.
         </p>
       )}
@@ -154,7 +154,7 @@ function VinculosCliente({ tipo, vinculados, onChange, clienteId = null, readOnl
           </thead>
           <tbody>
             {vinculados.length === 0 && (
-              <tr><td colSpan={cfg.columnas.length + 3} className="cf-vacio" style={{ textAlign: "center", color: "#6b7280" }}>{cfg.vacio}</td></tr>
+              <tr><td colSpan={cfg.columnas.length + 3} className="cf-vacio" style={{ textAlign: "center", color: "var(--gray)" }}>{cfg.vacio}</td></tr>
             )}
             {vinculados.map((v, i) => (
               <tr key={v.id}>

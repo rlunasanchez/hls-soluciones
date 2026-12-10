@@ -16,7 +16,7 @@ function OrdenDatosCliente({ nuevaOrden, setNuevaOrden, readOnly = false, esPers
       {!soloEmpresa && <select
         value={esPersona ? "PERSONA" : "EMPRESA"}
         disabled={readOnly || tieneCliente}
-        style={{ padding: '0 6px', fontSize: '.75rem', height: '20px', border: '1.5px solid var(--border)', borderRadius: '6px', textTransform: 'none', letterSpacing: 'normal', fontWeight: 400, color: 'var(--text-secondary, #475569)' }}
+        style={{ padding: '0 6px', fontSize: '.75rem', height: '20px', border: '1.5px solid var(--border)', borderRadius: '6px', textTransform: 'none', letterSpacing: 'normal', fontWeight: 400, color: 'var(--text-secondary, var(--slate-600))' }}
         onChange={(e) => {
           const tipo = e.target.value;
           setNuevaOrden((prev) => ({
@@ -51,7 +51,7 @@ function OrdenDatosCliente({ nuevaOrden, setNuevaOrden, readOnly = false, esPers
       </div>
 
       <div className="of-f" style={{ position: 'relative' }}>
-        <label>RUT {rutError && <span style={{ position: 'absolute', right: 0, top: 0, whiteSpace: 'nowrap', color: '#dc2626', fontSize: '.7rem', textTransform: 'none', letterSpacing: 'normal' }}>{rutError}</span>}</label>
+        <label>RUT {rutError && <span style={{ position: 'absolute', right: 0, top: 0, whiteSpace: 'nowrap', color: 'var(--danger-strong)', fontSize: '.7rem', textTransform: 'none', letterSpacing: 'normal' }}>{rutError}</span>}</label>
         <input
           type="text"
           value={nuevaOrden.rut}
@@ -60,8 +60,8 @@ function OrdenDatosCliente({ nuevaOrden, setNuevaOrden, readOnly = false, esPers
           disabled={readOnly || bloqueados.rut}
           style={{
             width: '100%',
-            border: rutError ? '1px solid #f87171' : undefined,
-            background: rutError ? '#fef2f2' : undefined
+            border: rutError ? '1px solid var(--danger-line)' : undefined,
+            background: rutError ? 'var(--danger-bg)' : undefined
           }}
         />
       </div>

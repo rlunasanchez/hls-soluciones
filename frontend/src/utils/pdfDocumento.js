@@ -3,28 +3,29 @@
 import { EMPRESA, EMPRESA_RUT, EMPRESA_RAZON_SOCIAL, LOGO_HLS } from "./empresa";
 import { esc, slotLogo } from "./pdfHelpers";
 import { clp } from "./montosDocumento";
+import { PDF_COLOR } from "./pdfColores";
 
 // Estilos de la tabla de ítems (columnas: SKU, Detalle, Cant., Neto, Desc., Total) y de los totales.
 export const ESTILOS_ITEMS = `
 table.items { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1mm; }
-table.items thead th { text-align: left; font-size: 7pt; text-transform: uppercase; letter-spacing: .06em; color: #6B7280; border-bottom: 1pt solid #0C4A8C; padding: 2mm 2mm 1.5mm; }
+table.items thead th { text-align: left; font-size: 7pt; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.gris}; border-bottom: 1pt solid ${PDF_COLOR.primario}; padding: 2mm 2mm 1.5mm; }
 table.items thead th.num { text-align: right; }
 table.items th:nth-child(1), table.items td:nth-child(1) { width: 30mm; }   /* SKU: caben 12 caracteres */
 table.items th:nth-child(3), table.items td:nth-child(3) { width: 12mm; }
 table.items th:nth-child(4), table.items td:nth-child(4) { width: 18mm; }
 table.items th:nth-child(5), table.items td:nth-child(5) { width: 16mm; }
 table.items th:nth-child(6), table.items td:nth-child(6) { width: 20mm; }
-table.items td { padding: 2mm; border-bottom: .5pt solid #E2E8F0; vertical-align: top; overflow-wrap: anywhere; }
+table.items td { padding: 2mm; border-bottom: .5pt solid ${PDF_COLOR.borde}; vertical-align: top; overflow-wrap: anywhere; }
 table.items td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-table.items td.sku { color: #6B7280; word-break: break-all; }
-table.items td.detalle { font-weight: 600; color: #111827; white-space: pre-wrap; }
+table.items td.sku { color: ${PDF_COLOR.gris}; word-break: break-all; }
+table.items td.detalle { font-weight: 600; color: ${PDF_COLOR.tinta}; white-space: pre-wrap; }
 table.items td { text-transform: uppercase; }
-table.items td.detalle .descripcion { margin-top: .8mm; font-weight: 400; color: #4B5563; }
+table.items td.detalle .descripcion { margin-top: .8mm; font-weight: 400; color: ${PDF_COLOR.grisOscuro}; }
 
 .pie-tabla { display: flex; gap: 6mm; margin-top: 3mm; }
 .totales { flex: 0 0 55mm; }
 .totales .fila { display: flex; justify-content: space-between; padding: 1.2mm 0; font-size: 8.5pt; }
-.totales .fila.total { border-top: 1pt solid #0C4A8C; margin-top: 1mm; padding-top: 2mm; font-weight: 800; font-size: 10pt; color: #0C4A8C; }
+.totales .fila.total { border-top: 1pt solid ${PDF_COLOR.primario}; margin-top: 1mm; padding-top: 2mm; font-weight: 800; font-size: 10pt; color: ${PDF_COLOR.primario}; }
 .totales .fila span:last-child { font-variant-numeric: tabular-nums; }
 `;
 
@@ -54,10 +55,10 @@ export const ESTILOS_CAJA_TITULO = `
 /* Encabezado: logo y datos de HLS a la izquierda y el recuadro con el título y el folio del documento a la derecha. */
 .enc { grid-template-columns: 28mm 1fr 50mm; }
 .logo-hls { align-self: center; }   /* el logo de HLS sube y queda centrado con los datos de la empresa (en la OT y la cotización va abajo) */
-.caja-oc { border: .75pt solid #0C4A8C; border-radius: 6pt; padding: 2mm 3mm; text-align: center; }
-.caja-oc .t { font-size: 10pt; font-weight: 800; letter-spacing: .04em; color: #0C4A8C; }
-.caja-oc .n { font-size: 11pt; font-weight: 800; color: #111827; font-variant-numeric: tabular-nums; }
-.caja-oc .r { font-size: 7.5pt; color: #6B7280; margin-top: .6mm; }
+.caja-oc { border: .75pt solid ${PDF_COLOR.primario}; border-radius: 6pt; padding: 2mm 3mm; text-align: center; }
+.caja-oc .t { font-size: 10pt; font-weight: 800; letter-spacing: .04em; color: ${PDF_COLOR.primario}; }
+.caja-oc .n { font-size: 11pt; font-weight: 800; color: ${PDF_COLOR.tinta}; font-variant-numeric: tabular-nums; }
+.caja-oc .r { font-size: 7.5pt; color: ${PDF_COLOR.gris}; margin-top: .6mm; }
 `;
 
 export const cajaTitulo = (titulo, folio, etiqueta = "Folio N°") => `
@@ -77,13 +78,13 @@ export const ESTILOS_SELLO = `
 
 export const selloSvg = (fechaTexto) => `<svg class="sello" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs><path id="arco-sello" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
-  <circle cx="60" cy="60" r="57" fill="none" stroke="#0C4A8C" stroke-width="2.2"/>
-  <circle cx="60" cy="60" r="52" fill="none" stroke="#0C4A8C" stroke-width=".8"/>
-  <circle cx="60" cy="60" r="31" fill="none" stroke="#0C4A8C" stroke-width=".8"/>
-  <text font-size="8.6" font-weight="700" fill="#0C4A8C" font-family="Arial, sans-serif"><textPath href="#arco-sello" textLength="276" lengthAdjust="spacing">${esc(EMPRESA_RAZON_SOCIAL.toUpperCase())} · RUT ${esc(EMPRESA_RUT)} ·</textPath></text>
-  <text x="60" y="52" text-anchor="middle" font-size="9" font-weight="800" fill="#0C4A8C" font-family="Arial, sans-serif">SERVICIO</text>
-  <text x="60" y="63" text-anchor="middle" font-size="9" font-weight="800" fill="#0C4A8C" font-family="Arial, sans-serif">TÉCNICO</text>
-  <text x="60" y="76" text-anchor="middle" font-size="6.5" fill="#0C4A8C" font-family="Arial, sans-serif">${esc(fechaTexto)}</text>
+  <circle cx="60" cy="60" r="57" fill="none" stroke="${PDF_COLOR.primario}" stroke-width="2.2"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="${PDF_COLOR.primario}" stroke-width=".8"/>
+  <circle cx="60" cy="60" r="31" fill="none" stroke="${PDF_COLOR.primario}" stroke-width=".8"/>
+  <text font-size="8.6" font-weight="700" fill="${PDF_COLOR.primario}" font-family="Arial, sans-serif"><textPath href="#arco-sello" textLength="276" lengthAdjust="spacing">${esc(EMPRESA_RAZON_SOCIAL.toUpperCase())} · RUT ${esc(EMPRESA_RUT)} ·</textPath></text>
+  <text x="60" y="52" text-anchor="middle" font-size="9" font-weight="800" fill="${PDF_COLOR.primario}" font-family="Arial, sans-serif">SERVICIO</text>
+  <text x="60" y="63" text-anchor="middle" font-size="9" font-weight="800" fill="${PDF_COLOR.primario}" font-family="Arial, sans-serif">TÉCNICO</text>
+  <text x="60" y="76" text-anchor="middle" font-size="6.5" fill="${PDF_COLOR.primario}" font-family="Arial, sans-serif">${esc(fechaTexto)}</text>
 </svg>`;
 
 export const marcaAgua = () => `<img class="marca-agua" src="${LOGO_HLS}" alt="">`;

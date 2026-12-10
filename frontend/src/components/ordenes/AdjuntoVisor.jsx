@@ -64,12 +64,12 @@ function AdjuntoVisor({ items, indice, urlDe, onCambiar, onCerrar }) {
     </button>
   );
 
-  const botonAccion = { display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 14px', border: 'none', borderRadius: '6px', color: '#fff', cursor: 'pointer', fontSize: '.8rem', fontWeight: 600 };
+  const botonAccion = { display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 14px', border: 'none', borderRadius: '6px', color: 'var(--white)', cursor: 'pointer', fontSize: '.8rem', fontWeight: 600 };
 
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(0,0,0,.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', padding: '20px' }} onClick={onCerrar}>
       {flecha("Anterior", indice === 0, (e) => { e.stopPropagation(); onCambiar(indice - 1); }, ChevronLeft)}
-      <div style={{ background: '#fff', borderRadius: '10px', padding: '12px', width: '90vw', maxWidth: '1000px', height: '88vh', display: 'flex', flexDirection: 'column', gap: '10px' }} onClick={(e) => e.stopPropagation()}>
+      <div style={{ background: 'var(--white)', borderRadius: '10px', padding: '12px', width: '90vw', maxWidth: '1000px', height: '88vh', display: 'flex', flexDirection: 'column', gap: '10px' }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
           <span style={{ fontWeight: 600, fontSize: '.85rem', color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {item.nombre} <span style={{ fontWeight: 400, color: 'var(--muted)' }}>· {formatoTamano(item.tamano)} · {indice + 1} de {items.length}</span>
@@ -80,12 +80,12 @@ function AdjuntoVisor({ items, indice, urlDe, onCambiar, onCerrar }) {
           {error ? <span style={{ color: 'var(--muted)' }}>No se pudo abrir el archivo.</span>
             : !vista ? <span style={{ color: 'var(--muted)' }}>Cargando…</span>
             : esPdf(item.tipo)
-              ? <iframe src={vista.url} title={item.nombre} style={{ width: '100%', height: '100%', border: 'none', borderRadius: '6px', background: '#fff' }} />
+              ? <iframe src={vista.url} title={item.nombre} style={{ width: '100%', height: '100%', border: 'none', borderRadius: '6px', background: 'var(--white)' }} />
               : <img src={vista.url} alt={item.nombre} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: '6px' }} />}
         </div>
         {vista && (
           <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
-            {!esPdf(item.tipo) && <button type="button" onClick={imprimir} style={{ ...botonAccion, background: '#0D9488' }}><Printer size={14} /> Imprimir</button>}
+            {!esPdf(item.tipo) && <button type="button" onClick={imprimir} style={{ ...botonAccion, background: 'var(--teal)' }}><Printer size={14} /> Imprimir</button>}
             <button type="button" onClick={descargar} style={{ ...botonAccion, background: 'var(--primary)' }}><Download size={14} /> Descargar</button>
           </div>
         )}

@@ -52,7 +52,7 @@ function DocItems({ documento, setDocumento, soloLectura, ivaPorcentaje = 19 }) 
       <div style={{
         display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center",
         marginTop: 6, marginBottom: 10, padding: "8px 10px",
-        background: "#f8fafc", border: "1px solid var(--border)", borderRadius: "8px"
+        background: "var(--surface-faint)", border: "1px solid var(--border)", borderRadius: "8px"
       }}>
         {!soloLectura && (
           <button type="button" onClick={agregar} style={estiloBotonLinea("var(--success)")}>

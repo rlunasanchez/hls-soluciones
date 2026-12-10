@@ -28,14 +28,14 @@ function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = 
             <h2>
               {soloLectura ? `Ver ${nombre}` : editingId ? `Editar ${nombre}` : `${articulo} ${nombre}`}
               {badge && (
-                <span style={{ marginLeft: 8, fontWeight: 600, fontSize: "0.75rem", color: "#fff", background: "rgba(255,255,255,0.22)", padding: "2px 8px", borderRadius: 999 }}>
+                <span style={{ marginLeft: 8, fontWeight: 600, fontSize: "0.75rem", color: "var(--white)", background: "rgba(255,255,255,0.22)", padding: "2px 8px", borderRadius: 999 }}>
                   {badge}
                 </span>
               )}
             </h2>
             {autor?.nombre ? (
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontWeight: 600, fontSize: "0.75rem", color: "#fff", background: "rgba(255,255,255,0.22)", padding: "2px 8px", borderRadius: 999 }}>
+                <span style={{ fontWeight: 600, fontSize: "0.75rem", color: "var(--white)", background: "rgba(255,255,255,0.22)", padding: "2px 8px", borderRadius: 999 }}>
                   {autor.etiqueta}: {capitalizarNombre(autor.nombre)}
                 </span>
                 <button type="button" className="of-head-close" onClick={cerrarFormulario}><X size={18} /></button>

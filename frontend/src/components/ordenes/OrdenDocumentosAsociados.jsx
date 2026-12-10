@@ -15,16 +15,16 @@ function OrdenDocumentosAsociados({ titulo, documentos: cotizaciones, ruta, titu
   const [verTodasCotizaciones, setVerTodasCotizaciones] = useState(false);
   if (cotizaciones.length === 0) return null;
   return (
-    <div style={{ marginTop: '10px', padding: '4px 10px', background: '#FEF9E7', border: '1px solid #F5D48C', borderRadius: '8px', lineHeight: '1.2' }}>
+    <div style={{ marginTop: '10px', padding: '4px 10px', background: 'var(--warning-bg)', border: '1px solid var(--warning-line)', borderRadius: '8px', lineHeight: '1.2' }}>
       <button
         type="button"
         onClick={() => { setMostrarCotizacionesAsociadas(!mostrarCotizacionesAsociadas); setVerTodasCotizaciones(false); }}
         style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text)', fontWeight: 600, fontSize: '0.8rem', fontFamily: 'inherit' }}
       >
-        {mostrarCotizacionesAsociadas ? <ChevronUp size={14} style={{ color: '#B45309', flexShrink: 0 }} /> : <ChevronDown size={14} style={{ color: '#B45309', flexShrink: 0 }} />}
+        {mostrarCotizacionesAsociadas ? <ChevronUp size={14} style={{ color: 'var(--warning-dark)', flexShrink: 0 }} /> : <ChevronDown size={14} style={{ color: 'var(--warning-dark)', flexShrink: 0 }} />}
         {titulo}
         <span style={{
-          background: '#B45309', color: 'white', padding: '1px 8px', borderRadius: '10px',
+          background: 'var(--warning-dark)', color: 'white', padding: '1px 8px', borderRadius: '10px',
           fontSize: '0.75rem', fontWeight: '700'
         }}>
           {cotizaciones.length}
@@ -53,7 +53,7 @@ function OrdenDocumentosAsociados({ titulo, documentos: cotizaciones, ruta, titu
               onClick={() => setVerTodasCotizaciones(!verTodasCotizaciones)}
               style={{
                 background: 'none', border: 'none', padding: '3px 4px', cursor: 'pointer',
-                color: '#B45309', fontSize: '.75rem', fontWeight: 700, fontFamily: 'inherit'
+                color: 'var(--warning-dark)', fontSize: '.75rem', fontWeight: 700, fontFamily: 'inherit'
               }}
             >
               {verTodasCotizaciones ? 'Ver menos' : `Ver ${cotizaciones.length - VISIBLES} más`}
