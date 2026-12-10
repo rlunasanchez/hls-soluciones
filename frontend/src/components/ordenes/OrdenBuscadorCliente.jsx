@@ -23,25 +23,15 @@ function OrdenBuscadorCliente({
 
       {clienteFijo && clienteSeleccionado ? (
         <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-          <div style={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '2px 8px',
-            background: 'var(--sky-bg)',
-            border: '1.5px solid var(--primary)',
-            borderRadius: 'var(--radius-sm)',
-            flexWrap: 'wrap'
-          }}>
-            <span style={{ background: 'var(--primary)', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: '600' }}>
+          <div className="bc-fijo">
+            <span className="bc-codigo">
               {clienteSeleccionado.codigo || 'CL-XXXX'}
             </span>
-            <span style={{ fontWeight: '600', color: 'var(--text)', fontSize: '0.85rem' }}>
+            <span className="bc-razon">
               {clienteSeleccionado.razon_social}
             </span>
             {clienteInactivo ? (
-              <span style={{ background: 'var(--orange)', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem' }}>
+              <span className="bc-inactivo">
                 ⚠ Cliente desactivado
               </span>
             ) : null}
@@ -51,22 +41,7 @@ function OrdenBuscadorCliente({
               type="button"
               onClick={abrirDetalleCliente}
               title="Ver todos los datos del cliente"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                background: 'var(--teal)',
-                color: 'white',
-                border: 'none',
-                padding: '2px 8px',
-                borderRadius: 'var(--radius-sm)',
-                cursor: 'pointer',
-                fontWeight: 600,
-                fontSize: '0.75rem',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-                height: '24px'
-              }}
+              className="btn-mini btn-mini--teal"
             >
               <Eye size={14} /> Ver
             </button>
@@ -98,17 +73,7 @@ function OrdenBuscadorCliente({
             disabled={readOnly}
           />
           {clienteInactivo && (
-            <span style={{
-              position: 'absolute',
-              right: '40px',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              background: 'var(--orange)',
-              color: 'white',
-              padding: '2px 8px',
-              borderRadius: '4px',
-              fontSize: '0.75rem'
-            }}>
+            <span className="bc-inactivo" style={{ position: 'absolute', right: '40px', top: '50%', transform: 'translateY(-50%)' }}>
               ⚠ Cliente desactivado
             </span>
           )}
@@ -186,23 +151,8 @@ function OrdenBuscadorCliente({
             type="button"
             onClick={abrirDetalleCliente}
             title="Ver todos los datos del cliente"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              background: 'var(--teal)',
-              color: 'white',
-              border: 'none',
-              padding: '2px 8px',
-              borderRadius: 'var(--radius-sm)',
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: '0.75rem',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-              height: '24px'
-            }}
-          >
+              className="btn-mini btn-mini--teal"
+            >
               <Eye size={14} /> Ver
           </button>
         )}

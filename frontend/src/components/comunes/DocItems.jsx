@@ -8,13 +8,6 @@ import useAvisos from "../../hooks/useAvisos";
 // El primer ítem siempre se ve completo; con más de uno se puede plegar la lista.
 const LIMITE_ITEMS = 1;
 
-const estiloBotonLinea = (color) => ({
-  display: "inline-flex", alignItems: "center", gap: 4,
-  background: "none", color, border: `1px solid ${color}`,
-  borderRadius: "6px", padding: "3px 12px", cursor: "pointer",
-  fontWeight: 600, fontSize: "0.75rem"
-});
-
 // Sección "Ítems" de un documento comercial (Cotización u Orden de Compra): lista de ítems (agregar, quitar, plegar) y totales.
 // `documento` es el formulario (con `items`); `ivaPorcentaje` 0 = exento.
 function DocItems({ documento, setDocumento, soloLectura, ivaPorcentaje = 19 }) {
@@ -55,12 +48,12 @@ function DocItems({ documento, setDocumento, soloLectura, ivaPorcentaje = 19 }) 
         background: "var(--surface-faint)", border: "1px solid var(--border)", borderRadius: "8px"
       }}>
         {!soloLectura && (
-          <button type="button" onClick={agregar} style={estiloBotonLinea("var(--success)")}>
+          <button type="button" onClick={agregar} className="btn-linea btn-linea--success">
             <Plus size={14} /> Agregar ítem
           </button>
         )}
         {items.length > LIMITE_ITEMS && (
-          <button type="button" onClick={() => setColapsado((v) => !v)} style={estiloBotonLinea("var(--primary)")}>
+          <button type="button" onClick={() => setColapsado((v) => !v)} className="btn-linea btn-linea--primary">
             {colapsado ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
             {colapsado ? "Ver más" : "Ver menos"}
           </button>

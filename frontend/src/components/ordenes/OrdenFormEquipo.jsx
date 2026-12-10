@@ -173,13 +173,8 @@ function OrdenFormEquipo({
             type="button"
             onClick={abrirEditarEquipo}
             title="Editar en el mantenedor el equipo con estos datos"
-            style={{
-              display: 'flex', alignItems: 'center', gap: '4px',
-              background: 'var(--warning)', color: 'white', border: 'none',
-              padding: '2px 10px', borderRadius: 'var(--radius-sm)', cursor: 'pointer',
-              fontWeight: 600, fontSize: '0.75rem', whiteSpace: 'nowrap',
-              flexShrink: 0, height: '24px', alignSelf: 'end'
-            }}
+            className="btn-mini btn-mini--warning"
+            style={{ alignSelf: 'end' }}
           >
             <Pencil size={14} /> Editar
           </button>
@@ -204,13 +199,8 @@ function OrdenFormEquipo({
             type="button"
             onClick={() => setMostrarDetalleEquipo(true)}
             title="Ver datos del equipo"
-            style={{
-              display: 'flex', alignItems: 'center', gap: '4px',
-              background: 'var(--teal)', color: 'white', border: 'none',
-              padding: '2px 8px', borderRadius: 'var(--radius-sm)', cursor: 'pointer',
-              fontWeight: 600, fontSize: '0.75rem', whiteSpace: 'nowrap',
-              flexShrink: 0, height: '24px', alignSelf: 'end'
-            }}
+            className="btn-mini btn-mini--teal"
+            style={{ alignSelf: 'end' }}
           >
             <Eye size={14} /> Ver
           </button>

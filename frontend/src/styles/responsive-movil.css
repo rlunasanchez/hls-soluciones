@@ -11,7 +11,7 @@
   .ef-btn-p, .ef-btn-c, .ef-btn-s,
   .of-btn-p, .of-btn-c, .of-btn-s,
   .uf-btn-p, .uf-btn-c,
-  .main-btn, .btn-nuevo-cliente, .btn-limpiar {
+  .main-btn, .btn-limpiar {
     min-height: 40px;
     align-items: center;
     justify-content: center;

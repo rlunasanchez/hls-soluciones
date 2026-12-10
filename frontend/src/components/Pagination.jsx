@@ -27,7 +27,6 @@ function Pagination({ currentPage, totalPages, onPageChange, enLinea = false }) 
       )}
       <div className="pagination-controls">
         <button
-          className="page-btn-nav"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
         >‹</button>
@@ -45,7 +44,6 @@ function Pagination({ currentPage, totalPages, onPageChange, enLinea = false }) 
           )}
         </span>
         <button
-          className="page-btn-nav"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
         >›</button>

@@ -66,15 +66,6 @@
   }
 }
 
-/* Compactar botones de acción en pantallas de notebook */
-@media (min-width: 769px) and (max-width: 1366px) {
-  .table-wrapper .action-buttons .table-btn,
-  .cards-table .action-buttons .table-btn {
-    padding: 4px 6px;
-    font-size: 0.68rem;
-  }
-}
-
 /* ClienteLista - Tarjetas móvil */
 .cards-table {
   display: none;
