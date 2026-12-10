@@ -9,7 +9,7 @@ const mesDeHoy = () => { const h = new Date(); return { anio: h.getFullYear(), m
 const mesDeDia = (iso) => ({ anio: Number(iso.slice(0, 4)), mes: Number(iso.slice(5, 7)) - 1 });
 
 // Widget «Agenda» del inicio: un mes con un punto en cada día que tiene notas (violeta si queda algo pendiente, gris si todo está hecho)
-// y, debajo, la agenda del día elegido. Las notas salen de useCalendarioMes.
+// y, en un recuadro aparte (debajo de las tarjetas del inicio), la agenda del día elegido. Las notas salen de useCalendarioMes.
 export default function CalendarioInicio() {
   const hoy = hoyIso();
   const [{ anio, mes }, setMesVisto] = useState(() => mesDeDia(hoy));
@@ -24,6 +24,7 @@ export default function CalendarioInicio() {
   const irAHoy = () => { setMesVisto(mesDeHoy()); setSeleccionado(hoy); };
 
   return (
+    <>
     <section className="cal-widget" aria-label="Agenda">
       <header className="cal-cabecera">
         <h2><CalendarDays size={18} /> Agenda</h2>
@@ -54,8 +55,11 @@ export default function CalendarioInicio() {
         {LEYENDA.map(([estado, nombre]) => <li key={estado}><i style={{ background: COLORES[estado] }} />{nombre}</li>)}
       </ul>
       {error && <p className="cal-error">No se pudo cargar la agenda. Si acabas de actualizar el programa, reinicia el servidor (node server.js).</p>}
+    </section>
 
+    <section className="cal-notas" aria-label="Notas del día">
       <PanelDia key={seleccionado} iso={seleccionado} notas={porDia[seleccionado]} onGuardar={guardarApunte} onMarcar={marcarHecho} onEliminar={eliminarApunte} />
     </section>
+    </>
   );
 }
