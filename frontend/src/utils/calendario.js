@@ -38,6 +38,8 @@ export const moverMes = (anio, mes, paso) => { const f = new Date(anio, mes + pa
 
 // Colores del punto de cada día: el violeta de Contactos (tomado del menú, un solo lugar) si queda algo pendiente y gris si todo está hecho.
 export const COLORES = { pendiente: MENU_MODULOS.find((m) => m.label === "Contactos")?.color, hecha: "var(--text-muted)" };
+// Cuántas notas del mismo día se ven a la vez en la lista; las demás van en otra página.
+export const NOTAS_POR_PAGINA = 5;
 export const LEYENDA = [["pendiente", "Pendiente"], ["hecha", "Hecha"]];
 
 // Agrupa las notas por día: { "2026-12-05": [nota, …] } (el servidor ya las entrega ordenadas por hora)
