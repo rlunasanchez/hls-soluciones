@@ -344,3 +344,9 @@ input[type="checkbox"].of-check--pdf { --check-color: var(--info); }
     grid-template-columns: repeat(3, 1fr) !important;
   }
 }
+
+/* Cliente fijo en la OT (técnico asignado o cliente ya elegido): recuadro con el código, la razón social y el aviso de cliente desactivado */
+.bc-fijo{flex:1;display:flex;align-items:center;gap:6px;padding:2px 8px;background:var(--sky-bg);border:1.5px solid var(--primary);border-radius:var(--radius-sm);flex-wrap:wrap}
+.bc-codigo{background:var(--primary);color:white;padding:2px 8px;border-radius:4px;font-size:.75rem;font-weight:600}
+.bc-razon{font-weight:600;color:var(--text);font-size:.85rem}
+.bc-inactivo{background:var(--orange);color:white;padding:2px 8px;border-radius:4px;font-size:.75rem}

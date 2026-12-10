@@ -1,12 +1,12 @@
-/* Botones de ficha: una sola definición para Cliente (cf), Contacto, Dirección y Equipo (ef) y OT (of).
+/* Botones de ficha: una sola definición para Cliente (cf), Contacto, Dirección y Equipo (ef), OT (of) y Usuario (uf).
    p = principal (guardar), s = secundario (guardar y seguir), c = cancelar. */
-.cf-btn-p,.ef-btn-p,.of-btn-p{padding:4px 12px;font-size:.78rem;background:var(--primary);color:var(--white);border:none;border-radius:6px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px;transition:all .2s}
-.cf-btn-p:hover,.ef-btn-p:hover,.of-btn-p:hover{background:var(--primary-hover)}
+.cf-btn-p,.ef-btn-p,.of-btn-p,.uf-btn-p{padding:4px 12px;font-size:.78rem;background:var(--primary);color:var(--white);border:none;border-radius:6px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px;transition:all .2s}
+.cf-btn-p:hover,.ef-btn-p:hover,.of-btn-p:hover,.uf-btn-p:hover{background:var(--primary-hover)}
 .cf-btn-s,.ef-btn-s,.of-btn-s{padding:4px 12px;font-size:.78rem;background:var(--success);color:var(--white);border:none;border-radius:6px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px;transition:all .2s}
 .cf-btn-s:hover,.ef-btn-s:hover,.of-btn-s:hover{filter:brightness(.92)}
-.cf-btn-c,.ef-btn-c,.of-btn-c{padding:4px 12px;font-size:.78rem;background:var(--surface-soft);color:var(--slate-700);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px;transition:all .2s}
-.cf-btn-c:hover,.ef-btn-c:hover,.of-btn-c:hover{background:var(--border)}
-.cf-btn-p:disabled,.ef-btn-p:disabled,.of-btn-p:disabled,
+.cf-btn-c,.ef-btn-c,.of-btn-c,.uf-btn-c{padding:4px 12px;font-size:.78rem;background:var(--surface-soft);color:var(--slate-700);border:1px solid var(--border);border-radius:6px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:5px;transition:all .2s}
+.cf-btn-c:hover,.ef-btn-c:hover,.of-btn-c:hover,.uf-btn-c:hover{background:var(--border)}
+.cf-btn-p:disabled,.ef-btn-p:disabled,.of-btn-p:disabled,.uf-btn-p:disabled,
 .cf-btn-s:disabled,.ef-btn-s:disabled,.of-btn-s:disabled{opacity:.6;cursor:not-allowed}
 
 /* Botón mini (Editar / Registrar / Editar completo): el mismo tamaño en el cliente, el contacto y la dirección */
@@ -14,6 +14,7 @@
 .btn-mini--warning{background:var(--warning)}
 .btn-mini--success{background:var(--success)}
 .btn-mini--principal{background:var(--primary)}
+.btn-mini--teal{background:var(--teal)}
 .btn-mini--neutro{background:var(--surface-soft);color:var(--slate-700);border:1px solid var(--border)}
 
 /* Botón para sacar algo de una lista (no lo elimina del mantenedor): discreto hasta que se acerca el mouse */
@@ -27,3 +28,8 @@
 .quitar-aviso-botones{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
 @keyframes aviso-entra{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,9px)}}
 @media (prefers-reduced-motion:reduce){.quitar-aviso{animation:none}.btn-quitar{transition:none}}
+
+/* Botón con borde del color indicado y fondo transparente (Agregar ítem, Ver más) */
+.btn-linea{display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid;border-radius:6px;padding:3px 12px;cursor:pointer;font-weight:600;font-size:.75rem}
+.btn-linea--success{color:var(--success);border-color:var(--success)}
+.btn-linea--primary{color:var(--primary);border-color:var(--primary)}

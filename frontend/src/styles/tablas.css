@@ -35,27 +35,7 @@ tbody tr:hover {
   background: var(--bg);
 }
 
-.delete-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: var(--danger-light);
-  color: var(--danger);
-  border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  font-size: .78rem;
-  transition: all 0.2s ease;
-}
 
-.delete-btn:hover {
-  background: var(--danger);
-  color: white;
-  transform: translateY(-1px);
-}
 
 .badge {
   padding: 4px 10px;
@@ -89,7 +69,7 @@ tbody tr:hover {
   .ef-btn-p, .ef-btn-c, .ef-btn-s,
   .of-btn-p, .of-btn-c, .of-btn-s,
   .uf-btn-p, .uf-btn-c,
-  .main-btn, .btn-nuevo-cliente, .btn-limpiar {
+  .main-btn, .btn-limpiar {
     min-height: 40px;
     align-items: center;
     justify-content: center;
@@ -279,25 +259,9 @@ table tr:last-child td {
 .acciones-item.delete { color: var(--danger); }
 .acciones-item.delete:hover { background: var(--danger); color: var(--white); }
 
-.edit-btn {
-  background: var(--warning-light);
-  color: var(--warning-dark);
-}
 
-.edit-btn:hover {
-  background: var(--warning);
-  color: white;
-}
 
-.ver-btn {
-  background: var(--teal);
-  color: white;
-}
 
-.ver-btn:hover {
-  background: var(--teal-dark);
-  color: white;
-}
 
 .badge-garantia {
   display: inline-block;
