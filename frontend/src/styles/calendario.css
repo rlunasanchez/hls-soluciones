@@ -55,7 +55,7 @@
 @media (max-width: 1000px) {
   /* Pantalla angosta: el calendario va debajo de las tarjetas y CENTRADO (ancho completo hasta 440 px; más ancho no se estira) */
   .home-layout { flex-direction: column; align-items: center; margin: 16px auto; }
-  .home-layout .home-grid { width: 100%; }
+  .home-layout .home-grid { width: 100%; order: -1; }   /* en el celular las tarjetas van primero y la agenda debajo */
   .cal-widget { flex: 0 0 auto; width: 100%; max-width: 440px; margin: 0 auto; }
 }
 
