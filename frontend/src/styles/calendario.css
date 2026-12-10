@@ -1,13 +1,15 @@
 /* Widget «Agenda» del inicio (components/inicio). Colores: variables del sistema; el del punto pendiente viene de utils/menuModulos.js. */
 
 /* Inicio: el calendario a la izquierda (todo el alto), las tarjetas arriba a la derecha y, debajo de ellas, las notas del día; en pantallas angostas y en el celular, una sola columna: tarjetas, calendario y notas */
-.home-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: start; gap: 16px; max-width: 1500px; margin: 24px auto; padding: 0 clamp(12px, 3vw, 24px); }
+.home-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 16px; max-width: 1500px; margin: 24px auto; padding: 0 clamp(12px, 3vw, 24px); }
 .home-layout .home-grid { grid-column: 2; grid-row: 1; min-width: 0; max-width: none; margin: 0; padding: 0; }
 
 .cal-widget, .cal-notas { box-sizing: border-box; background: white; border-radius: 12px; box-shadow: var(--shadow); border-top: 3px solid var(--primary); padding: 12px; }
 .cal-widget { grid-column: 1; grid-row: 1 / span 2; }
 .cal-notas { grid-column: 2; grid-row: 2; }
 .cal-notas .cal-panel { margin-top: 0; padding-top: 0; border-top: none; }
+/* Escritorio: el recuadro de notas llega hasta abajo, a la altura del calendario (si las notas son más altas, el calendario las iguala) */
+@media (min-width: 1001px) { .cal-widget, .cal-notas { align-self: stretch; } }
 .cal-cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .cal-cabecera h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; color: var(--text); }
 .cal-hoy { border: 1.5px solid var(--border); background: white; color: var(--primary); border-radius: var(--radius-sm); padding: 2px 10px; font-size: .75rem; font-weight: 600; cursor: pointer; }
@@ -32,6 +34,8 @@
 
 .cal-panel { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 .cal-panel-fecha { font-size: .85rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.cal-panel-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.cal-panel-cabecera .cal-panel-fecha { margin-bottom: 0; }
 .cal-lista { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .cal-nota { background: var(--bg); border-radius: var(--radius-sm); padding: 4px 6px 4px 8px; font-size: .78rem; color: var(--text); }
 .cal-nota-fila { display: flex; align-items: center; gap: 6px; }
