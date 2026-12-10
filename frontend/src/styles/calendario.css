@@ -8,6 +8,13 @@
 .cal-widget { grid-column: 1; grid-row: 1 / span 2; }
 .cal-notas { grid-column: 2; grid-row: 2; }
 .cal-notas .cal-panel { margin-top: 0; padding-top: 0; border-top: none; }
+/* Recuadro ancho de notas (escritorio): el formulario para agregar a la izquierda y las notas ya agregadas a su lado; en pantalla angosta quedan una bajo la otra */
+@media (min-width: 1001px) {
+  .cal-notas .cal-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .cal-notas .cal-panel-fecha { grid-column: 1 / -1; }
+  .cal-notas .cal-form { grid-column: 1; grid-row: 2; }
+  .cal-notas .cal-lista, .cal-notas .cal-vacio { grid-column: 2; grid-row: 2; margin-top: 0; }
+}
 .cal-cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .cal-cabecera h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; color: var(--text); }
 .cal-hoy { border: 1.5px solid var(--border); background: white; color: var(--primary); border-radius: var(--radius-sm); padding: 2px 10px; font-size: .75rem; font-weight: 600; cursor: pointer; }
