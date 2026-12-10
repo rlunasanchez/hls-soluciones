@@ -29,6 +29,7 @@ function Home() {
       </div>
 
       <div className="home-layout">
+      <CalendarioInicio />
       <div className="home-grid">
         {tarjetas.map((item) => (
           <div
@@ -79,7 +80,6 @@ function Home() {
           </div>
         ))}
       </div>
-      <CalendarioInicio />
       </div>
     </div>
   );
