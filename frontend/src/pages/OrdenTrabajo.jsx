@@ -1,11 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClipboardList } from "lucide-react";
 import api from "../services/api";
-import useBusquedaApi from "../hooks/useBusquedaApi";
-import { clienteDeOrden } from "../utils/clientesApi";
-import { verificarEquipo } from "../utils/equiposApi";
-import { ordenAFormulario, insumosDeOrden, ordenVacia, insumosVacios, ordenParaCliente, tecnicoDeSesion, datosAlElegirCliente } from "../utils/ordenFormato";
+import { tecnicoDeSesion } from "../utils/ordenFormato";
 import '../styles/OrdenTrabajo.css';
 import "../styles/ordenes-componentes.css";
 import HeaderModulo from "../components/comunes/HeaderModulo";
@@ -21,21 +18,19 @@ import OrdenAsociados from "../components/ordenes/OrdenAsociados";
 import OrdenFormBotones from "../components/ordenes/OrdenFormBotones";
 import OrdenFormObservaciones from "../components/ordenes/OrdenFormObservaciones";
 import useAsociadosDeOrden from "../hooks/useAsociadosDeOrden";
-import useEquiposOT from "../hooks/useEquiposOT";
-import useClicFuera from "../hooks/useClicFuera";
 import useOrdenDesdeNavegacion from "../hooks/useOrdenDesdeNavegacion";
 import useGuardarOrden from "../hooks/useGuardarOrden";
 import useAdjuntosOrden from "../hooks/useAdjuntosOrden";
 import useOrdenesListado from "../hooks/useOrdenesListado";
-import { hoyIso } from "../utils/fechas";
+import useOrdenFormulario from "../hooks/useOrdenFormulario";
 import useAvisos from "../hooks/useAvisos";
 
 
 function OrdenTrabajo() {
   const avisos = useAvisos();
   const navigate = useNavigate();
-  const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  
+  const [ordenParaPDF, setOrdenParaPDF] = useState(null);
+
   // Listado de órdenes: carga, filtros y paginación
   const {
     loading, fetchOrdenes, ordenesPag, totalPaginas, paginaActual, setPaginaActual,
@@ -43,119 +38,25 @@ function OrdenTrabajo() {
     filtroEstado, setFiltroEstado, filtroGarantia, setFiltroGarantia,
     filtroFechaDesde, setFiltroFechaDesde, filtroFechaHasta, setFiltroFechaHasta
   } = useOrdenesListado();
-  const [editingId, setEditingId] = useState(null);
 
-  // Id de la orden abierta en el formulario, tanto en modo Editar como en modo
-  // Ver (a diferencia de editingId, que en modo Ver queda en null). Sirve para
-  // consultar las cotizaciones y órdenes de compra asociadas sin importar el modo.
-  const [ordenIdActual, setOrdenIdActual] = useState(null);
-  const asociados = useAsociadosDeOrden(ordenIdActual);
-
-  const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
-  const [clienteFijo, setClienteFijo] = useState(false);
-  const [equipoFijo, setEquipoFijo] = useState(false);
-  const [busquedaCliente, setBusquedaCliente] = useState("");
-  const [mostrarDropdownClientes, setMostrarDropdownClientes] = useState(false);
-  const [clienteInactivo, setClienteInactivo] = useState(false);
-  const [soloLectura, setSoloLectura] = useState(false);
-  const [ordenParaPDF, setOrdenParaPDF] = useState(null);
-  
-  // Ref para detectar clics fuera del desplegable de clientes
-  const clienteDropdownRef = useRef(null);
-  
-  // Insumos dinámicos (se muestran de a 2; hasta MAX_INSUMOS)
-  const [insumos, setInsumos] = useState(insumosVacios);
-  const [insumosVisibles, setInsumosVisibles] = useState(2);
-
-  // Estado principal de la orden
-  const [nuevaOrden, setNuevaOrden] = useState(() => ordenVacia(tecnicoDeSesion()));
-
-  // Equipos: lista del mantenedor, buscador por modelo, elegir y registrar equipo
+  // Formulario: estado y acciones (abrir, elegir cliente, limpiar, cerrar). Si se vino de Clientes o Cotizaciones, al cerrar se vuelve a Clientes;
+  // si no, se refresca la lista para reflejar lo guardado con "Guardar Cambios".
+  const {
+    mostrarFormulario, setMostrarFormulario, editingId, setEditingId, ordenIdActual,
+    clienteSeleccionado, setClienteSeleccionado, clienteFijo, equipoFijo, clienteInactivo, soloLectura, setSoloLectura,
+    busquedaCliente, setBusquedaCliente, mostrarDropdownClientes, setMostrarDropdownClientes, clienteDropdownRef, clientesFiltrados,
+    insumos, setInsumos, insumosVisibles, setInsumosVisibles, nuevaOrden, setNuevaOrden, equipos,
+    abrirNuevaOrden, editarOrden, verOrden, seleccionarCliente, resetFormulario, cerrarFormulario
+  } = useOrdenFormulario({
+    alCerrar: (vinoDeOtraPantalla) => { if (vinoDeOtraPantalla) navigate("/clientes"); else fetchOrdenes(); }
+  });
   const {
     equipoExistente, refrescarEquipo,
     busquedaModelo, setBusquedaModelo, mostrarDropdownModelo, setMostrarDropdownModelo,
-    setEquiposModeloSugeridos, equiposModeloFiltrados, equipoModeloDropdownRef,
-    seleccionarEquipoPorModelo, registrarEquipoEnMantenedor
-  } = useEquiposOT({ nuevaOrden, setNuevaOrden });
+    equiposModeloFiltrados, equipoModeloDropdownRef, seleccionarEquipoPorModelo, registrarEquipoEnMantenedor
+  } = equipos;
 
-  // Función para calcular siguiente número de OT correlativo
-  const calcularSiguienteNumeroOrden = async () => {
-    try {
-      const res = await api.get("/api/ordenes/siguiente-numero");
-      return res.data.numeroOrden;
-    } catch (err) {
-      const year = new Date().getFullYear();
-      return `OT-${year}-0001`;
-    }
-  };
-
-  // Función para abrir formulario de nueva orden con valores automáticos
-  // Abre una OT nueva, en blanco o (clienteInicial) con los datos de un cliente que viene desde Clientes.
-  const abrirNuevaOrden = async (clienteInicial = null) => {
-    const numeroOt = await calcularSiguienteNumeroOrden();
-    setNuevaOrden({
-      ...ordenVacia(tecnicoDeSesion()),
-      ...(clienteInicial ? ordenParaCliente(clienteInicial) : {}),
-      numeroOrden: numeroOt,
-      fecha: hoyIso()
-    });
-    setEditingId(null);
-    setOrdenIdActual(null);
-    setSoloLectura(false);
-    setClienteSeleccionado(clienteInicial);
-    setClienteFijo(false);
-    setEquipoFijo(false);
-    setClienteInactivo(false);
-    setBusquedaCliente("");
-    setBusquedaModelo("");
-    setEquiposModeloSugeridos([]);
-    setInsumos(insumosVacios());
-    setInsumosVisibles(2);
-    setMostrarFormulario(true);
-  };
-
-  // Si el cliente de la OT ya está seleccionado (porque se registró de nuevo o se eligió otro),
-  // deja de estar "desactivado": se quita el aviso sin tener que salir y volver a entrar.
-  useEffect(() => {
-    if (clienteSeleccionado) setClienteInactivo(false);
-  }, [clienteSeleccionado]);
-
-  // Cierra el desplegable de clientes al hacer clic fuera
-  useClicFuera(clienteDropdownRef, useCallback(() => setMostrarDropdownClientes(false), []));
-
-  // Abre una orden guardada en el formulario. modo "editar" la deja editable; modo "ver", en solo lectura.
-  // El listado no trae "adjunto" (es pesado): la orden completa se pide recién al abrirla.
-  const cargarOrden = async (ordenListado, modo) => {
-    const { data: orden } = await api.get(`/api/ordenes/${ordenListado.id}`);
-    // ¿El equipo de la OT está en el mantenedor? Se comprueba antes de abrirla para que sus campos
-    // aparezcan ya bloqueados (sin un instante editable).
-    const equipoDelMantenedor = await verificarEquipo(orden);
-
-    setSoloLectura(modo === "ver");
-    setEditingId(modo === "editar" ? orden.id : null);
-    setOrdenIdActual(orden.id);
-    setClienteFijo(false);
-    setEquipoFijo(false);
-    setMostrarFormulario(true);
-
-    // Los campos de la OT son una copia (snapshot): no se pisan con datos frescos del cliente/equipo
-    setNuevaOrden(ordenAFormulario(orden));
-    refrescarEquipo(equipoDelMantenedor);
-
-    // Cliente asociado: solo para badge/estado. Se busca en el servidor por id o, si ese id ya no
-    // existe (el cliente se borró y se registró de nuevo), por nombre.
-    const { cliente: seleccionado, inactivo } = await clienteDeOrden(orden);
-    setClienteSeleccionado(seleccionado);
-    setClienteInactivo(inactivo);
-    setBusquedaCliente("");
-
-    const { insumos: lista, visibles } = insumosDeOrden(orden);
-    setInsumos(lista);
-    setInsumosVisibles(visibles);
-  };
-
-  const editarOrden = (orden) => cargarOrden(orden, "editar");
-  const verOrden = (orden) => cargarOrden(orden, "ver");
+  const asociados = useAsociadosDeOrden(ordenIdActual);
 
   // Adjuntos de la orden abierta (archivos aparte de la OT; los antiguos se migran al abrirla en Editar)
   const adjuntos = useAdjuntosOrden({
@@ -176,25 +77,6 @@ function OrdenTrabajo() {
       avisos.error("Error al eliminar la orden");
     }
   };
-
-  // Seleccionar cliente y cargar sus datos (qué campos cambian: ver datosAlElegirCliente)
-  const seleccionarCliente = (cliente) => {
-    const mismoCliente = clienteSeleccionado?.id === cliente.id;
-    setClienteSeleccionado(cliente);
-    setClienteInactivo(false);
-    setBusquedaCliente("");
-    setMostrarDropdownClientes(false);
-    // OT desde cero: además se limpia el equipo elegido
-    if (!editingId) {
-      setBusquedaModelo("");
-    }
-    setNuevaOrden(prev => ({ ...prev, ...datosAlElegirCliente(cliente, { editando: !!editingId, mismoCliente }) }));
-  };
-
-  // Buscador de cliente: consulta al servidor desde 2 caracteres (hasta 10 resultados, por nombre,
-  // código o dígitos del RUT). null mientras responde.
-  const [resultadosCliente] = useBusquedaApi("/api/clientes", busquedaCliente);
-  const clientesFiltrados = busquedaCliente.length >= 2 ? resultadosCliente : [];
 
   // Guardar la orden, y generar su PDF o ir a crear una cotización
   const { guardando, guardarOrden, generarPDFOrdenActual, irAInformeOrdenActual, irACotizacionOrdenActual, irAOrdenCompraOrdenActual } = useGuardarOrden({
@@ -217,38 +99,6 @@ function OrdenTrabajo() {
     }
   });
 
-  const resetFormulario = () => {
-    setNuevaOrden(ordenVacia(tecnicoDeSesion()));
-    setInsumos(insumosVacios());
-    setInsumosVisibles(2);
-    setClienteSeleccionado(null);
-    setClienteFijo(false);
-    setEquipoFijo(false);
-    setBusquedaCliente("");
-    setBusquedaModelo("");
-    setEquiposModeloSugeridos([]);
-    setMostrarDropdownModelo(false);
-    setClienteInactivo(false);
-    setEditingId(null);
-  };
-
-  // Cerrar el formulario (X o Cancelar/Cerrar): si no se viene de Clientes,
-  // refresca la lista para reflejar los cambios guardados con "Guardar Cambios"
-  const cerrarFormulario = () => {
-    const navState = window.history.state?.usr;
-    const vinoDeCliente = navState?.cliente || navState?.orden;
-    setMostrarFormulario(false);
-    resetFormulario();
-    setEditingId(null);
-    setOrdenIdActual(null);
-    setSoloLectura(false);
-    window.history.replaceState({}, document.title);
-    if (vinoDeCliente) {
-      navigate("/clientes");
-    } else {
-      fetchOrdenes();
-    }
-  };
   return (
     <div className="container" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
       <HeaderModulo titulo="Orden de Trabajo" Icono={ClipboardList} />

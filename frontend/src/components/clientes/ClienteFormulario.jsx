@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import { toUpper, validarRUT, upperInput, normalizarRut, validarEmail } from "../../utils/helpers";
-import api from "../../services/api";
 import VinculosCliente from "./VinculosCliente";
 import useGuardar from "../../hooks/useGuardar";
 import useCampoRut from "../../hooks/useCampoRut";
+import useVinculosFicha from "../../hooks/useVinculosFicha";
 import AccionesFicha from "../comunes/AccionesFicha";
 import { fechaCL } from "../../utils/fechas";
 import useAvisos from "../../hooks/useAvisos";
@@ -24,32 +24,8 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
   const [nuevoCliente, setNuevoCliente] = useState(ESTADO_INICIAL_CLIENTE);
   const { rutError, alCambiar: handleRutChange, alSalir: handleRutBlur, limpiarError: limpiarRutError } = useCampoRut((rut) => setNuevoCliente((prev) => ({ ...prev, rut })));
   const [guardando, guardar] = useGuardar();
-  const [contactos, setContactos] = useState([]);
-  const [direcciones, setDirecciones] = useState([]);
-  // Solo se envían los vínculos si se cargaron bien: un fallo de carga no debe
-  // vaciar los vínculos ya guardados al guardar el cliente.
-  const [vinculosListos, setVinculosListos] = useState(false);
-
-  useEffect(() => {
-    setContactos([]);
-    setDirecciones([]);
-    if (!clienteEditando?.id) { setVinculosListos(true); return; }
-    setVinculosListos(false);
-    const controller = new AbortController();
-    Promise.all([
-      api.get(`/api/clientes/${clienteEditando.id}/contactos`, { signal: controller.signal }),
-      api.get(`/api/clientes/${clienteEditando.id}/direcciones`, { signal: controller.signal }),
-    ]).then(([c, d]) => {
-      setContactos(c.data);
-      setDirecciones(d.data);
-      setVinculosListos(true);
-    }).catch((err) => {
-      if (err.name !== "CanceledError") console.error("Error al cargar vínculos:", err);
-    });
-    return () => controller.abort();
-    // Depende del objeto (no solo del id): tras "Guardar Cambios" el padre entrega el cliente
-    // refrescado y hay que volver a leer los vínculos (el check "En la OT" ya se desmarcó en el servidor).
-  }, [clienteEditando]); // eslint-disable-line react-hooks/exhaustive-deps
+  const esPersona = nuevoCliente.tipo === "PERSONA";
+  const { contactos, setContactos, direcciones, setDirecciones, vinculosListos, limpiarVinculos } = useVinculosFicha({ clienteEditando, esPersona, modoRegistro });
 
   useEffect(() => {
     if (clienteEditando) {
@@ -72,8 +48,7 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
   const resetFormulario = () => {
     setNuevoCliente(ESTADO_INICIAL_CLIENTE);
     limpiarRutError();
-    setContactos([]);
-    setDirecciones([]);
+    limpiarVinculos();
   };
 
   const handleSubmit = (e, mantener = false) => {
@@ -116,30 +91,6 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
       : {};
     guardar(() => onSave({ ...nuevoCliente, ...vinculos }, resetFormulario, mantener));
   };
-
-  const esPersona = nuevoCliente.tipo === "PERSONA";
-
-  // Registrar desde la OT como persona: su dirección es una del mantenedor de Direcciones, así que la
-  // que está escrita en la OT se registra (o se reutiliza si ya existe) y queda vinculada. Una sola vez:
-  // si el usuario la quita, no se vuelve a poner.
-  const direccionSembrada = useRef(false);
-  useEffect(() => {
-    const texto = String(clienteEditando?.direccion || "").trim();
-    if (!modoRegistro || !esPersona || clienteEditando?.id || direccionSembrada.current || texto.length < 5) return;
-    direccionSembrada.current = true;
-    (async () => {
-      try {
-        const res = await api.post("/api/direcciones", {
-          direccion: texto, ciudad: clienteEditando.ciudad || "", comuna: clienteEditando.comuna || "", reutilizar: true
-        });
-        const registro = (await api.get(`/api/direcciones/${res.data.id}`)).data;
-        setDirecciones((prev) => (prev.length ? prev : [registro]));
-      } catch (err) {
-        console.error("No se pudo vincular la dirección de la OT:", err);
-        direccionSembrada.current = false;
-      }
-    })();
-  }, [esPersona, modoRegistro, clienteEditando]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unaColumna = soloCliente || esPersona;
   // Persona: sus datos y su dirección van lado a lado, en una ficha del mismo ancho que la de empresa (dos
