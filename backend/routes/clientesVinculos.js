@@ -2,6 +2,7 @@ import express from "express";
 import pool from "../config/db.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { errorServidor } from "../utils/errores.js";
+import { siguienteCodigo } from "../utils/codigos.js";
 
 const router = express.Router();
 
@@ -35,12 +36,6 @@ export async function sincronizarVinculos(conn, clienteId, tipo, ids, aOtId) {
       [ids.map((id, i) => [clienteId, id, i, Number(id) === Number(aOtId) ? 1 : 0])]
     );
   }
-}
-
-async function siguienteCodigo(conn, tabla, prefijo) {
-  const [rows] = await conn.query(
-    `SELECT MAX(CAST(SUBSTRING(codigo, 4) AS UNSIGNED)) AS num FROM ${tabla} WHERE codigo LIKE '${prefijo}-%'`);
-  return `${prefijo}-${String((rows[0].num || 0) + 1).padStart(4, "0")}`;
 }
 
 // Busca por nombre (o crea) un contacto del catálogo. No pisa uno existente.

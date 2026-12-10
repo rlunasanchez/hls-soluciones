@@ -5,17 +5,12 @@ import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
 import consultaRouter from "./equiposConsulta.js";
 import { sincronizarOrdenesDeEquipo, reenlazarOrdenesDeEquipo, desvincularOrdenes } from "./ordenesVinculos.js";
 import { errorServidor } from "../utils/errores.js";
+import { siguienteCodigo } from "../utils/codigos.js";
 
 dotenv.config();
 const router = express.Router();
 
-async function generarCodigo() {
-  const [rows] = await pool.query(
-    "SELECT MAX(CAST(SUBSTRING(codigo, 4) AS UNSIGNED)) AS num FROM equipos WHERE codigo LIKE 'EQ-%'"
-  );
-  const num = rows[0].num || 0;
-  return `EQ-${String(num + 1).padStart(4, "0")}`;
-}
+const generarCodigo = () => siguienteCodigo(pool, "equipos", "EQ");
 
 // Consultas: listado, búsqueda y verificación (ver equiposConsulta.js). Va antes de las rutas con /:id.
 router.use("/", consultaRouter);

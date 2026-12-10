@@ -6,6 +6,7 @@ import consultaCatalogo from "./catalogoConsulta.js";
 import { CATALOGOS } from "../utils/catalogoConsulta.js";
 import { sincronizarOrdenesDeContacto, reenlazarOrdenesDeContacto, desvincularOrdenes } from "./ordenesVinculos.js";
 import { errorServidor } from "../utils/errores.js";
+import { siguienteCodigo } from "../utils/codigos.js";
 
 dotenv.config();
 const router = express.Router();
@@ -13,13 +14,7 @@ const router = express.Router();
 // Mantenedor de Contactos: catálogo global, independiente de Cliente (mismo
 // espíritu que Equipos — sin FK a clientes). Se "llama" desde la OT/Cotización
 // buscando y copiando los campos, no por referencia viva.
-async function generarCodigo() {
-  const [rows] = await pool.query(
-    "SELECT MAX(CAST(SUBSTRING(codigo, 4) AS UNSIGNED)) AS num FROM contactos WHERE codigo LIKE 'CO-%'"
-  );
-  const num = rows[0].num || 0;
-  return `CO-${String(num + 1).padStart(4, "0")}`;
-}
+const generarCodigo = () => siguienteCodigo(pool, "contactos", "CO");
 
 // Listado paginado y buscador: consulta compartida de los catálogos (catalogoConsulta.js). Va antes de las rutas /:id.
 router.use(consultaCatalogo(CATALOGOS.contactos));
