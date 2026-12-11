@@ -52,7 +52,7 @@ async function htmlDePDF(tipo, token) {
   const { build } = createRequire(path.join(RAIZ, "frontend", "package.json"))("esbuild");
   const get = async (ruta) => (await fetch(`${API}/api${ruta}`, { headers: { "x-auth-token": token } })).json();
   const config = {
-    ot: { modulo: "ordenServicioDoc", lista: "/ordenes?numero=02800", clave: "ordenes", ruta: "/ordenes", fn: "generarHtmlOrdenServicio", opciones: { averia: true, actividad: true, observaciones: true, firma: true, insumos: true, contacto: true } },
+    ot: { modulo: "ordenTrabajoDoc", lista: "/ordenes?numero=02800", clave: "ordenes", ruta: "/ordenes", fn: "generarHtmlOrdenTrabajo", opciones: { averia: true, actividad: true, observaciones: true, firma: true, insumos: true, contacto: true } },
     cot: { modulo: "cotizacionDoc", lista: "/cotizaciones?limite=1", clave: "cotizaciones", ruta: "/cotizaciones", fn: "generarHtmlCotizacion" },
     oc: { modulo: "ordenCompraDoc", lista: "/ordenes-compra?limite=1", clave: "ordenes_compra", ruta: "/ordenes-compra", fn: "generarHtmlOrdenCompra" },
     inf: { modulo: "informeDoc", lista: "/informes?limite=1", clave: "informes_tecnicos", ruta: "/informes", fn: "generarHtmlInforme" },

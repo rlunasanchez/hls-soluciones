@@ -1,6 +1,6 @@
-// Generador del documento "Orden de Servicio" (HTML listo para imprimir/guardar como PDF).
+// Generador del documento "Orden de Trabajo" (HTML listo para imprimir/guardar como PDF).
 // Función pura: no toca el DOM ni React. La impresión la dispara utils/imprimir.js.
-import { CONDICIONES_ORDEN_SERVICIO } from "./empresa";
+import { CONDICIONES_ORDEN_TRABAJO } from "./empresa";
 import { capitalizarNombre } from "./helpers";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2 } from "./pdfHelpers";
@@ -66,7 +66,7 @@ function piePagina(orden) {
       </div>
     </div>
     <div class="legales">
-      <p><span>*</span><span>${esc(CONDICIONES_ORDEN_SERVICIO.join(" "))}</span></p>
+      <p><span>*</span><span>${esc(CONDICIONES_ORDEN_TRABAJO.join(" "))}</span></p>
     </div>
   </div>`;
 }
@@ -77,7 +77,7 @@ function piePagina(orden) {
 // barra de acento en vez de línea completa, folio como badge, chips
 // rellenos. Mismo orden de datos que antes, solo cambia la piel visual.
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
-/* El encabezado lleva a la derecha el recuadro «ORDEN DE SERVICIO / N°» (el mismo de la OC y la cotización, v2.280); el logo de Brother se quitó «de momento». */
+/* El encabezado lleva a la derecha el recuadro «ORDEN DE TRABAJO / N°» (el mismo de la OC y la cotización, v2.280); el logo de Brother se quitó «de momento». */
 .folio-esquina { position: absolute; top: 1.6mm; right: 4mm; padding: 1pt 10pt; }   /* la fecha va en la esquina superior derecha de «Datos de Cliente» */
 .emitida { margin: 2pt 0 0; font-size: 7pt; color: ${PDF_COLOR.gris}; }
 .garantia-chip { position: absolute; top: 2.2mm; right: 4mm; background: ${PDF_COLOR.primario}; border-radius: 999px; padding: 2pt 9pt; font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.blanco}; }
@@ -100,7 +100,7 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
 // opciones: booleanos por sección (contacto, averia, actividad, observaciones,
 // firma) + array de booleanos alineado 1:1 con derivarListas(orden).insumos.
 // La OT tiene un solo contacto; opciones.contacto === false lo omite del PDF.
-export function generarHtmlOrdenServicio(orden, opciones) {
+export function generarHtmlOrdenTrabajo(orden, opciones) {
   const { insumos, direccionesExtra } = derivarListas(orden);
   const numero = String(orden.numero_orden || "").split("-").pop() || "—";
   const ciudad = resolverCiudad(orden, direccionesExtra);
@@ -170,7 +170,7 @@ export function generarHtmlOrdenServicio(orden, opciones) {
 </head>
 <body>
   <div class="page">
-  ${cabeceraEmpresa(cajaTitulo("ORDEN DE SERVICIO", numero, "N°"))}
+  ${cabeceraEmpresa(cajaTitulo("ORDEN DE TRABAJO", numero, "N°"))}
 
   ${seccionCliente}
   ${seccionEquipo}
@@ -186,5 +186,5 @@ export function generarHtmlOrdenServicio(orden, opciones) {
 export function tituloDocumento(orden) {
   const numero = String(orden.numero_orden || "").split("-").pop() || "SIN-NUMERO";
   const cliente = String(orden.cliente || "").trim();
-  return `ORDEN DE SERVICIO ${numero}${cliente ? " - " + cliente : ""}`;
+  return `ORDEN DE TRABAJO ${numero}${cliente ? " - " + cliente : ""}`;
 }

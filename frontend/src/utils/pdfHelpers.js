@@ -1,4 +1,4 @@
-// Funciones auxiliares comunes a los PDF (Orden de Servicio y Cotización). Son puras: devuelven HTML en texto.
+// Funciones auxiliares comunes a los PDF (Orden de Trabajo y Cotización). Son puras: devuelven HTML en texto.
 
 // Los valores son texto libre escrito por el usuario y se inyectan con doc.write():
 // un "&", "<" o '"' sin escapar rompe el documento.

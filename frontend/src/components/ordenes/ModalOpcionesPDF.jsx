@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
 import { X, FileDown } from "lucide-react";
-import { derivarListas, generarHtmlOrdenServicio, tituloDocumento } from "../../utils/ordenServicioDoc";
+import { derivarListas, generarHtmlOrdenTrabajo, tituloDocumento } from "../../utils/ordenTrabajoDoc";
 import { imprimirHtml } from "../../utils/imprimir";
 
-// Modal de opciones antes de generar el PDF de la Orden de Servicio: deja
+// Modal de opciones antes de generar el PDF de la Orden de Trabajo: deja
 // elegir qué insumos y qué secciones (contacto, falla, informe técnico,
 // observaciones, firma) entran en el documento. La OT tiene un solo contacto,
 // que se cambia desde la propia OT. Por defecto reproduce el informe en papel
@@ -37,7 +37,7 @@ function ModalOpcionesPDF({ orden, onClose }) {
   const numero = String(orden.numero_orden || "").split("-").pop() || "—";
 
   const generar = () => {
-    imprimirHtml(generarHtmlOrdenServicio(orden, opciones), tituloDocumento(orden));
+    imprimirHtml(generarHtmlOrdenTrabajo(orden, opciones), tituloDocumento(orden));
     onClose();
   };
 
@@ -47,7 +47,7 @@ function ModalOpcionesPDF({ orden, onClose }) {
         <div className="modal-contactos-head">
           <h3>
             <FileDown size={18} />
-            Generar Orden de Servicio <span className="modal-contactos-badge">N° {numero}</span>
+            Generar Orden de Trabajo <span className="modal-contactos-badge">N° {numero}</span>
           </h3>
           <button type="button" onClick={onClose}><X size={18} /></button>
         </div>

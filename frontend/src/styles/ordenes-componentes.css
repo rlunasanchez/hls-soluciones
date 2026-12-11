@@ -253,7 +253,7 @@ input[type="checkbox"].of-check--contactos {
 }
 
 /* =========================
-   MODAL OPCIONES PDF (Orden de Servicio)
+   MODAL OPCIONES PDF (Orden de Trabajo)
    ========================= */
 .modal-pdf { max-width: 560px; }
 .modal-pdf .modal-contactos-head { background: linear-gradient(135deg, var(--info), var(--violet-dark)); }

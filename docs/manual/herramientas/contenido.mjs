@@ -59,7 +59,7 @@ export const SECCIONES = [
     { fig: "ot-editar" },
     { p: "Cuando el trabajo avanza, abra la OT con **Acciones → Editar** y marque **Término** al terminarla y **Entrega** al entregarla al cliente, con su fecha. Cada hito queda registrado con el usuario que lo hizo, y al marcar la entrega la OT pasa a «Cerrada»." },
     { fig: "ot-mas" },
-    { p: "El botón **«Más»** permite generar el **PDF** de la orden de servicio y crear, **con los datos de la OT ya copiados**, un **informe técnico**, una **cotización** o una **orden de compra**. Esos documentos quedan asociados a la OT (aparecen como «Cotizaciones/Órdenes de Compra/Informes Asociados»)." },
+    { p: "El botón **«Más»** permite generar el **PDF** de la orden de trabajo y crear, **con los datos de la OT ya copiados**, un **informe técnico**, una **cotización** o una **orden de compra**. Esos documentos quedan asociados a la OT (aparecen como «Cotizaciones/Órdenes de Compra/Informes Asociados»)." },
     { fig: "pdf-ot" },
     { consejo: "Al pulsar «PDF» se abre la vista de impresión del navegador: elija «Guardar como PDF» para guardar el archivo o su impresora para imprimirlo." },
   ] },

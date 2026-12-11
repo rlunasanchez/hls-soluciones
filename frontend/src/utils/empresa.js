@@ -1,4 +1,4 @@
-// Datos de la empresa para documentos impresos (Orden de Servicio, etc.)
+// Datos de la empresa para documentos impresos (Orden de Trabajo, etc.)
 
 // Para agregar el logo: pegar acá el data-URI completo ("data:image/png;base64,iVBOR...").
 // Vacío = el documento dibuja un marcador punteado del mismo tamaño en su lugar.
@@ -14,8 +14,8 @@ export const EMPRESA = {
   leyendaBrother: "Autorizado"
 };
 
-// Texto legal del pie de la Orden de Servicio, literal.
-export const CONDICIONES_ORDEN_SERVICIO = [
+// Texto legal del pie de la Orden de Trabajo, literal.
+export const CONDICIONES_ORDEN_TRABAJO = [
   "Recuerde que HLS se reserva el derecho de enviar equipos a bodega y cobrar por su almacenamiento si usted no hace retiro de este. Transcurrido seis meses cada equipo sera rematado para cubrir gastos operacionales involucrados en dicho tramite.",
   "La garantía cubre solo el trabajo realizado, ( exceptuando. mantenciones)"
 ];
