@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import BarraFiltros from "./BarraFiltros";
 import MenuAcciones from "./MenuAcciones";
 import { clp } from "../../utils/montosDocumento";
@@ -16,7 +17,7 @@ function DocumentoLista({
   const { Icono } = textos;
   const acciones = (fila) => <MenuAcciones fila={fila} onVer={onVer} onEditar={onEditar} onEliminar={onEliminar} onPDF={onPDF} />;
   const puntoOT = (fila) => (
-    <span className="ot-dot" title={`Asociada a OT ${fila.orden_numero || `#${fila.orden_id}`}`} />
+    <span className="ot-dot" title={`Asociada a OT ${fila.orden_numero || `#${fila.orden_id}`}`}><Check size={14} strokeWidth={3} aria-label="Asociada a una OT" /></span>
   );
 
   return (
