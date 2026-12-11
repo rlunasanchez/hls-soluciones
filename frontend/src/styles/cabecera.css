@@ -67,6 +67,10 @@
   filter: brightness(0.92);
 }
 
+/* Estilo «apagado» del menú superior (utils/menuModulos.js): el botón se ve atenuado y a todo color al pasar el cursor */
+.btn-menu-apagado { opacity: .6; }
+.btn-menu-apagado:hover { opacity: 1; filter: none; }
+
 .filters-content {
   padding: 12px;
   display: flex;

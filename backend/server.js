@@ -16,6 +16,7 @@ import ordenesCompraRoutes from "./routes/ordenesCompra.js";
 import informesRoutes from "./routes/informes.js";
 import adjuntosRoutes from "./routes/adjuntos.js";
 import apuntesRoutes from "./routes/apuntes.js";
+import respaldoRoutes from "./routes/respaldo.js";
 
 dotenv.config();
 
@@ -44,7 +45,8 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: allowedOrigins,
-  credentials: true
+  credentials: true,
+  exposedHeaders: ['Content-Disposition']   // el navegador lee el nombre del archivo del respaldo (routes/respaldo.js)
 }));
 app.use(compression());
 app.use(express.json({ limit: '20mb' }));
@@ -66,6 +68,7 @@ app.use("/api/ordenes-compra", ordenesCompraRoutes);
 app.use("/api/informes", informesRoutes);
 app.use("/api/adjuntos", adjuntosRoutes);
 app.use("/api/apuntes", apuntesRoutes);
+app.use("/api/respaldo", respaldoRoutes);
 
 // En la nube el frontend está en Vercel: si no hay carpeta dist, responde 404 en vez de un error en el log
 app.get("*", (req, res) => {
