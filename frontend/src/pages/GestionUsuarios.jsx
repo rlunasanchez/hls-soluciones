@@ -1,4 +1,4 @@
-import { Users, Key } from "lucide-react";
+import { Users, Key, DatabaseBackup } from "lucide-react";
 import { esAdmin } from "../utils/roles";
 import HeaderModulo from "../components/comunes/HeaderModulo";
 import UsuarioFormulario from "../components/usuarios/UsuarioFormulario";
@@ -6,9 +6,11 @@ import CambioPasswordForm from "../components/usuarios/CambioPasswordForm";
 import UsuariosLista from "../components/usuarios/UsuariosLista";
 import BarraFiltros from "../components/comunes/BarraFiltros";
 import useUsuarios from "../hooks/useUsuarios";
+import useRespaldo from "../hooks/useRespaldo";
 
 function GestionUsuarios() {
   const u = useUsuarios();
+  const respaldo = useRespaldo();
 
   if (u.mostrarCambioPassword) {
     return <CambioPasswordForm onSave={u.cambiarMiPassword} onCancel={() => u.setMostrarCambioPassword(false)} />;
@@ -25,7 +27,8 @@ function GestionUsuarios() {
         <BarraFiltros
           acciones={[
             { texto: "Nuevo Usuario", onClick: () => u.setMostrarFormulario(true) },
-            { texto: "Cambiar Password", onClick: () => u.setMostrarCambioPassword(true), Icono: Key }
+            { texto: "Cambiar Password", onClick: () => u.setMostrarCambioPassword(true), Icono: Key },
+            { texto: respaldo.respaldando ? "Respaldando…" : "Respaldar base de datos", onClick: respaldo.respaldar, Icono: DatabaseBackup }
           ]}
           campos={[{ valor: u.filtroBusqueda, onChange: u.setFiltroBusqueda, placeholder: "Nombre o correo" }]}
           onLimpiar={() => u.setFiltroBusqueda("")}
