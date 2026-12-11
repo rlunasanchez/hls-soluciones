@@ -1,4 +1,39 @@
-# Para continuar el viernes 27-nov-2026
+# Para continuar el lunes 14-dic-2026
+
+Escrito el viernes 11-dic-2026. Resume dónde quedó el trabajo y qué se publica el lunes (el nombre del archivo es histórico). Lo que viene después de esta sección es el resumen antiguo (hasta el 27-nov-2026) y se puede borrar cuando ya no haga falta.
+
+**Frase para retomar:** "Lee AGENTS.md, CAMBIOS.md y CONTINUAR_LUNES.md; hoy publicamos la v2.300 y la v2.301 (respaldo de la base)".
+
+## 1. Qué está publicado (11-dic-2026)
+`main` = `a7acfe7` (Vercel) y `deploy/cloud` = `4604ef4` (Render), con todo hasta la **v2.299**. Hoy se publicaron, entre otras: v2.289 (notas bajo las tarjetas del inicio), v2.292 (formulario de nota bajo el calendario y paginación de notas), v2.294 (el PDF de la OT dice «Orden de Trabajo»; `ordenServicioDoc.js` pasó a `ordenTrabajoDoc.js`), v2.295 (Guía y Factura fuera de cotización y OC), v2.296 (notas compartidas), v2.297 (check azul en vez del punto en las listas) y v2.299 (menú superior con los colores de cada módulo). **Neon ya tiene:** la columna `apuntes.compartida` y **no** tiene `guia` ni `factura` en `cotizaciones` ni `ordenes_compra` (ya borradas).
+
+## 2. Solo local, se sube el LUNES con la orden expresa del dueño
+Todo con commits locales en las dos ramas (`git log origin/main..main` los lista); **no hay nada en GitHub todavía.** No hay SQL de Neon en ninguno de los dos.
+
+1. **v2.300: estilos del menú superior** (`utils/menuModulos.js`, `ESTILO_BOTONES_MENU`; activo `"modulo"`, o sea igual que hoy). El PDF con las 6 opciones (A a F) está en el Escritorio: `Opciones-color-menu-HLS.pdf`. **Pendiente:** cuando el cliente elija la letra, cambiar esa constante (`"vidrio"`, `"blanco"`, `"grupos"`, `"apagado"` o `"plano"`; A = `"modulo"`) y recién ahí se nota el cambio. Respaldo para volver: etiquetas locales `respaldo-antes-estilos-menu` y `respaldo-nube-antes-estilos-menu`.
+2. **v2.301: botón «Respaldar base de datos»** (Usuarios, solo administrador; `routes/respaldo.js`, `utils/tablasRespaldo.js`, `utils/respaldoComun.js`, `hooks/useRespaldo.js`). Baja un `.sql.gz` sin adjuntos ni contraseñas. **Excepción pedida por el dueño** a «no exportar datos en el frontend». Cómo se usa, qué incluye y **cómo restaurar** en MySQL y en Neon: `docs/RESPALDO.md`. Probado en MySQL y PostgreSQL reales (20.000 OT, restauración idéntica en modo estricto, 401/403/429, memoria, Chrome).
+
+### Pasos del lunes (orden de siempre)
+1. Revisar que todo siga igual: `git status`, `git log origin/main..main --oneline` y `git log origin/deploy/cloud..deploy/cloud --oneline`; `git diff main deploy/cloud --stat -- frontend` debe quedar **vacío**.
+2. Marcar la v2.300 y la v2.301 como «PUBLICADA EL 14-DIC-2026» en `CAMBIOS.md` (commit en `main`) y copiar ese cambio a `deploy/cloud` (worktree temporal, `git checkout <commit de main> -- CAMBIOS.md`, commit). **Cuidado:** al copiar archivos de `backend/` de `main` a la nube, nunca pisar `routes/*.js`, `config/db.js`, `package.json` ni `utils/codigos.js` (son distintos por rama); `routes/respaldo.js` y `routes/apuntes.js` también difieren.
+3. Push de `deploy/cloud` (Render), esperar el despliegue y comprobar que `https://hls-soluciones.onrender.com/api/respaldo` responde **401** (no 404; es POST: con GET da 404 a propósito, probar con POST sin token). Después push de `main` (Vercel) y verificar con `gh api repos/rlunasanchez/hls-soluciones/deployments`.
+4. Probar en la web con el administrador: entrar a Usuarios, «Respaldar base de datos», confirmar y revisar que baja el `.sql.gz` (abrirlo con 7-Zip y mirar la cabecera: dice PostgreSQL, sin contraseñas). **No pasar de 5 respaldos por hora.** Guardar ese primer archivo fuera del PC.
+5. Reiniciar el backend local (`node server.js` en `backend/`) para que tome la ruta de respaldo y las notas compartidas.
+
+## 3. Datos de prueba que quedaron en la base MySQL local
+Para borrarlos cuando se quiera: **clientes, OT, cotizaciones, OC e informes** con el cliente «PRUEBA …» (`DELETE … WHERE cliente LIKE 'PRUEBA %'`; las OT 02800 a 02807 y sus cotizaciones, una OC y un informe); contactos, direcciones y equipos de código `9201` a `9206` y los 4 contactos, 6 direcciones y 4 equipos sembrados el 11-dic (sin marca; se identifican por código y fecha); la cotización 2800 «EMPRESA DE EJEMPLO SPA»; en la agenda, las 10 notas `[EJEMPLO]` (de `admin` y `rluna`) y las notas «SSDSD» y «CORRELACIPM». La base temporal de pruebas `hls_test_inf` se borra sola con `limpiar.sh` (no queda nada).
+
+## 4. Pendientes e ideas
+- **Manual de uso** (`docs/manual`): el PDF sigue diciendo «orden de servicio» y no refleja la agenda nueva, las notas compartidas, el check de las listas ni el botón de respaldo; regenerarlo con `docs/manual/herramientas/README.md` cuando el dueño quiera.
+- **Respaldo de los archivos adjuntos** de las OT: no entran en el respaldo (decisión del dueño); si hacen falta hay que respaldarlos aparte. Revisar también cuántos días de historial (restauración a un punto en el tiempo) incluye el plan de Neon.
+- **Trazabilidad:** eliminada del código el 9-dic-2026; cómo recuperarla en `docs/TRAZABILIDAD.md`.
+- **Listado de Cotizaciones en el servidor** (hoy carga hasta 10.000 y filtra en el navegador) y la fábrica CRUD del backend (decidida no hacer) siguen como en `AGENTS.md`.
+- **Herramientas de prueba** (no están en el repositorio, viven en `%TEMP%\hls-check` y pueden desaparecer): se reconstruyen con el método de `CAMBIOS.md` (v2.225 para capturas, y las entradas v2.281 a v2.301 para las pruebas de API en MySQL y PostgreSQL con `embedded-postgres`). En el shell de Claude Code hay que poner `export PATH="/c/Program Files/nodejs:$PATH"` y no enlazar `node_modules` en un worktree.
+
+---
+
+# (Histórico) Para continuar el viernes 27-nov-2026
+
 
 Este archivo resume dónde quedó el trabajo al terminar el jueves 26-nov-2026 (el nombre del archivo es histórico). Se puede borrar cuando ya no haga falta.
 
