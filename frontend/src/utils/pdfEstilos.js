@@ -1,5 +1,5 @@
 import { PDF_COLOR } from "./pdfColores";
-// Estilos de impresión comunes a los PDF de la Orden de Servicio y de la Cotización: una sola fuente
+// Estilos de impresión comunes a los PDF de la Orden de Trabajo y de la Cotización: una sola fuente
 // de verdad para la página, el encabezado, las secciones como tarjetas, la barra de título y los
 // campos "etiqueta arriba, valor abajo". Cada documento agrega sus propios estilos encima.
 // Un solo acento (${PDF_COLOR.primario}, el --primary de la app).
@@ -60,7 +60,7 @@ img.logo { max-width: 100%; max-height: 100%; object-fit: contain; }
 .sub { margin-top: 2.5mm; font-size: 6pt; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.gris}; }
 
 /* ESTÁNDAR: todo lo que se escribe (datos, textos largos, insumos, SKU, detalle y descripción de los ítems, cantidades y montos) usa la misma
-   letra a 9 pt en los tres PDF (Orden de Servicio, Cotización y Orden de Compra); el SKU y la descripción solo se distinguen por el color gris.
+   letra a 9 pt en los tres PDF (Orden de Trabajo, Cotización y Orden de Compra); el SKU y la descripción solo se distinguen por el color gris.
    Todo lo que se escribe en el sistema sale en MAYÚSCULAS en el PDF (también lo guardado antes en minúscula), salvo los correos. */
 .f .v, .txt, .chip { text-transform: uppercase; }
 .f .v.email { text-transform: none; }

@@ -11,7 +11,7 @@ Idioma de trabajo: **español**. Respuestas directas y breves; hacer solo lo que
 | Clientes (con Contactos y Direcciones vinculados) | Completo |
 | Contactos y Direcciones (catálogos propios) | Completo |
 | Equipos (solo identidad: equipo, marca, modelo, serie) | Completo |
-| Órdenes de Trabajo (OT) | Completo (PDF de Orden de Servicio, adjuntos imagen/PDF) |
+| Órdenes de Trabajo (OT) | Completo (PDF de Orden de Trabajo, adjuntos imagen/PDF) |
 | Cotizaciones (PDF con folio) | Completo, adaptado como la OT en v2.209: cliente Empresa/Persona, contacto y dirección con los mismos componentes y vínculos, todo en tablas (`cotizacion_items`, montos en columnas), PDF al estilo de la OT. Pendiente: listado en el servidor (hoy carga hasta 10.000 y filtra en el navegador) |
 | Usuarios (admin / técnico) | Completo |
 | Orden de Compra | **Publicada el 2-dic-2026 (v2.235 a v2.243):** formato de la cotización, proveedor = cliente Empresa, se crea también desde la OT (con chip «Órdenes de Compra Asociadas» y punto «Con OC» en la OT); portada y probada en PostgreSQL; plan en `NOTAS-ORDEN-COMPRA.md` y pasos de publicación en `CAMBIOS.md` («LISTA PARA PUBLICAR»). Respaldo previo: etiquetas `respaldo-antes-orden-compra` y `respaldo-nube-antes-orden-compra` |
@@ -64,7 +64,7 @@ Solo existen **dos ramas**:
 - **Avisos al usuario (v2.282): prohibido `alert()`, `window.confirm()` y `prompt()`.** Se usa `const avisos = useAvisos();` (`hooks/useAvisos.js`, montado en `main.jsx`): `avisos.exito/aviso/error(texto)`, `await avisos.confirmar(texto, { aceptar, peligro })` y `await avisos.pedirTexto(...)`. Verificación: `git grep -n -E "(alert|confirm|prompt)\(" frontend/src` no debe encontrar nada.
 - **Constantes y utilidades compartidas (v2.281, regla: nada fijo en el código):** frontend `utils/roles.js` (`ROLES`, `esAdmin()`, `USUARIO_ADMIN`; **nunca escribir `'admin'` a mano**), `utils/constantes.js` (`MAX_INSUMOS`), `hooks/useCampoRut.js` (el campo RUT de cualquier formulario: formato, aviso y validación); backend `utils/roles.js`, `utils/limites.js` (topes de consulta y `leerLimite()`) y `utils/errores.js` (`errorServidor(res, err)` en el `catch` de cada ruta, en vez de repetir `console.error` + `res.status(500)`).
 - **Códigos autogenerados (v2.287):** `backend/utils/codigos.js` (`siguienteCodigo(db, tabla, prefijo)`; **distinto en `main` y en `deploy/cloud`**: al fusionar conservar la versión de cada rama). Un catálogo nuevo lo usa en vez de copiar la consulta.
-- `utils/helpers.js` (`toUpper`, `upperInput`, `validarRUT`, `formatearRutInput`, `parseToken`, `cerrarSesion`), `cotizacionDoc.js` y `ordenServicioDoc.js` (PDF por HTML + `imprimir.js`), `empresa.js` (datos de la empresa).
+- `utils/helpers.js` (`toUpper`, `upperInput`, `validarRUT`, `formatearRutInput`, `parseToken`, `cerrarSesion`), `cotizacionDoc.js` y `ordenTrabajoDoc.js` (PDF por HTML + `imprimir.js`), `empresa.js` (datos de la empresa).
 
 ## 4. Modelo de datos y reglas de diseño
 
@@ -160,7 +160,7 @@ Cómo resolverlo (no con un tope de cantidad, que ocultaría registros): **pagin
 
 ## 7b. Reducción de tamaño de la OT (HECHA el 22-oct-2026, v2.169 a v2.184)
 
-Meta del dueño: ningún archivo de pantalla con miles de líneas. **Cumplida para Clientes, Contactos, Direcciones y OT.** Tamaños al cierre: `OrdenTrabajo.jsx` 377, `OrdenFormEquipo.jsx` 326, `ordenServicioDoc.js` (PDF) 292, `OrdenFormCliente.jsx` 275, `OrdenAdjuntos.jsx` 113, `useClienteOT.jsx` 249.
+Meta del dueño: ningún archivo de pantalla con miles de líneas. **Cumplida para Clientes, Contactos, Direcciones y OT.** Tamaños al cierre: `OrdenTrabajo.jsx` 377, `OrdenFormEquipo.jsx` 326, `ordenTrabajoDoc.js` (PDF) 292, `OrdenFormCliente.jsx` 275, `OrdenAdjuntos.jsx` 113, `useClienteOT.jsx` 249.
 
 Cómo quedó repartida `OrdenTrabajo.jsx`: `utils/ordenFormato.js` (formulario vacío, orden guardada → formulario, `datosAlElegirCliente`), `hooks/useOrdenesListado.js` (listado), `useEquiposOT.js` (equipos y buscador por modelo), `useOrdenDesdeNavegacion.js` (abrir lo que viene de Clientes o Cotizaciones), `useGuardarOrden.js` (guardar, PDF, cotización), `useCotizacionesDeOrden.js`, `useClicFuera.js`, más los componentes `OrdenForm*`, `OrdenBuscadorCliente`, `OrdenCotizaciones`, `OrdenFormObservaciones` y `HeaderOrdenTrabajo` (con su propio menú).
 
