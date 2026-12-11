@@ -40,8 +40,6 @@ export const terceroVacio = () => ({
   ciudad: "",
   comuna: "",
   direccionId: null,
-  guia: "",
-  factura: "",
   ejecutivo: parseToken().nombre || parseToken().usuario || "",
   ejecutivoFono: EMPRESA.fono,
   ejecutivoEmail: parseToken().email || ""
@@ -66,15 +64,10 @@ export const terceroAFormulario = (c, tipoCliente) => ({
   ciudad: c.ciudad || "",
   comuna: c.comuna || "",
   direccionId: c.direccion_id || null,
-  guia: c.guia || "",
-  factura: c.factura || "",
   ejecutivo: c.ejecutivo || "",
   ejecutivoFono: c.ejecutivo_fono || "",
   ejecutivoEmail: c.ejecutivo_email || ""
 });
-
-// Guía y factura de una OT -> campos del formulario (viajan a la cotización, la orden de compra y el informe; se pueden corregir allí).
-export const guiaFacturaDeOrden = (orden) => ({ guia: toUpper(orden.guia || ""), factura: toUpper(orden.factura || "") });
 
 // Cliente, contacto y dirección de una OT -> campos del formulario (la cotización los lleva como cliente y la orden de compra como
 // proveedor). `cliente` es el cliente del mantenedor (si existe) y completa RUT, email y fono cuando la OT no los trae.
@@ -93,8 +86,7 @@ export const terceroDesdeOrden = (orden, cliente) => ({
   direccion: toUpper(orden.direccion || ""),
   ciudad: toUpper(orden.ciudad || ""),
   comuna: toUpper(orden.comuna || ""),
-  direccionId: orden.direccion_id || null,
-  ...guiaFacturaDeOrden(orden)
+  direccionId: orden.direccion_id || null
 });
 
 // Formulario -> lo que espera el servidor. El formulario ya usa los nombres de la OT, así que viaja tal cual; el servidor enlaza el

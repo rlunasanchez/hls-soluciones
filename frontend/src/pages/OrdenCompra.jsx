@@ -84,7 +84,7 @@ function OrdenCompra() {
         <DocumentoFormulario
           form={form} onPDF={() => generarPDF(form.editingId)} nombre="Orden de Compra" articulo="Nueva"
           autor={{ etiqueta: "Ejecutivo", nombre: form.documento.ejecutivo }}
-          badge={form.documento.ordenId ? `· asociada a OT N° ${String(form.documento.ordenNumero || "").split("-").pop() || "?"}` : ""}
+          badge={form.documento.ordenId ? `· Asociada a OT N° ${String(form.documento.ordenNumero || "").split("-").pop() || "?"}` : ""}
           clienteProps={{ soloEmpresa: true, etiqueta: "Proveedor" }}
           itemsProps={{ ivaPorcentaje: ivaDeTipoCompra(form.documento.tipoCompra) }}
         >

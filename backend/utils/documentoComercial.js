@@ -37,7 +37,7 @@ export const CAMPOS_EJECUTIVO = [
   ["ejecutivo_email", "ejecutivoEmail", texto],
 ];
 
-// Guía de despacho y factura: se escriben en la OT y viajan (se copian) a la cotización, la orden de compra y el informe.
+// Guía de despacho y factura: se escriben en la OT y viajan (se copian) al informe; la cotización y la orden de compra ya no las llevan (v2.295).
 export const CAMPOS_GUIA_FACTURA = [
   ["guia", "guia", texto],
   ["factura", "factura", texto],

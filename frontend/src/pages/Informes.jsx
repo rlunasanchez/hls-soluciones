@@ -84,7 +84,7 @@ function Informes() {
         <DocumentoFormulario
           form={form} onPDF={() => generarPDF(form.editingId)} nombre="Informe Técnico" articulo="Nuevo"
           autor={{ etiqueta: "Ejecutivo", nombre: form.documento.ejecutivo }}
-          badge={form.documento.ordenId ? `· asociado a OT N° ${String(form.documento.ordenNumero || "").split("-").pop() || "?"}` : ""}
+          badge={form.documento.ordenId ? `· Asociado a OT N° ${String(form.documento.ordenNumero || "").split("-").pop() || "?"}` : ""}
           derecha={(
             <>
               <InformeFormEquipo informe={form.documento} setInforme={form.setDocumento} soloLectura={form.soloLectura} />
