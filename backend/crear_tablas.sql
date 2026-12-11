@@ -425,6 +425,7 @@ CREATE TABLE IF NOT EXISTS apuntes (
   titulo VARCHAR(100) NOT NULL DEFAULT '',
   texto TEXT NOT NULL,
   hecho SMALLINT NOT NULL DEFAULT 0,
+  compartida SMALLINT NOT NULL DEFAULT 0,               -- 1 = la nota la ven todos los usuarios (v2.296)
   fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_apuntes_usuario_fecha (usuario, fecha)

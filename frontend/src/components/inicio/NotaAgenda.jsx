@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Pencil, ChevronDown, ChevronUp } from "lucide-react";
+import { Pencil, ChevronDown, ChevronUp, Users } from "lucide-react";
 import BotonQuitar from "../comunes/BotonQuitar";
 
-// Una nota de la agenda: casilla «hecha», hora, título y detalle plegado («Ver más»); lápiz para editar y papelera con confirmación.
+// Una nota de la agenda: casilla «hecha», hora, título (con un ícono si está compartida con todos) y detalle plegado («Ver más»); lápiz para editar y papelera con confirmación.
 export default function NotaAgenda({ nota, onMarcar, onEditar, onEliminar }) {
   const [abierta, setAbierta] = useState(false);
   const hecha = !!nota.hecho;
@@ -13,6 +13,7 @@ export default function NotaAgenda({ nota, onMarcar, onEditar, onEliminar }) {
         <div className="cal-nota-cuerpo">
           {nota.hora && <span className="cal-hora">{nota.hora}</span>}
           <span className="cal-nota-titulo">{nota.titulo}</span>
+          {!!nota.compartida && <Users size={12} className="cal-compartida" aria-label="Compartida con todos" title="Compartida con todos" />}
         </div>
         <button type="button" className="btn-mini btn-mini--warning" onClick={() => onEditar(nota)} title="Editar la nota" aria-label="Editar la nota">
           <Pencil size={12} />

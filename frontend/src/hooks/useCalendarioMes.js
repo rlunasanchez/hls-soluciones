@@ -30,10 +30,10 @@ export default function useCalendarioMes(anio, mes) {
 
   const porDia = useMemo(() => agruparPorDia(apuntes), [apuntes]);
 
-  // Crea (sin id) o cambia (con id) una nota propia: { id?, fecha, titulo, texto, hora }
-  const guardarApunte = async ({ id, fecha, titulo, texto, hora }) => {
-    if (id) await api.put(`/api/apuntes/${id}`, { titulo, texto, hora });
-    else await api.post("/api/apuntes", { fecha, titulo, texto, hora });
+  // Crea (sin id) o cambia (con id) una nota propia o compartida: { id?, fecha, titulo, texto, hora, compartida }
+  const guardarApunte = async ({ id, fecha, titulo, texto, hora, compartida }) => {
+    if (id) await api.put(`/api/apuntes/${id}`, { titulo, texto, hora, compartida });
+    else await api.post("/api/apuntes", { fecha, titulo, texto, hora, compartida });
     await recargar();
   };
   const marcarHecho = async (id, hecho) => {
