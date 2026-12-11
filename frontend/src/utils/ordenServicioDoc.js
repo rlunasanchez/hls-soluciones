@@ -66,7 +66,7 @@ function piePagina(orden) {
       </div>
     </div>
     <div class="legales">
-      ${CONDICIONES_ORDEN_SERVICIO.map((t) => `<p>* ${esc(t)}</p>`).join("")}
+      <p><span>*</span><span>${esc(CONDICIONES_ORDEN_SERVICIO.join(" "))}</span></p>
     </div>
   </div>`;
 }
@@ -86,13 +86,13 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
 .txt { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 0; font-size: 9pt; orphans: 3; widows: 3; }
 .sec-grande { padding: 5mm 4mm 4.5mm; }
 .txt-grande { font-size: 9pt; line-height: 1.6; min-height: 18mm; }
-.pie { margin-top: auto; padding-top: 2.5mm; break-inside: avoid; border-top: .5pt solid ${PDF_COLOR.bordeFuerte}; }
+.pie { margin-top: auto; padding-top: 2.5mm; break-inside: avoid; }
 .firmas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14mm; }
 .firma-linea { border-top: .5pt solid ${PDF_COLOR.grisClaro}; width: 60mm; margin-top: 7mm; padding-top: 1.5mm; text-align: center; }
 .firma-linea .t { font-size: 6pt; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.gris}; }
 .firma-linea .n { font-size: 8pt; font-weight: 600; margin-top: .8mm; overflow-wrap: anywhere; }
 .legales { margin-top: 3mm; font-size: 6pt; color: ${PDF_COLOR.gris}; }
-.legales p { margin: 0 0 1.2mm; padding-left: 8pt; text-indent: -8pt; }
+.legales p { display: flex; gap: 3pt; margin: 0 0 1.2mm; }   /* el asterisco aparte: todas las líneas del texto parten alineadas */
 `;
 
 // ── Generación ────────────────────────────────────────────────────────────
