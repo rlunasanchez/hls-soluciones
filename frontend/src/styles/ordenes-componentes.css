@@ -2,13 +2,14 @@
    COMPONENTES - ORDENES DE TRABAJO
    ========================= */
 
-/* Punto indicador: la OT tiene cotizaciones asociadas (color del modulo Cotizaciones) */
-.cot-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--pink);
+/* Check indicador (un solo color, el --primary azul del sistema, el mismo de los números de folio): la OT tiene cotizaciones (.cot-dot), órdenes de compra (.oc-dot) o informes (.inf-dot)
+   asociados, o el documento tiene una OT asociada (.ot-dot). Se dibuja con el ícono Check de lucide-react (PuntoAsociado.jsx y DocumentoLista.jsx). */
+.cot-dot,
+.ot-dot,
+.oc-dot,
+.inf-dot {
+  display: inline-flex;
+  color: var(--primary);
   flex-shrink: 0;
 }
 
@@ -18,36 +19,6 @@ td.col-cot-dot {
   padding-left: 4px;
   padding-right: 4px;
   white-space: nowrap;
-}
-
-/* Punto indicador: la Cotización tiene una OT asociada (color del modulo Orden de Trabajo) */
-.ot-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--warning);
-  flex-shrink: 0;
-}
-
-/* Punto indicador: la OT tiene órdenes de compra asociadas (color del modulo Orden de Compra) */
-.oc-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--blue-dark);
-  flex-shrink: 0;
-}
-
-/* Punto indicador: la OT tiene informes técnicos asociados (color del modulo Informes Técnicos) */
-.inf-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--orange-dark);
-  flex-shrink: 0;
 }
 
 th.col-ot-dot,
