@@ -15,3 +15,9 @@ export const MENU_MODULOS = [
   { label: "Orden de Compra", path: "/orden-compra", Icono: ShoppingCart, color: "var(--blue-dark)", fondo: "var(--sky-bg)", desc: "Gestión de órdenes de compra" },
   { label: "Usuarios", path: "/usuarios", Icono: UserCog, color: "var(--teal)" }
 ];
+
+// Color de los botones del menú superior (HeaderModulo). true = todos con el color del botón «Inicio» (v2.298); false = cada módulo con
+// su propio color, como antes. Para volver a los colores de siempre basta cambiar esta línea a false; las tarjetas del inicio no dependen de ella.
+export const BOTONES_MENU_DE_UN_COLOR = true;
+const COLOR_INICIO = MENU_MODULOS.find((m) => m.path === "/home")?.color;
+export const colorBotonMenu = (modulo) => (BOTONES_MENU_DE_UN_COLOR && COLOR_INICIO ? COLOR_INICIO : modulo.color);
