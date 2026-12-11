@@ -6,7 +6,7 @@ import CotizacionFormEjecutivo from "./CotizacionFormEjecutivo";
 function CotizacionFormulario({ form, onPDF }) {
   const { cotizacion, setCotizacion, soloLectura } = form;
   const badge = cotizacion.ordenId
-    ? `· asociada a OT N° ${String(cotizacion.ordenNumero || "").split("-").pop() || "?"}`
+    ? `· Asociada a OT N° ${String(cotizacion.ordenNumero || "").split("-").pop() || "?"}`
     : "";
 
   return (

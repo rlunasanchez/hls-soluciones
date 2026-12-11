@@ -67,8 +67,6 @@ export function generarHtmlOrdenCompra(oc) {
       ${campo("Centro de costo", mayusculaInicial(oc.centro_costo))}
       ${campo("Válido hasta", fecha(oc.fecha_valido_hasta))}
       ${campo("Condición de compra", oc.condicion)}
-      ${campo("Guía", oc.guia, true)}
-      ${campo("Factura", oc.factura, true)}
     </div>
     ${filaTexto("Comentario / Solicitud", oc.glosa)}
   </section>

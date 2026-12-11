@@ -47,16 +47,6 @@ function DocEjecutivoCondiciones({ documento, setDocumento, soloLectura, condici
             </select>
           </div>
         </div>
-        <div className="of-r3">
-          <div className="of-f">
-            <label>Guía</label>
-            <input type="text" value={documento.guia} onChange={(e) => cambiar("guia", upperInput(e))} disabled={soloLectura} maxLength={30} />
-          </div>
-          <div className="of-f">
-            <label>Factura</label>
-            <input type="text" value={documento.factura} onChange={(e) => cambiar("factura", upperInput(e))} disabled={soloLectura} maxLength={30} />
-          </div>
-        </div>
         {children}
         </div>
       </div>

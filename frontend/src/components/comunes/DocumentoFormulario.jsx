@@ -6,7 +6,7 @@ import { capitalizarNombre } from "../../utils/helpers";
 // Formulario de un documento comercial (Cotización u Orden de Compra; nuevo, ver o editar). El cliente (o proveedor), el contacto y
 // la dirección son los mismos componentes de la OT; `form` es lo que devuelve useDocumentoFormulario.
 // - nombre: "Cotización" / "Orden de Compra" (título y botón Guardar); `articulo`: "Nueva" / "Nuevo".
-// - badge: texto opcional junto al título (p. ej. «asociada a OT N° …»).
+// - badge: texto opcional junto al título (p. ej. «Asociada a OT N° …»).
 // - autor: { etiqueta, nombre } opcional; muestra en la cabecera, a la derecha, quien hizo el documento (como «Técnico: …» en la OT).
 // - clienteProps: props extra del bloque de cliente (la OC: soloEmpresa y etiqueta «Proveedor»).
 // - children: lo que va bajo el cliente en la columna izquierda (Ejecutivo y condiciones); itemsProps: opciones de DocItems.

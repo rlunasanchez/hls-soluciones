@@ -3,7 +3,7 @@
 // una empresa): las columnas se llaman igual que en la cotización para reutilizar los vínculos con los mantenedores.
 // Los datos de quien compra (HLS) son siempre los mismos y no se guardan: salen de frontend/src/utils/empresa.js.
 // Este archivo es idéntico en `main` (MySQL) y en `deploy/cloud` (PostgreSQL).
-import { tal, texto, CAMPOS_TERCERO, CAMPOS_EJECUTIVO, CAMPOS_MONTOS, CAMPOS_GUIA_FACTURA } from "./documentoComercial.js";
+import { tal, texto, CAMPOS_TERCERO, CAMPOS_EJECUTIVO, CAMPOS_MONTOS } from "./documentoComercial.js";
 
 const ESTADOS = ["PENDIENTE", "APROBADA", "RECIBIDA", "ANULADA"];
 
@@ -25,7 +25,6 @@ export const CAMPOS = [
   ["glosa", "glosa", texto],
   ...CAMPOS_TERCERO,
   ...CAMPOS_EJECUTIVO,
-  ...CAMPOS_GUIA_FACTURA,
   ...CAMPOS_MONTOS,
   ["orden_id", "ordenId", texto],
   ["orden_numero", "ordenNumero", texto],

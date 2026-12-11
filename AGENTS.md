@@ -68,7 +68,7 @@ Solo existen **dos ramas**:
 
 ## 4. Modelo de datos y reglas de diseño
 
-**Guía y Factura (v2.268):** columnas `guia` y `factura` en `ordenes_trabajo`, `cotizaciones`, `ordenes_compra` e `informes_tecnicos`; se escriben en la OT y se copian al crear los otros documentos desde ella.
+**Guía y Factura (v2.268; v2.295 las quitó de cotización y OC):** columnas `guia` y `factura` solo en `ordenes_trabajo` e `informes_tecnicos`; se escriben en la OT y se copian al crear el informe desde ella. La cotización y la orden de compra ya no las llevan (sus columnas se borran de la base después de publicar la v2.295, ver `CAMBIOS.md`).
 
 **Tablas (MySQL; en Neon equivalentes):** `clientes`, `contactos`, `direcciones`, `cliente_contactos` y `cliente_direcciones` (vínculos: `cliente_id`, `contacto_id`/`direccion_id`, `orden`, `a_ot`; `ON DELETE CASCADE`), `equipos`, `ordenes_trabajo`, `orden_adjuntos`, `cotizaciones`, `cotizacion_items`, `usuarios`. El esquema vigente está en `backend/crear_tablas.sql`.
 

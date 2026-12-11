@@ -84,8 +84,6 @@ export function generarHtmlCotizacion(cot) {
           ${campo("Condición", cot.condicion)}
           ${campo("Emisión", fecha(cot.fecha_emision), true)}
           ${campo("Válido hasta", fecha(cot.fecha_valido_hasta), true)}
-          ${campo("Guía", cot.guia, true)}
-          ${campo("Factura", cot.factura, true)}
         </div>
       </div>
       ${bloqueTotales(cot)}
