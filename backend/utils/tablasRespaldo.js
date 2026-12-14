@@ -5,26 +5,24 @@
 export const TABLAS_RESPALDO = [
   "clientes", "contactos", "direcciones", "equipos",
   "cliente_contactos", "cliente_direcciones",
-  "usuarios", "ordenes_trabajo",
+  "ordenes_trabajo",
   "cotizaciones", "cotizacion_items",
   "ordenes_compra", "ordenes_compra_items",
   "informes_tecnicos", "apuntes"
 ];
 
-// Tablas que NO se respaldan: los archivos adjuntos de las OT (fotos y PDF, pesados). Decisión del dueño, 11-dic-2026.
-export const TABLAS_SIN_RESPALDO = ["orden_adjuntos"];
+// Tablas que NO se respaldan: los archivos adjuntos de las OT (fotos y PDF, pesados; decisión del dueño, 11-dic-2026) y los usuarios con su
+// inicio de sesión (contraseñas cifradas incluidas; decisión del dueño, 14-dic-2026: el archivo no lleva ni usuarios ni credenciales).
+export const TABLAS_SIN_RESPALDO = ["orden_adjuntos", "usuarios"];
 
 // Columnas que NO se respaldan (ni se leen de la base): el adjunto antiguo en texto de la OT (los archivos nuevos están en orden_adjuntos).
 export const COLUMNAS_SIN_RESPALDO = {
   ordenes_trabajo: ["adjunto"]
 };
 
-// Columnas obligatorias cuyo valor NO se respalda: se escribe esta marca en su lugar y el valor real nunca se lee de la base. Son las
-// contraseñas cifradas de los usuarios: el archivo no lleva credenciales. La marca no es una contraseña válida, así que al restaurar nadie
-// puede entrar hasta que se vuelva a asignar su contraseña (docs/RESPALDO.md).
-export const COLUMNAS_CON_MARCA = {
-  usuarios: { password: "!CONTRASENA-NO-RESPALDADA!" }
-};
+// Columnas obligatorias de una tabla que SÍ se respalda cuyo valor no debe salir: se escribe esta marca en su lugar y el valor real nunca
+// se lee de la base ({ tabla: { columna: "marca" } }). Hoy no hay ninguna (los usuarios, que eran el único caso, quedaron fuera por completo).
+export const COLUMNAS_CON_MARCA = {};
 
 // Tablas sin columna `id`: se leen ordenadas por su clave (vínculos cliente-contacto y cliente-dirección).
 export const CLAVE_DE_LECTURA = {
