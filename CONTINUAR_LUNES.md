@@ -2,6 +2,8 @@
 
 Escrito el viernes 11-dic-2026. Resume dónde quedó el trabajo y qué se publica el lunes (el nombre del archivo es histórico). Lo que viene después de esta sección es el resumen antiguo (hasta el 27-nov-2026) y se puede borrar cuando ya no haga falta.
 
+**ACTUALIZACIÓN 14-dic-2026: la v2.300 y la v2.301 ya se PUBLICARON (main y deploy/cloud). Las secciones 1, 2 y los pasos del lunes de abajo quedan como registro de cómo se hizo; lo que sigue vigente es la sección 3 (datos de prueba) y la 4 (pendientes).**
+
 **Frase para retomar:** "Lee AGENTS.md, CAMBIOS.md y CONTINUAR_LUNES.md; hoy publicamos la v2.300 y la v2.301 (respaldo de la base)".
 
 ## 1. Qué está publicado (11-dic-2026)
