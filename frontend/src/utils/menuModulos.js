@@ -22,12 +22,13 @@ export const MENU_MODULOS = [
 //   "blanco"  pastilla blanca con el ícono y el texto del color del módulo
 //   "grupos"  tres colores: mantenedores, documentos y el resto (Inicio, Usuarios)
 //   "apagado" color de cada módulo pero atenuado; a todo color al pasar el cursor
-//   "plano"   un solo azul del sistema con borde claro
+//   "plano"   un solo azul del sistema con borde claro (mismo borde de "vidrio")
 // Las tarjetas del inicio no dependen de esto: siempre usan el color de su módulo.
-export const ESTILO_BOTONES_MENU = "modulo";
+export const ESTILO_BOTONES_MENU = "vidrio";
 
 const COLOR_GRUPO = { mantenedor: "var(--cyan)", documento: "var(--orange-dark)", otros: "var(--info)" };
 const TRANSLUCIDO = "rgba(255,255,255,0.2)";
+const BORDE_CLARO = "1px solid rgba(255,255,255,0.55)";
 // El color del módulo «Inicio» es un degradado: no sirve como color de texto, ahí se usa el azul del sistema.
 const colorTexto = (m) => (String(m.color).includes("gradient") ? "var(--primary)" : m.color);
 
@@ -35,11 +36,11 @@ const colorTexto = (m) => (String(m.color).includes("gradient") ? "var(--primary
 export const estiloBotonMenu = (modulo, estilo = ESTILO_BOTONES_MENU) => {
   const blanco = { color: "white" };
   switch (estilo) {
-    case "vidrio": return { boton: { background: TRANSLUCIDO, ...blanco }, circulo: { background: modulo.color, display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: "50%" }, clase: "" };
+    case "vidrio": return { boton: { background: TRANSLUCIDO, border: BORDE_CLARO, ...blanco }, circulo: { background: modulo.color, display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, borderRadius: "50%" }, clase: "" };
     case "blanco": return { boton: { background: "var(--white)", color: colorTexto(modulo) }, circulo: null, clase: "" };
     case "grupos": return { boton: { background: COLOR_GRUPO[modulo.grupo] || modulo.color, ...blanco }, circulo: null, clase: "" };
     case "apagado": return { boton: { background: modulo.color, ...blanco }, circulo: null, clase: "btn-menu-apagado" };
-    case "plano": return { boton: { background: "var(--primary)", border: "1px solid rgba(255,255,255,0.55)", ...blanco }, circulo: null, clase: "" };
+    case "plano": return { boton: { background: "var(--primary)", border: BORDE_CLARO, ...blanco }, circulo: null, clase: "" };
     default: return { boton: { background: modulo.color, ...blanco }, circulo: null, clase: "" };
   }
 };
