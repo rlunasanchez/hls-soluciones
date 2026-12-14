@@ -10,7 +10,7 @@ import { PORTADA, SECCIONES } from "./contenido.mjs";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const MANUAL = path.join(AQUI, "..");
 const RAIZ = path.resolve(AQUI, "../../..");
-const VERSION = process.env.VERSION_MANUAL || "v2.273 · 3 de diciembre de 2026";
+const VERSION = process.env.VERSION_MANUAL || "v2.303 · 14 de diciembre de 2026";
 const puppeteer = createRequire(path.join(process.env.PUPPETEER_DIR || AQUI, "package.json"))("puppeteer-core");
 const CHROME = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
