@@ -7,7 +7,7 @@ import { COLUMNAS_SIN_RESPALDO, COLUMNAS_CON_MARCA, CLAVE_DE_LECTURA, FILAS_POR_
 import { limitadorRespaldo, marcaDeTiempo, ordenarTablas, crearEscritor } from "../utils/respaldoComun.js";
 
 // Respaldo de la base de datos (botón «Respaldar base de datos» de Usuarios, v2.301). Solo administradores. Baja un archivo .sql.gz con los datos
-// como sentencias INSERT (versión PostgreSQL; en `main` la de MySQL), SIN contraseñas ni archivos adjuntos (utils/tablasRespaldo.js).
+// como sentencias INSERT (versión PostgreSQL; en `main` la de MySQL), SIN usuarios ni contraseñas ni archivos adjuntos (utils/tablasRespaldo.js).
 // Se lee por lotes y se escribe comprimido directo a la respuesta, así que la memoria no crece con el tamaño de la base. Nunca se registran datos:
 // solo quién lo pidió y cuántas filas salieron por tabla.
 const router = express.Router();
@@ -86,7 +86,7 @@ router.post("/", authMiddleware, adminOnly, limitadorRespaldo, async (req, res) 
     await escribir(
       `-- Respaldo de la base de datos de HLS Soluciones (PostgreSQL)\n-- Fecha (hora de Chile): ${marcaDeTiempo()}\n` +
       `-- Solo datos: se restaura sobre una base creada con el esquema de la nube (ver docs/RESPALDO.md).\n` +
-      `-- NO incluye las contraseñas de los usuarios (hay que volver a asignarlas) ni los archivos adjuntos de las OT.\n` +
+      `-- NO incluye los usuarios ni su inicio de sesión (contraseñas) ni los archivos adjuntos de las OT.\n` +
       (desconocidas.length ? `-- Tablas agregadas al final por no estar en utils/tablasRespaldo.js: ${desconocidas.join(", ")}\n` : "") +
       `SET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nBEGIN;\n\n`
     );

@@ -5,7 +5,7 @@ import { hoyIso } from "../utils/fechas";
 
 // Respaldo de la base de datos (botón de Usuarios, solo administradores; v2.301): pide el archivo .sql.gz al servidor (POST /api/respaldo) y lo entrega
 // al navegador como una descarga. El contenido nunca se muestra ni se guarda en la aplicación. El servidor exige sesión de administrador, limita el
-// uso y deja fuera las contraseñas y los archivos adjuntos.
+// uso y deja fuera los usuarios (con sus contraseñas) y los archivos adjuntos.
 const nombreDelArchivo = (cabecera) => /filename="([^"]+)"/.exec(cabecera || "")?.[1] || `respaldo-hls-${hoyIso()}.sql.gz`;
 
 // Con responseType "blob" el mensaje de error del servidor también llega como Blob: se lee su texto.
@@ -24,7 +24,7 @@ export default function useRespaldo() {
   const respaldar = async () => {
     if (respaldando) return;
     const acepta = await avisos.confirmar(
-      "Se descargará un archivo con todos los datos del sistema (clientes, órdenes, cotizaciones, usuarios, agenda…), sin contraseñas ni archivos adjuntos. Guárdelo en un lugar seguro.",
+      "Se descargará un archivo con todos los datos del sistema (clientes, órdenes, cotizaciones, agenda…), sin los usuarios ni su inicio de sesión y sin archivos adjuntos. Guárdelo en un lugar seguro.",
       { aceptar: "Descargar respaldo" }
     );
     if (!acepta) return;
