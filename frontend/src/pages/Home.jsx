@@ -1,11 +1,13 @@
 import { useNavigate } from "react-router-dom";
-import { UserCog, Home as HomeIcon, LogOut } from "lucide-react";
+import { Home as HomeIcon, LogOut } from "lucide-react";
 import { cerrarSesion } from "../utils/helpers";
-import { MENU_MODULOS } from "../utils/menuModulos";
+import { MENU_MODULOS, estiloBotonMenu, estiloBotonSalir } from "../utils/menuModulos";
+import BotonMenu from "../components/comunes/BotonMenu";
 import CalendarioInicio from "../components/inicio/CalendarioInicio";
 
 // Tarjetas de la pantalla de inicio: los módulos del menú (utils/menuModulos.js) que llevan descripción: nombre, icono, color y color suave del círculo.
 const tarjetas = MENU_MODULOS.filter((m) => m.desc);
+const usuarios = MENU_MODULOS.find((m) => m.path === "/usuarios");   // botón «Usuarios» del encabezado, igual al de las demás pantallas
 
 function Home() {
   const navigate = useNavigate();
@@ -17,14 +19,8 @@ function Home() {
           <h1 style={{ color: 'white' }}><HomeIcon size={28} /> HLS Soluciones</h1>
         </div>
         <div className="nav-buttons">
-          <button onClick={() => navigate("/usuarios")} className="logout-btn" style={{ background: 'rgba(255,255,255,0.2)', color: 'white' }}>
-            <UserCog size={18} />
-            <span className="btn-label">Usuarios</span>
-          </button>
-          <button onClick={cerrarSesion} className="logout-btn" style={{ background: 'rgba(255,255,255,0.2)', color: 'white' }}>
-            <LogOut size={18} />
-            <span className="btn-label">Cerrar Sesión</span>
-          </button>
+          <BotonMenu Icono={usuarios.Icono} texto={usuarios.label} onClick={() => navigate(usuarios.path)} estilo={estiloBotonMenu(usuarios)} />
+          <BotonMenu Icono={LogOut} texto="Cerrar Sesión" onClick={cerrarSesion} estilo={estiloBotonSalir()} />
         </div>
       </div>
 

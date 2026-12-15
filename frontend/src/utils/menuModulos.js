@@ -44,3 +44,12 @@ export const estiloBotonMenu = (modulo, estilo = ESTILO_BOTONES_MENU) => {
     default: return { boton: { background: modulo.color, ...blanco }, circulo: null, clase: "" };
   }
 };
+
+// Botón «Cerrar Sesión»: no es un módulo, pero con el estilo "vidrio" se ve igual que los del menú (fondo translúcido, borde claro y el ícono en un
+// círculo, aquí rojo `--danger`); con los demás estilos conserva su aspecto de siempre (translúcido, sin borde).
+const SALIR = { color: "var(--danger)", grupo: "otros" };
+export const estiloBotonSalir = (estilo = ESTILO_BOTONES_MENU) => (
+  estilo === "vidrio"
+    ? estiloBotonMenu(SALIR, estilo)
+    : { boton: { background: TRANSLUCIDO, color: "white" }, circulo: null, clase: "" }
+);
