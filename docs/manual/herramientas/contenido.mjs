@@ -9,9 +9,9 @@ export const PORTADA = {
 
 export const SECCIONES = [
   { id: "inicio-rapido", titulo: "1. Antes de empezar", bloques: [
-    { p: "Este sistema reúne en un solo lugar el trabajo diario del servicio técnico: **clientes, órdenes de trabajo (OT), cotizaciones, órdenes de compra e informes técnicos**. Se usa desde el navegador (Chrome, Edge o Firefox) en el computador o en el celular, con conexión a internet." },
+    { p: "Este sistema reúne en un solo lugar el trabajo diario del servicio técnico: **clientes, órdenes de trabajo (OT), cotizaciones, órdenes de compra e informes técnicos**. Se usa desde el navegador (Chrome, Edge o Firefox) en el computador o en el celular, con conexión a internet o a la red de la empresa." },
     { p: "Hay dos tipos de usuario:" },
-    { tabla: [["", "Técnico", "Administrador"], ["Clientes, contactos, direcciones, equipos", "Ver, crear y editar", "Ver, crear, editar y eliminar clientes y equipos"], ["Órdenes de trabajo, cotizaciones, órdenes de compra e informes", "Todo", "Todo"], ["Agenda de notas personales", "Sí", "Sí"], ["Usuarios", "Solo «Mi cuenta»", "Crear, editar, desactivar y eliminar usuarios"]] },
+    { tabla: [["", "Técnico", "Administrador"], ["Clientes, contactos, direcciones, equipos", "Ver, crear y editar", "Ver, crear, editar y eliminar clientes y equipos"], ["Órdenes de trabajo, cotizaciones, órdenes de compra e informes", "Todo", "Todo"], ["Agenda de notas (personales o compartidas con todos)", "Sí", "Sí"], ["Usuarios", "Solo «Mi cuenta»", "Crear, editar, desactivar y eliminar usuarios"], ["Respaldo de la base de datos", "No", "Sí (botón en Usuarios)"]] },
     { fig: "login" },
     { pasos: ["Abra la dirección del sistema en el navegador.", "Escriba su **usuario** y su **contraseña** y pulse «Ingresar».", "Al terminar, use **«Cerrar Sesión»** (arriba a la derecha). La sesión también se cierra sola después de 8 horas."] },
     { atencion: "Su contraseña es personal: no la comparta." },
@@ -19,15 +19,15 @@ export const SECCIONES = [
   { id: "pantallas", titulo: "2. Cómo se organiza el programa", bloques: [
     { p: "Todas las pantallas funcionan igual, así que lo que aprenda en una le sirve en las demás." },
     { fig: "inicio" },
-    { lista: ["**Menú superior:** botones de colores para ir a cualquier módulo (cada pantalla muestra todos menos el que está abierto).", "**Listas:** arriba están los filtros (el nombre va dentro del campo o sobre él) y a la derecha los botones de página; se filtran mientras usted escribe. «Limpiar» borra los filtros.", "**Menú «Acciones» (los tres puntos de cada fila):** ver, editar, crear documentos relacionados, PDF o eliminar.", "**Formularios:** «Guardar» guarda y se queda para seguir editando; «Guardar y salir» guarda y vuelve a la lista; «Cancelar» sale sin guardar (en modo Ver el botón dice «Cerrar»).", "**Textos en MAYÚSCULAS:** el sistema convierte lo que escribe (los correos se dejan tal cual)."] },
+    { lista: ["**Menú superior:** botones (con el ícono del color de cada módulo) para ir a cualquier módulo (cada pantalla muestra todos menos el que está abierto).", "**Listas:** arriba están los filtros (el nombre va dentro del campo o sobre él) y a la derecha los botones de página; se filtran mientras usted escribe. «Limpiar» borra los filtros.", "**Menú «Acciones» (los tres puntos de cada fila):** ver, editar, crear documentos relacionados, PDF o eliminar.", "**Formularios:** «Guardar» guarda y se queda para seguir editando; «Guardar y salir» guarda y vuelve a la lista; «Cancelar» sale sin guardar (en modo Ver el botón dice «Cerrar»).", "**Textos en MAYÚSCULAS:** el sistema convierte lo que escribe (los correos se dejan tal cual)."] },
     { fig: "clientes-acciones" },
     { consejo: "Si ve algo distinto a lo que espera después de una actualización del sistema, pulse **Ctrl + F5** para recargar la página completa." },
   ] },
   { id: "inicio", titulo: "3. Inicio y agenda de notas", bloques: [
-    { p: "La pantalla de inicio tiene una tarjeta por cada módulo y, a la derecha (o debajo, en el celular), la **agenda**: un calendario del mes para escribir notas y recordatorios." },
+    { p: "La pantalla de inicio tiene una tarjeta por cada módulo y, a la izquierda (o debajo, en el celular), la **agenda**: un calendario del mes para escribir notas y recordatorios. Bajo las tarjetas aparecen las notas del día elegido." },
     { fig: "calendario-dia" },
-    { pasos: ["Haga clic en el **día** en que quiere dejar la nota (hoy viene elegido).", "Escriba la **hora** (opcional), el **título** y, si lo necesita, el **detalle**.", "Pulse **«Agregar nota»**. Dentro de cada día las notas se ordenan por hora y las que no tienen hora quedan al final."] },
-    { lista: ["Los días con notas llevan un **punto**: violeta si queda algo pendiente y gris si todo está hecho.", "Marque la **casilla** de una nota cuando la cumpla: queda tachada. Puede desmarcarla.", "El **detalle** de una nota se abre con **«Ver más»**, así las notas largas no ocupan toda la pantalla.", "Use el **lápiz** para editar una nota y la **X** para eliminarla (pide confirmar).", "Las notas son **personales**: solo usted las ve."] },
+    { pasos: ["Haga clic en el **día** en que quiere dejar la nota (hoy viene elegido).", "Bajo el calendario, escriba la **hora** (opcional), el **título** y, si lo necesita, el **detalle**.", "Si quiere que los demás usuarios también la vean, marque **«Compartir con todos»**.", "Pulse **«Agregar nota»**. La nota aparece en la lista de las notas del día (a la derecha); dentro de cada día se ordenan por hora y las que no tienen hora quedan al final."] },
+    { lista: ["Los días con notas llevan un **punto**: violeta si queda algo pendiente y gris si todo está hecho.", "Marque la **casilla** de una nota cuando la cumpla: queda tachada. Puede desmarcarla.", "El **detalle** de una nota se abre con **«Ver más»**, así las notas largas no ocupan toda la pantalla.", "Use el **lápiz** para editar una nota y la **X** para eliminarla (pide confirmar).", "Si un día tiene más de 5 notas, la lista se **pagina**: use los números de página.", "Las notas son **personales** (solo usted las ve) salvo las que se marcan **«Compartir con todos»**: esas las ven y pueden modificar todos los usuarios, y se reconocen por un **ícono de personas**. Solo quien creó una nota compartida puede quitarle la marca de compartida."] },
     { consejo: "Use la agenda como recordatorio de llamadas, visitas o seguimientos: escriba el título corto y deje lo demás en el detalle." },
   ] },
   { id: "clientes", titulo: "4. Clientes", bloques: [
@@ -52,7 +52,7 @@ export const SECCIONES = [
   { id: "ot", titulo: "6. Órdenes de Trabajo (OT)", bloques: [
     { p: "La OT es el documento central: registra el equipo que ingresa, su falla, lo que se hizo y cuándo se recibió, terminó y entregó. Su número (**OT-AAAA-NNNNN**) se asigna solo y no se puede cambiar." },
     { fig: "ot-lista" },
-    { p: "En la lista, **Estado «Pendiente»** significa que aún no tiene fecha de entrega y **«Cerrada»** que ya se entregó. Los puntos de colores indican si la OT tiene cotizaciones, órdenes de compra o informes asociados." },
+    { p: "En la lista, **Estado «Pendiente»** significa que aún no tiene fecha de entrega y **«Cerrada»** que ya se entregó. Una **marca ✓ azul** en las columnas «Cotizado», «Con OC» e «Informe» indica que la OT tiene cotizaciones, órdenes de compra o informes asociados." },
     { fig: "ot-nueva" },
     { pasos: ["Pulse **«Nueva Orden»**.", "Marque **Ingreso** (y las demás fechas cuando corresponda).", "En **«Buscar y Seleccionar Cliente»** escriba al menos 2 letras y elíjalo de la lista. Se copian su RUT, fono y correo. Si no existe, use «Registrar en Clientes».", "Busque el **contacto** y la **dirección** (o use los que el cliente tiene marcados «En la OT»).", "Busque el equipo por **modelo**; si es nuevo, escríbalo y use **«Registrar»**. Complete la **serie**, el contador de páginas y el nivel de tinta.", "Escriba la **guía** y la **factura** si las tiene.", "Describa la **falla**, los **insumos** usados, la **actividad** realizada y las **observaciones**. En «Adjuntos» puede subir hasta 10 imágenes y 10 PDF.", "Pulse **«Guardar»** (sigue en la ficha) o **«Guardar y salir»**."] },
     { atencion: "El cliente debe estar **registrado y elegido del buscador**, con un RUT válido. Si no, el sistema avisa antes de guardar." },
@@ -64,7 +64,7 @@ export const SECCIONES = [
     { consejo: "Al pulsar «PDF» se abre la vista de impresión del navegador: elija «Guardar como PDF» para guardar el archivo o su impresora para imprimirlo." },
   ] },
   { id: "cotizaciones", titulo: "7. Cotizaciones", bloques: [
-    { p: "Una cotización se crea desde una OT («Más» o «Acciones» → Cotización) o desde un cliente. Lleva los datos del cliente, el ejecutivo (usted), las fechas, la condición de pago, la guía y la factura, y el detalle de **ítems**." },
+    { p: "Una cotización se crea desde una OT («Más» o «Acciones» → Cotización) o desde un cliente. Lleva los datos del cliente, el ejecutivo (usted), las fechas, la condición de pago y el detalle de **ítems** (la guía y la factura se anotan en la OT)." },
     { fig: "cot-lista" },
     { fig: "cot-form" },
     { pasos: ["Revise el cliente, contacto y dirección (vienen de la OT).", "En «Ejecutivo y Condiciones» complete la emisión, el «válido hasta» y la condición.", "Pulse **«Agregar ítem»** y complete SKU, detalle, cantidad y valor neto. Puede agregar un descuento por ítem y, con la casilla «Desc.», una descripción larga.", "Los totales (neto, IVA 19% y total) se calculan solos.", "Guarde y use el botón **PDF** para obtener el documento con su número de folio."] },
@@ -87,7 +87,9 @@ export const SECCIONES = [
   { id: "usuarios", titulo: "10. Usuarios y «Mi cuenta»", bloques: [
     { p: "Solo los **administradores** gestionan usuarios." },
     { fig: "usuarios" },
-    { lista: ["**Nuevo Usuario:** defina el usuario, el nombre, la contraseña y el rol (técnico o administrador).", "**Acciones:** editar los datos, restablecer la contraseña, activar o desactivar y eliminar. Un usuario desactivado no puede ingresar, pero conserva sus datos.", "El usuario **admin** no se puede desactivar ni eliminar."] },
+    { lista: ["**Nuevo Usuario:** defina el usuario, el nombre, la contraseña y el rol (técnico o administrador).", "**Acciones:** editar los datos, restablecer la contraseña, activar o desactivar y eliminar. Un usuario desactivado no puede ingresar, pero conserva sus datos.", "El usuario **admin** no se puede desactivar ni eliminar.", "**Respaldar base de datos:** descarga un archivo con los datos del sistema (ver abajo)."] },
+    { p: "**Respaldo de la base de datos (solo administrador).** El botón «Respaldar base de datos» pide confirmación y descarga un archivo «respaldo-hls-AAAA-MM-DD….sql.gz» con los clientes, órdenes, cotizaciones, órdenes de compra, informes y la agenda. **No incluye los usuarios ni sus contraseñas ni los archivos adjuntos** de las OT. Guarde cada respaldo en un lugar seguro, fuera del computador (otro disco o la nube), y haga uno periódicamente; se permiten hasta 5 por hora." },
+    { atencion: "El respaldo no se abre con un programa común: sirve para restaurar la base de datos y lo hace el soporte técnico." },
     { p: "Un **técnico** solo ve la pantalla «Mi cuenta»:" },
     { fig: "mi-cuenta" },
   ] },
@@ -114,6 +116,6 @@ export const SECCIONES = [
     { atencion: "Nunca comparta su contraseña ni deje la sesión abierta en un equipo ajeno: use siempre «Cerrar Sesión»." },
   ] },
   { id: "glosario", titulo: "14. Glosario", bloques: [
-    { tabla: [["Término", "Significado"], ["OT", "Orden de Trabajo: el registro de un equipo que ingresa a servicio."], ["Hito", "Ingreso, término o entrega de una OT."], ["Ficha", "La pantalla de un registro (cliente, OT, cotización…)."], ["Catálogo", "Datos compartidos: contactos, direcciones y equipos."], ["«En la OT»", "Casilla que marca el contacto o la dirección que se copiará a la próxima OT del cliente."], ["Folio", "Número correlativo de una cotización, orden de compra o informe."], ["Neto / IVA / Total", "Valor sin impuesto, 19% de IVA y suma de ambos."], ["Ejecutivo", "El usuario que crea una cotización, orden de compra o informe."]] },
+    { tabla: [["Término", "Significado"], ["Nota compartida", "Nota de la agenda marcada «Compartir con todos»: la ven y modifican todos los usuarios."], ["Respaldo", "Archivo con una copia de los datos del sistema (botón de Usuarios, solo administrador)."], ["OT", "Orden de Trabajo: el registro de un equipo que ingresa a servicio."], ["Hito", "Ingreso, término o entrega de una OT."], ["Ficha", "La pantalla de un registro (cliente, OT, cotización…)."], ["Catálogo", "Datos compartidos: contactos, direcciones y equipos."], ["«En la OT»", "Casilla que marca el contacto o la dirección que se copiará a la próxima OT del cliente."], ["Folio", "Número correlativo de una cotización, orden de compra o informe."], ["Neto / IVA / Total", "Valor sin impuesto, 19% de IVA y suma de ambos."], ["Ejecutivo", "El usuario que crea una cotización, orden de compra o informe."]] },
   ] },
 ];

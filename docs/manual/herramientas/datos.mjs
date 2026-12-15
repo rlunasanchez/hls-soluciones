@@ -104,6 +104,13 @@ if (process.argv[1].endsWith("datos.mjs")) {
     const nota = await api("POST", "/apuntes", { fecha: dia(n), hora, titulo, texto }, ADMIN);
     if (hecha) await api("PATCH", `/apuntes/${nota.id}/hecho`, { hecho: 1 }, ADMIN);
   }
+  // notas compartidas con todos por otro usuario (v2.296) y más notas propias de hoy: así la agenda muestra el ícono de «compartida» y la paginación
+  for (const [hora, titulo, texto] of [["08:30", "REUNIÓN DE COORDINACIÓN DEL EQUIPO", "REVISAR LAS OT PENDIENTES DE LA SEMANA."], ["14:00", "INVENTARIO DE TÓNER EN BODEGA", ""]]) {
+    await api("POST", "/apuntes", { fecha: dia(0), hora, titulo, texto, compartida: true }, TOMAS);
+  }
+  for (const titulo of ["ENVIAR COTIZACIÓN A COMERCIAL ANDES", "CERRAR LA CAJA DEL DÍA"]) {
+    await api("POST", "/apuntes", { fecha: dia(0), hora: "", titulo, texto: "" }, ADMIN);
+  }
   // fechas de término/entrega previstas en dos OT (para que la lista de OT muestre estados distintos)
   await api("PUT", `/ordenes/${ots[2].id}`, { ...ots[2].payload, fechaTermino: dia(2), fechaTerminoCheck: true }, CAMILA);
   await api("PUT", `/ordenes/${ots[4].id}`, { ...ots[4].payload, fechaTermino: dia(4), fechaTerminoCheck: true, fechaEntrega: dia(6), fechaEntregaCheck: true }, TOMAS);
