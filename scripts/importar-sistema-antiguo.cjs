@@ -18,7 +18,7 @@ const SOLO_ANALIZAR = process.argv.includes("--solo-analizar");
 if (BASE === process.env.DB_NAME) { console.error("Esa es la base de trabajo del .env: no se toca."); process.exit(1); }
 
 // ---------- 1. lectura del script T-SQL ----------
-const QUERIDAS = new Set(["empresa", "individuo", "contactos", "direcciones", "equipo", "marca", "comuna", "ciudad", "tecnico", "orden_de_servicio"]);
+const QUERIDAS = new Set(["empresa", "individuo", "contactos", "direcciones", "equipo", "marca", "tipo_equipo", "comuna", "ciudad", "tecnico", "orden_de_servicio"]);
 function leerTablas() {
   const txt = fs.readFileSync(ARCHIVO, "utf8");
   const tablas = {}; QUERIDAS.forEach((t) => (tablas[t] = []));
@@ -72,6 +72,7 @@ const rutFormato = (rut) => { const n = normRut(rut); return n.slice(0, -1).repl
 function transformar(T) {
   const st = {}; const cuenta = (k, n = 1) => (st[k] = (st[k] || 0) + n);
   const comuna = new Map(T.comuna.map((c) => [c.id, c])); const ciudad = new Map(T.ciudad.map((c) => [c.id, c.descripcion]));
+  const tipos = new Map(T.tipo_equipo.map((t) => [t.id, mayus(t.descripcion, 100)]));
   const marca = new Map(T.marca.map((m) => [m.id, mayus(m.descripcion, 100)]));
   const ubic = (idc) => { const c = comuna.get(idc); return c ? { comuna: mayus(c.descripcion, 100), ciudad: mayus(ciudad.get(c.id_ciudad), 100) } : { comuna: "", ciudad: "" }; };
   const tecnicos = new Map(); const indiv = new Map(T.individuo.map((x) => [x.id, x]));
@@ -156,8 +157,10 @@ function transformar(T) {
   // --- equipos (catálogo)
   const equipos = []; const eqKey = new Map(); const eqViejo = new Map();
   T.equipo.forEach((e) => {
-    const nombre = mayus(e.descripcion, 100); if (nombre.length < 2) { cuenta("equipos sin descripción (omitidos)"); return; }
     const modelo = mayus(e.modelo, 100), mar = marca.get(e.id_marca) || "";
+    // la descripción casi siempre está vacía en el sistema antiguo: se usa el tipo de equipo (IMPRESORA, MULTIFUNCIONAL…)
+    const nombre = mayus(e.descripcion, 100) || tipos.get(e.id_tipo_equipo) || "";
+    if (nombre.length < 2 || (!modelo && !mar && !limpio(e.descripcion))) { cuenta("equipos sin datos (omitidos)"); return; }
     const k = norm(nombre) + "|" + norm(modelo) + "|" + norm(mar);
     let q = eqKey.get(k);
     if (q) cuenta("equipos repetidos (unidos)");
