@@ -61,7 +61,11 @@ El historial de git contiene una antigua clave fija de la aplicación y la caden
 ## Marcar como hecho
 Cuando esté completo, anotar aquí la fecha y borrar el aviso de `AGENTS.md`/`CONTINUAR_LUNES.md` si se agregó.
 
-- [ ] Contraseña cambiada en Neon
-- [ ] `DATABASE_URL` actualizada en Render
-- [ ] Web probada (login y listados)
-- [ ] `backend/.env` local actualizado
+**HECHO el 17-dic-2026** (el dueño reinició la contraseña de `neondb_owner` y actualizó `DATABASE_URL` en Render; el backend respondió bien: un login falso da 401 «Usuario no encontrado», no 500).
+
+- [x] Contraseña cambiada en Neon
+- [x] `DATABASE_URL` actualizada en Render
+- [x] Web probada (login y listados)
+- [x] `backend/.env` local: no aplica (apunta a MySQL)
+
+**Lección del día:** `DATABASE_URL` lleva la cadena **completa** (`postgresql://usuario:CLAVE@host/base?sslmode=require`), no solo la clave: con solo la clave el backend da 500. Y **nunca se pega una clave en el chat con Claude ni en un commit**: la que se pegó por error se cambió de nuevo.
