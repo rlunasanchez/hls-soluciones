@@ -71,6 +71,18 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Qué había:** unos 200 colores `#hex` escritos a mano en los estilos (`tablas.css` 43, `Clientes.css` 26…) y en los componentes (`#B45309`, `#DC2626`, `#0D9488`…), la lista de módulos con sus colores copiada en `Home.jsx` y en `menuModulos.js`, y ~57 colores repetidos dentro de los PDF. **Cómo quedó:** (1) **la paleta completa vive en `:root` de `styles/base.css`** (las variables que ya existían más 46 nuevas con el valor exacto: `--white`, `--teal`, `--danger-strong`, `--warning-dark`, `--surface-soft`, `--slate-700`…; el degradado ahora usa `--primary` y `--accent`) y los 196 colores de los estilos y de los componentes pasaron a `var(--…)`; (2) **`utils/menuModulos.js` es la única lista de módulos**: suma `fondo` (color suave del círculo) y `desc` y la pantalla de inicio arma sus tarjetas desde ahí (se borró la lista copiada de `Home.jsx`); (3) **`utils/pdfColores.js` (`PDF_COLOR`)** centraliza los 29 colores de los 4 PDF (cada PDF es un HTML aparte que no hereda las variables CSS). **Único color que se queda escrito:** el blanco del `<canvas>` de las miniaturas de los adjuntos (`utils/adjuntos.js`): un canvas no entiende `var()`. **Para un color nuevo:** agregarlo a `:root` y usar `var(--nombre)`; nunca escribir `#…` en un componente. **Probado:** 34 capturas de pantalla (login, inicio y las 9 listas en escritorio y celular, 8 formularios nuevos, la OT con documentos asociados, un menú «Acciones», una confirmación y un aviso) **idénticas byte a byte** antes y después, y el HTML de los 4 PDF (6 casos, con la OT de garantía y la mínima) **igual** antes y después. **Cómo volver:** `git revert` del commit de la v2.284.
 
+### v2.308: script para importar el sistema antiguo (`ods`) a una base MySQL nueva — PUBLICADA EL 17-DIC-2026 en `main` y `deploy/cloud` (sin código del programa, sin SQL de Neon)
+
+**Qué es:** `scripts/importar-sistema-antiguo.cjs`. Lee el respaldo `08-09-26.sql` (T-SQL, base `ods`) y crea una base MySQL nueva (por defecto `hls_importacion`, nunca la de `DB_NAME`) con el esquema de `crear_tablas.sql`. Uso: `node scripts/importar-sistema-antiguo.cjs RUTA/08-09-26.sql [base] [--solo-analizar]`.
+
+**Reglas:** sin RUT o RUT inválido = `19`; se unen los clientes repetidos (por RUT, o por nombre si no tienen), contactos, direcciones y equipos; los contactos de clientes Persona se omiten; las OT eliminadas no entran y las anuladas entran con aviso en observaciones; textos en mayúsculas, teléfonos `[0-9+]`; N.º de OT = `OT-AAAA-` + folio antiguo.
+
+**Resultado de la prueba (16-dic-2026):** 6.304 clientes (5.123 empresas, 1.181 personas; 780 con RUT 19), 5.437 contactos, 498 direcciones, 31 equipos y 14.578 OT (de 14.581). Ningún RUT repetido salvo el 19.
+
+**Ojo:** el folio antiguo llega a `OT-2026-26567`; cargado sobre una base real, las OT nuevas seguirían desde el 26568. Para pruebas no importa.
+
+**Cómo volver a antes:** borrar el script y `DROP DATABASE hls_importacion`.
+
 ### v2.307: nota para migrar la copia antigua de la casa a la versión actual — PUBLICADA EL 16-DIC-2026 en `main` y `deploy/cloud` (solo documentación; sin código, sin SQL de Neon; sale junto con la v2.306)
 
 **Qué es:** `docs/MIGRACION_DESDE_VERSION_ANTIGUA.md`: todo lo que cambió (base de datos, pantallas, funciones) como era → como es, cómo averiguar en qué etapa está una base antigua, pasos MySQL por etapa, vía corta (base nueva + copia de datos) y cómo dejar un notebook como servidor de pruebas.
