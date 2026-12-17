@@ -10,6 +10,23 @@ El historial de git contiene una antigua clave fija de la aplicación y la caden
 
 **Mientras no esté hecho: no hacer público el repositorio.**
 
+### Por qué estaba en el historial
+- **17-may-2026** (commit `571a7da`): se agregó el endpoint `setup-admin` y scripts como `backend/crear-admin.js` para crear el primer administrador en Neon. Para correrlos se escribió la cadena de conexión de Neon (usuario y contraseña) directamente en el código.
+- **27-jul-2026** (`9f8574c`): `crear-admin.js` pasó a usar el `.env` y se quitó la cadena escrita.
+- **28-jul-2026** (`f842fc0`): se eliminó también la clave fija de `db.js`.
+- Hoy los archivos actuales **no** tienen la cadena con contraseña (revisado el 17-dic-2026). Solo queda en los commits viejos, entre mayo y julio de 2026.
+- La antigua clave fija básica de la aplicación (la de `db.js`) ya fue cambiada por el dueño, por ser muy básica; esa no es la pendiente. La pendiente es la **contraseña de la base en Neon**. En Neon (Roles) se ve la fecha del último reinicio de `neondb_owner`: si fue posterior a julio de 2026, probablemente ya está resuelto.
+
+### Dónde hay que cambiarla cuando se reinicie en Neon
+| Lugar | ¿Cambiar? |
+|---|---|
+| Render, variable `DATABASE_URL` del backend | **Sí, obligatorio** (si no, la web da error de conexión) |
+| `backend/.env` local | Solo si se usa para conectarse a Neon (normalmente apunta a MySQL) |
+| Clientes SQL o scripts personales (DBeaver, etc.) con la conexión a Neon guardada | Sí, si existen |
+| Vercel (solo tiene `VITE_API_URL`) | No |
+| Código y GitHub (ya no llevan la cadena) | No |
+| Claves de los usuarios de la aplicación (`admin`, etc.) | No, son otra cosa |
+
 ## Pasos
 
 ### 1. Cambiar la contraseña en Neon
