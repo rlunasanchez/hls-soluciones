@@ -190,6 +190,7 @@ Siguiente alcance (aún no): Clientes y Equipos en el servidor (ver 7a), Cotizac
 |---|---|
 | `CONTINUAR_LUNES.md` | Dónde quedó el trabajo el 23-oct-2026 y cómo retomarlo (borrar cuando ya no haga falta) |
 | `CAMBIOS.md` | Registro detallado de cambios, más reciente arriba (de 2026-10-13 hacia atrás) |
+| `docs/CLIENTE_INSTALACION_ESTADO.md` | **Cliente:** dónde corre su programa (`C:\HLS`), cómo se actualiza copiando archivos, qué se hizo y qué falta; **leer antes de tocar algo del cliente** |
 | `docs/HISTORIAL.md` | Documentación histórica completa (antes era este archivo): decisiones de versiones 1.0 a 2.17, deploy en la nube, bugs resueltos |
 | `BASE_DATOS_ANTIGUA.md` | Esquema del sistema original (SQL Server `ods`), hallazgos y equivalencias con el sistema nuevo |
 | `CONTINUAR_EN_OTRO_PC.md` | Montar o actualizar el proyecto en otro equipo |
