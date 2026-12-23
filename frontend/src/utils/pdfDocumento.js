@@ -53,6 +53,9 @@ export const filaTexto = (etiqueta, texto) => (
 export const ESTILOS_DOS_COLUMNAS = `
 .dos { display: grid; grid-template-columns: calc(50% - 22mm) 1fr; column-gap: 4mm; }
 .grid-1 { grid-template-columns: 1fr; }
+/* La separación con la tarjeta de abajo se da con el margen de la propia fila (y no con el de la tarjeta siguiente): así no depende de cómo el navegador trate ese margen al imprimir. */
+.dos { margin-bottom: 4.5mm; }
+.dos + .sec { margin-top: 0; }
 `;
 
 // Recuadro de la derecha del encabezado (Orden de Compra e Informe Técnico): título del documento, su folio y el RUT y la razón social de
