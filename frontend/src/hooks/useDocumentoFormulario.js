@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import api from "../services/api";
 import { invalidar } from "../services/cache";
-import { parseToken } from "../utils/helpers";
+import { cargarPerfilSesion } from "../utils/perfilSesion";
 import { clienteDeOrden } from "../utils/clientesApi";
 import { datosAlElegirCliente } from "../utils/ordenFormato";
 import useBusquedaApi from "./useBusquedaApi";
@@ -38,12 +38,7 @@ export default function useDocumentoFormulario(cfg) {
   const perfilRef = useRef(null);
   const cargarPerfil = useCallback(async () => {
     if (perfilRef.current) return perfilRef.current;
-    try {
-      perfilRef.current = (await api.get("/api/auth/perfil")).data;
-    } catch {
-      const t = parseToken();
-      perfilRef.current = { usuario: t.usuario, nombre: t.nombre, email: t.email };
-    }
+    perfilRef.current = await cargarPerfilSesion();
     return perfilRef.current;
   }, []);
   useEffect(() => { cargarPerfil(); }, [cargarPerfil]);
