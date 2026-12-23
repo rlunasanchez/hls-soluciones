@@ -2,6 +2,27 @@
 
 Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: las del cliente (root de MySQL, `.env`) las maneja el dueño en su equipo y nunca se escriben aquí ni en el chat.
 
+## 0. PARA RETOMAR (cierre del 23-dic-2026)
+
+**Todo publicado en `main` y `deploy/cloud`** hasta la v2.320 (commit `027f479` en `main`, `b560479` en `deploy/cloud`); sin SQL de Neon. Lo único pendiente es **copiar al cliente**:
+
+1. **`frontend\dist` → `C:\HLS\frontend\`** (borrar antes la `dist` vieja; origen: `Desktop\hls cliente\frontend\dist`, archivo esperado **`index-BNcrT3Pn.js`**). Trae todo lo pendiente: v2.314 (OT impresa con Informe Técnico y Observaciones siempre), v2.316 (PDF de la cotización en dos columnas), v2.317 y v2.318 (OC desde la OT sin proveedor ni nada más que la asociación), v2.319 (más espacio entre tarjetas en OC y cotización) y v2.320 (el PDF lleva a quien imprime). Ctrl+F5; no hace falta reiniciar. Comprobar con `view-source:http://localhost:5001/`.
+2. Backend del cliente: **al día** (`documentoComercial.js` y `cotizaciones.js` de la v2.315 ya copiados el 23-dic). Si algún día cambia `backend\routes`, copiar y reiniciar con `schtasks /end` y `/run` (un comando por línea).
+3. Después de copiar, probar en el cliente: imprimir una OT y una cotización creadas por otro usuario (debe salir quien imprime), y una OC desde la OT (debe abrir sin proveedor).
+
+**Pendientes y dudas abiertas**
+- **«La aplicación se cae al tomar el servidor con el Escritorio remoto de Chrome»**: sin diagnosticar (ver sección 4); hay que mirar en el momento de la caída.
+- **Datos de ejemplo en la base local del dueño** (`soporte_tecnico_db`), a borrar cuando termine de probar: OT 02808 (empresa «CLIENTE DE EJEMPLO SPA») y 02809 (persona «JUAN PEREZ SOTO (EJEMPLO)»), y las cotizaciones 3804, 3805 y 3806. Más la carpeta `Desktop\ejemplos-cotizacion` (PDF de ejemplo) y, en Descargas, PDF de prueba. No borrar sin que lo pida.
+- **Backend local del dueño**: reiniciarlo (`node server.js` en `backend/`) después de cambios de `routes` (lo pidió el dueño: no relanzarlo desde Claude).
+- Pedido sin hacer: que el respaldo diario deje solo los últimos N respaldos (hoy 30 días); el dueño dijo «no hagas nada».
+- Si una persona no puede escribir la ñ: es el teclado de Windows (el programa la acepta, probado).
+
+**Lo que se decidió el 23-dic (para no repetir la conversación)**
+- OC desde la OT: **solo queda asociada a la OT** (sin proveedor, contacto, insumos ni comentario). El cliente la veía llenarse porque sus OT son de empresas registradas; las de prueba del dueño son personas.
+- PDF de la cotización: **izquierda «Ejecutivo»** (con dirección de HLS y Glosa solo si se escribió), **derecha un solo recuadro «Cliente»** (empresa: Cliente|RUT, Contacto solo, Fono contacto|Email cliente, Cargo|Email contacto, Dirección|Ciudad - Comuna, **sin el teléfono de la empresa**; persona: sin contacto), y abajo **«Datos de Equipo»** con el N° de OT grande si hay OT. El equipo sale de la OT al imprimir (no se copia).
+- **Folios:** OT 2800, cotización 3800, informe 1800, OC 4800; lo ya ingresado en el cliente se renumeró con `renumerar-folios.sql`.
+- **Enter** en un campo no guarda el formulario (todos, menos Login y la nota de la agenda); **la ñ del técnico** se lee bien del token.
+
 ## 1. El equipo del cliente
 - **Servidor:** un solo equipo con **Windows 11 Home**, 3 usuarios, red local. Instalado el 22-dic-2026 con el paquete `hls cliente` (en el PC del dueño: `C:\Users\Rodrigo\Desktop\hls cliente`; **no está en git**).
 - **El programa corre desde `C:\HLS`** (no desde el escritorio del cliente, aunque ahí también haya una copia del paquete: ahí NO se sirve nada). Esto costó una vuelta el 23-dic: se copió la pantalla nueva al escritorio y el servidor seguía entregando la vieja.
