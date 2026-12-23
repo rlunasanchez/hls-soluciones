@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Lock, Save, ArrowLeft, X } from "lucide-react";
 import useAvisos from "../../hooks/useAvisos";
 import "../../styles/usuarios.css";
+import { evitarEnvioConEnter } from "../../utils/teclado";
 
 function CambioPasswordForm({ onSave, onCancel }) {
   const avisos = useAvisos();
@@ -32,7 +33,7 @@ function CambioPasswordForm({ onSave, onCancel }) {
             <h2><Lock size={20} /> Cambiar Mi Contraseña</h2>
             <button type="button" className="uf-head-close" onClick={onCancel}><X size={18} /></button>
           </div>
-          <form onSubmit={handleSubmit} className="uf-form">
+          <form onSubmit={handleSubmit} onKeyDown={evitarEnvioConEnter} className="uf-form">
             <div className="uf-s">
               <div className="uf-st">Cambio de Contraseña</div>
               <div className="uf-r2">
