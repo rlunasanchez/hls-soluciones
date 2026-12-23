@@ -12,6 +12,7 @@ import { PDF_COLOR } from "./pdfColores";
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}${ESTILOS_DOS_COLUMNAS}
 /* El encabezado lleva a la derecha el recuadro con «COTIZACIÓN», su folio y los datos de HLS (el mismo de la Orden de Compra, v2.279); las fechas de emisión y de validez van junto a la Condición, al pie del detalle (v2.291). */
 
+
 /* Más aire entre las tarjetas de la cotización (la separación común de 2,8 mm se veía pegada). */
 .sec { margin-top: 4.5mm; }
 

@@ -7,7 +7,9 @@ import { fecha, campo, h2, unir } from "./pdfHelpers";
 import { ESTILOS_ITEMS, ESTILOS_CAJA_TITULO, ESTILOS_DOS_COLUMNAS, documentoHtml, cabeceraEmpresa, cajaTitulo, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
 import { PDF_COLOR } from "./pdfColores";
 
-const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}${ESTILOS_DOS_COLUMNAS}/* «Otros datos» sin la línea bajo cada valor. */
+const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}${ESTILOS_DOS_COLUMNAS}/* Más aire entre las tarjetas de la orden de compra (la separación común de 2,8 mm se veía pegada). */
+.sec { margin-top: 4.5mm; }
+/* «Otros datos» sin la línea bajo cada valor. */
 .sin-linea .f .v { border-bottom: 0; padding-bottom: 0; }
 /* «Favor facturar a» dentro de un recuadro cerrado, con el mismo borde y esquinas de las demás tarjetas. */
 .facturar { flex: 0 0 auto; box-shadow: 0 0 0 .4pt ${PDF_COLOR.pizarra}; border-radius: 7pt; padding: 2.2mm 4mm; break-inside: avoid; }
