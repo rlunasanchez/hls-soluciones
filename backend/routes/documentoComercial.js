@@ -19,12 +19,15 @@ const INTENTOS_FOLIO = 5;
 export const ITEM_BASE = [["sku", texto], ["detalle", texto], ["descripcion", texto], ["cantidad", tal], ["neto", tal], ["descuento", tal], ["total", tal]];
 
 // Un documento SIN ítems ni montos (el informe técnico) no define `tablaItems`: no se leen, guardan ni calculan.
-// cfg = { ivaPorcentaje(body) (opcional: IVA según los datos; la OC exenta usa 0), tabla, tablaItems, fkItems, folioInicial, clave (nombre de la lista en la respuesta; por defecto la tabla), columnasLista, columnasItems, campos, filtros, textos: { creada, noEncontrada, actualizada, eliminada } }
+// cfg = { uneOrden (opcional: GET /:id trae también el equipo de la OT asociada, ot_equipo/marca/modelo/serie, solo lectura), ivaPorcentaje(body) (opcional: IVA según los datos; la OC exenta usa 0), tabla, tablaItems, fkItems, folioInicial, clave (nombre de la lista en la respuesta; por defecto la tabla), columnasLista, columnasItems, campos, filtros, textos: { creada, noEncontrada, actualizada, eliminada } }
 export function crearRutasDocumento(cfg) {
   const router = express.Router();
-  const { ivaPorcentaje, tabla, tablaItems, fkItems, folioInicial, clave = tabla, columnasLista, columnasItems = ITEM_BASE, campos, filtros, textos } = cfg;
+  const { ivaPorcentaje, tabla, tablaItems, fkItems, folioInicial, uneOrden = false, clave = tabla, columnasLista, columnasItems = ITEM_BASE, campos, filtros, textos } = cfg;
   const nombresItems = columnasItems.map(([columna]) => columna);
   const conItems = !!tablaItems;
+  // Solo lectura: el equipo de la OT asociada (no se copia al documento, así siempre sale actualizado). Sin OT, los campos vienen null.
+  const columnasDetalle = uneOrden ? "t.*, o.equipo AS ot_equipo, o.marca AS ot_marca, o.modelo AS ot_modelo, o.serie AS ot_serie" : "t.*";
+  const unionOrden = uneOrden ? "LEFT JOIN ordenes_trabajo o ON o.id = t.orden_id" : "";
   const enCola = crearCola(); // los folios se asignan de a uno (ver crearDocumento)
 
   async function calcularSiguienteFolio(db) {
@@ -86,7 +89,7 @@ export function crearRutasDocumento(cfg) {
 
   router.get("/:id", authMiddleware, async (req, res) => {
     try {
-      const [rows] = await pool.query(`SELECT * FROM ${tabla} WHERE id = ?`, [req.params.id]);
+      const [rows] = await pool.query(`SELECT ${columnasDetalle} FROM ${tabla} t ${unionOrden} WHERE t.id = ?`, [req.params.id]);
       if (rows.length === 0) return res.status(404).json({ msg: textos.noEncontrada });
       if (!conItems) return res.json(rows[0]);
       const [items] = await pool.query(

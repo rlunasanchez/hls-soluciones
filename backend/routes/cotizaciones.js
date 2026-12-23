@@ -9,6 +9,7 @@ export default crearRutasDocumento({
   tablaItems: "cotizacion_items",
   fkItems: "cotizacion_id",
   folioInicial: 3800,
+  uneOrden: true,
   campos: CAMPOS,
   filtros: filtrosCotizaciones,
   columnasLista: `id, folio, fecha_emision, fecha_valido_hasta, condicion, glosa,
