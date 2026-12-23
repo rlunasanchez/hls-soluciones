@@ -49,6 +49,12 @@ export const filaTexto = (etiqueta, texto) => (
   texto ? `<div class="grid" style="margin-top:2mm"><div class="f" style="grid-column: 1 / -1"><span class="l">${esc(etiqueta)}</span><span class="v">${esc(texto)}</span></div></div>` : ""
 );
 
+/* Dos columnas del encabezado de la Orden de Compra y la Cotización (ejecutivo de HLS a la izquierda, proveedor o cliente a la derecha). La división va 2 cm más a la izquierda que el centro: la derecha gana ese ancho. */
+export const ESTILOS_DOS_COLUMNAS = `
+.dos { display: grid; grid-template-columns: calc(50% - 22mm) 1fr; column-gap: 4mm; }
+.grid-1 { grid-template-columns: 1fr; }
+`;
+
 // Recuadro de la derecha del encabezado (Orden de Compra e Informe Técnico): título del documento, su folio y el RUT y la razón social de
 // HLS. Va como `derecha` de cabeceraEmpresa; ESTILOS_CAJA_TITULO le da la tercera columna al encabezado y el estilo al recuadro.
 export const ESTILOS_CAJA_TITULO = `
