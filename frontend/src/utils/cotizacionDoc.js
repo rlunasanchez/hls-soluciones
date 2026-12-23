@@ -39,7 +39,7 @@ function seccionCliente(cot) {
       ${campo("Email Cliente", cot.email)}
       ${campo("Cargo Contacto", cot.cargo_contacto)}
       ${campo("Email Contacto", cot.email_contacto)}
-      <div style="grid-column: 1 / -1">${campo("Dirección", direccionCompleta)}</div>`;
+      <div style="grid-column: 1 / -1">${campo("Dirección, Ciudad y Comuna", direccionCompleta)}</div>`;
   return `
   <section class="sec">
     ${h2("Cliente")}
