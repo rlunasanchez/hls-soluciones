@@ -22,39 +22,27 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}${ESTIL
 
 const DOS_CAMPOS = "grid-template-columns: 1fr 1fr; column-gap: 4mm";
 
-// Secciones de cliente y contacto como en la OT: una empresa lleva su contacto y la dirección en la sección
-// Contacto; una persona no tiene contacto y su dirección va en Datos de Cliente.
-function seccionesCliente(cot) {
+// Una sola tarjeta con los datos del cliente y de su contacto (columna derecha del encabezado). Una empresa lleva su contacto; una persona
+// no tiene contacto y solo lleva su dirección. La dirección es la elegida en el mantenedor de Direcciones (como en la OT); la dirección propia
+// de la ficha del cliente no se guarda ni se toma.
+function seccionCliente(cot) {
   const esPersona = cot.cliente_tipo === "PERSONA";
-  // La dirección es la elegida en el mantenedor de Direcciones (como en la OT); la dirección propia de la
-  // ficha del cliente no se guarda ni se toma.
-  const { direccion, ciudad, comuna } = cot;
-  const camposDireccion = `
-      ${campo("Dirección", direccion)}
-      ${campo("Ciudad - Comuna", unir([ciudad, comuna], " - "))}`;
-
-  const hayContacto = [cot.contacto, cot.cargo_contacto, cot.email_contacto, cot.fono_contacto, direccion].some((v) => String(v || "").trim());
-  const seccionContacto = (esPersona || !hayContacto) ? "" : `
+  return `
   <section class="sec">
-    ${h2("Contacto")}
+    ${h2("Cliente")}
     <div class="grid" style="${DOS_CAMPOS}">
+      ${campo("Cliente", cot.cliente)}
+      ${campo("RUT", cot.rut, true)}
+      ${campo("Teléfono", cot.fono_principal, true)}
+      ${campo("Email Cliente", cot.email)}${esPersona ? "" : `
       ${campo("Contacto", cot.contacto)}
       ${campo("Cargo Contacto", cot.cargo_contacto)}
       ${campo("Email Contacto", cot.email_contacto)}
-      ${campo("Fono Contacto", cot.fono_contacto, true)}${camposDireccion}
+      ${campo("Fono Contacto", cot.fono_contacto, true)}`}
+      ${campo("Dirección", cot.direccion)}
+      ${campo("Ciudad - Comuna", unir([cot.ciudad, cot.comuna], " - "))}
     </div>
   </section>`;
-
-  return `
-  <section class="sec">
-    ${h2("Datos de Cliente")}
-    <div class="grid" style="${DOS_CAMPOS}">
-      ${campo("Cliente", cot.cliente)}
-      ${campo("RUT", cot.rut, true)}${esPersona ? camposDireccion : ""}
-      ${campo("Teléfono", cot.fono_principal, true)}
-      ${campo("Email Cliente", cot.email)}
-    </div>
-  </section>${seccionContacto}`;
 }
 
 // Equipo de la OT asociada, solo lectura (sección a todo el ancho, bajo las dos columnas): GET /api/cotizaciones/:id lo trae de la OT (ot_equipo, ot_marca, ot_modelo, ot_serie) y no se copia
@@ -66,7 +54,7 @@ function seccionEquipoOT(cot) {
   const numero = String(cot.orden_numero || "").split("-").pop();
   return `
   <section class="sec">
-    ${h2("Datos de Equipo", numero ? `OT N° <b>${esc(numero)}</b>` : "")}
+    ${h2("Datos de Equipo", numero ? `OT N° <b style="font-size: 12pt">${esc(numero)}</b>` : "")}
     <div class="grid grid-3">
       ${campo("Equipo", cot.ot_equipo)}
       ${campo("Marca / Modelo", marcaModelo)}
@@ -76,7 +64,7 @@ function seccionEquipoOT(cot) {
 }
 
 // Encabezado en dos columnas, como la Orden de Compra: a la izquierda el ejecutivo y la empresa (HLS, con la glosa) y a la derecha, uno bajo
-// otro, los datos del cliente y el contacto; después, a todo el ancho, el equipo de la OT (solo si la cotización está asociada a una).
+// otro, los datos del cliente y el contacto (en una sola tarjeta); después, a todo el ancho, el equipo de la OT (solo si la cotización está asociada a una).
 function columnasEjecutivoCliente(cot) {
   return `
   <div class="dos">
@@ -88,10 +76,8 @@ function columnasEjecutivoCliente(cot) {
         ${campo("Fono Ejecutivo", cot.ejecutivo_fono, true)}
         ${campo("Email Ejecutivo", cot.ejecutivo_email)}
       </div>
-      ${filaTexto("Glosa", cot.glosa)}
-    </section>
-    <div>${seccionesCliente(cot)}
-    </div>
+      ${String(cot.glosa || "").trim() ? filaTexto("Glosa", cot.glosa) : ""}
+    </section>${seccionCliente(cot)}
   </div>${seccionEquipoOT(cot)}`;
 }
 
