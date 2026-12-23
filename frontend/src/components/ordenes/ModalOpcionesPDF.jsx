@@ -4,8 +4,7 @@ import { derivarListas, generarHtmlOrdenTrabajo, tituloDocumento } from "../../u
 import { imprimirHtml } from "../../utils/imprimir";
 
 // Modal de opciones antes de generar el PDF de la Orden de Trabajo: deja
-// elegir qué insumos y qué secciones (contacto, falla, informe técnico,
-// observaciones, firma) entran en el documento. La OT tiene un solo contacto,
+// elegir qué insumos y qué secciones (contacto, falla, firma) entran en el documento; el informe técnico y las observaciones salen siempre. La OT tiene un solo contacto,
 // que se cambia desde la propia OT. Por defecto reproduce el informe en papel
 // (todo lo que tenga datos).
 function ModalOpcionesPDF({ orden, onClose }) {
@@ -17,8 +16,6 @@ function ModalOpcionesPDF({ orden, onClose }) {
     insumos: insumos.map(() => true),
     contacto: tieneContacto,
     averia: !!String(orden.averia || "").trim(),
-    actividad: !!String(orden.actividad || "").trim(),
-    observaciones: !!String(orden.observaciones || "").trim(),
     firma: true
   }));
 
@@ -92,16 +89,6 @@ function ModalOpcionesPDF({ orden, onClose }) {
                 <input type="checkbox" className="of-check of-check--pdf" disabled={!orden.averia}
                   checked={opciones.averia} onChange={() => setOpciones((o) => ({ ...o, averia: !o.averia }))} />
                 Falla / Incidencia{!orden.averia && <span className="mop-sub"> (sin datos)</span>}
-              </label>
-              <label className={`mop-item${orden.actividad ? "" : " mop-off"}`}>
-                <input type="checkbox" className="of-check of-check--pdf" disabled={!orden.actividad}
-                  checked={opciones.actividad} onChange={() => setOpciones((o) => ({ ...o, actividad: !o.actividad }))} />
-                Informe Técnico{!orden.actividad && <span className="mop-sub"> (sin datos)</span>}
-              </label>
-              <label className={`mop-item${orden.observaciones ? "" : " mop-off"}`}>
-                <input type="checkbox" className="of-check of-check--pdf" disabled={!orden.observaciones}
-                  checked={opciones.observaciones} onChange={() => setOpciones((o) => ({ ...o, observaciones: !o.observaciones }))} />
-                Observaciones{!orden.observaciones && <span className="mop-sub"> (sin datos)</span>}
               </label>
               <label className="mop-item">
                 <input type="checkbox" className="of-check of-check--pdf"

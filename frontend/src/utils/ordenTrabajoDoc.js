@@ -49,7 +49,7 @@ function seccionTexto(titulo, valor) {
 function seccionObservaciones(orden) {
   const fc = fecha(orden.fecha_compra);
   const extra = fc ? `F/COMPRA <b>${esc(fc)}</b>` : "";
-  return `<section class="sec">${h2("Observaciones", extra)}<div class="txt">${esc(orden.observaciones)}</div></section>`;
+  return `<section class="sec">${h2("Observaciones", extra)}<div class="txt" style="min-height: 14mm">${esc(orden.observaciones)}</div></section>`;
 }
 
 function piePagina(orden) {
@@ -97,8 +97,7 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
 
 // ── Generación ────────────────────────────────────────────────────────────
 // orden: fila cruda de la OT (snake_case, tal como llega del listado GET /api/ordenes).
-// opciones: booleanos por sección (contacto, averia, actividad, observaciones,
-// firma) + array de booleanos alineado 1:1 con derivarListas(orden).insumos.
+// opciones: booleanos por sección (contacto, averia, firma; el informe técnico y las observaciones salen siempre) + array de booleanos alineado 1:1 con derivarListas(orden).insumos.
 // La OT tiene un solo contacto; opciones.contacto === false lo omite del PDF.
 export function generarHtmlOrdenTrabajo(orden, opciones) {
   const { insumos, direccionesExtra } = derivarListas(orden);
@@ -157,8 +156,9 @@ export function generarHtmlOrdenTrabajo(orden, opciones) {
     </section>`;
 
   const seccionAveria = opciones.averia && orden.averia ? seccionTexto("Falla — Incidencia", orden.averia) : "";
-  const seccionActividad = opciones.actividad && orden.actividad ? seccionTexto("Informe Técnico", orden.actividad) : "";
-  const seccionObs = opciones.observaciones && orden.observaciones ? seccionObservaciones(orden) : "";
+  // «Informe Técnico» y «Observaciones» salen SIEMPRE (con su recuadro vacío si no tienen texto): la OT impresa se ve completa
+  const seccionActividad = seccionTexto("Informe Técnico", orden.actividad);
+  const seccionObs = seccionObservaciones(orden);
   const pie = opciones.firma ? piePagina(orden) : "";
 
   return `<!DOCTYPE html>

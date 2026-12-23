@@ -71,6 +71,24 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Qué había:** unos 200 colores `#hex` escritos a mano en los estilos (`tablas.css` 43, `Clientes.css` 26…) y en los componentes (`#B45309`, `#DC2626`, `#0D9488`…), la lista de módulos con sus colores copiada en `Home.jsx` y en `menuModulos.js`, y ~57 colores repetidos dentro de los PDF. **Cómo quedó:** (1) **la paleta completa vive en `:root` de `styles/base.css`** (las variables que ya existían más 46 nuevas con el valor exacto: `--white`, `--teal`, `--danger-strong`, `--warning-dark`, `--surface-soft`, `--slate-700`…; el degradado ahora usa `--primary` y `--accent`) y los 196 colores de los estilos y de los componentes pasaron a `var(--…)`; (2) **`utils/menuModulos.js` es la única lista de módulos**: suma `fondo` (color suave del círculo) y `desc` y la pantalla de inicio arma sus tarjetas desde ahí (se borró la lista copiada de `Home.jsx`); (3) **`utils/pdfColores.js` (`PDF_COLOR`)** centraliza los 29 colores de los 4 PDF (cada PDF es un HTML aparte que no hereda las variables CSS). **Único color que se queda escrito:** el blanco del `<canvas>` de las miniaturas de los adjuntos (`utils/adjuntos.js`): un canvas no entiende `var()`. **Para un color nuevo:** agregarlo a `:root` y usar `var(--nombre)`; nunca escribir `#…` en un componente. **Probado:** 34 capturas de pantalla (login, inicio y las 9 listas en escritorio y celular, 8 formularios nuevos, la OT con documentos asociados, un menú «Acciones», una confirmación y un aviso) **idénticas byte a byte** antes y después, y el HTML de los 4 PDF (6 casos, con la OT de garantía y la mínima) **igual** antes y después. **Cómo volver:** `git revert` del commit de la v2.284.
 
+### v2.315: el PDF de la cotización muestra el equipo y la OT asociada, traídos de la OT — solo local (backend y frontend, sin SQL de Neon)
+
+**Qué se hizo:** si la cotización está asociada a una OT (`orden_id`), su PDF lleva un bloque **«Datos de Equipo»** (Equipo, Marca / Modelo, Serie) con **«OT N° …»** a la derecha, entre el Contacto y el Ejecutivo. Los datos **no se copian a la cotización** (no hay columnas nuevas ni ventana nueva en el formulario): `GET /api/cotizaciones/:id` los lee de la OT con un `LEFT JOIN` y los entrega como `ot_equipo`, `ot_marca`, `ot_modelo` y `ot_serie` (solo lectura), así siempre salen actualizados. Sin OT asociada, o si la OT se borró, el bloque no sale y el PDF queda idéntico al de antes (se comprobó comparando el HTML). **No va en la Glosa** (texto libre del ejecutivo, mezclarle datos automáticos los dejaría viejos o duplicados).
+
+**Código:** opción `uneOrden` en `crearRutasDocumento` (`routes/documentoComercial.js`, distinto en `main` y `deploy/cloud`), activada solo en `routes/cotizaciones.js`; `seccionEquipoOT()` en `utils/cotizacionDoc.js` (reutiliza `h2`, `campo` y la grilla de la OT). La OC y el Informe no cambian (la OC podría usarlo con `uneOrden: true`).
+
+**Para el cliente:** copiar `backend\routes\documentoComercial.js` y `cotizaciones.js` a `C:\HLS\backend\routes\` y reiniciar con `schtasks` (sin reiniciar el PC), y la `dist` nueva a `C:\HLS\frontend\dist`.
+
+**Cómo volver a antes:** `git revert` del commit de la v2.315.
+
+### v2.314: la OT impresa muestra siempre los recuadros «Informe Técnico» y «Observaciones» — solo local (solo frontend, sin SQL de Neon)
+
+**Qué se hizo:** en el PDF de la Orden de Trabajo, «Informe Técnico» y «Observaciones» salen **siempre**, con el recuadro vacío (con espacio para escribir a mano) si no tienen texto, para que la OT impresa se vea completa. «Falla / Incidencia» sigue saliendo solo si tiene datos (el dueño pidió solo esos dos). En el modal de opciones del PDF se quitaron las casillas «Informe Técnico» y «Observaciones» (ya no hay nada que elegir); quedan Insumos, Contacto, Falla/Incidencia y Firma. Archivos: `utils/ordenTrabajoDoc.js` y `components/ordenes/ModalOpcionesPDF.jsx`. Probado generando el PDF con y sin datos (imágenes revisadas) y build sin errores.
+
+**Para el cliente:** reemplazar `C:\HLS\frontend\dist` y Ctrl+F5.
+
+**Cómo volver a antes:** `git revert` del commit de la v2.314.
+
 ### v2.313: nota `docs/CLIENTE_INSTALACION_ESTADO.md` (dónde corre el programa del cliente y cómo se actualiza) — PUBLICADA EL 23-DIC-2026 en `main` y `deploy/cloud` (solo documentación)
 
 **Qué es:** el estado de la instalación en el cliente: el programa corre desde `C:\HLS` (no desde el escritorio), cómo comprobar qué carpeta y qué pantalla entrega, el procedimiento de actualización por copia de archivos (respaldo, copiar, reiniciar solo el programa con `schtasks`, scripts `.sql`), lo hecho el 23-dic-2026 con su estado allá y los pendientes (incluida la caída al usar el Escritorio remoto de Chrome, aún sin diagnosticar). Sin claves.

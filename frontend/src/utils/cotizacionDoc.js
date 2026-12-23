@@ -55,6 +55,24 @@ function seccionesCliente(cot) {
   </section>${seccionContacto}`;
 }
 
+// Equipo de la OT asociada, solo lectura: GET /api/cotizaciones/:id lo trae de la OT (ot_equipo, ot_marca, ot_modelo, ot_serie) y no se copia
+// a la cotización, así siempre sale actualizado. Sin OT asociada o sin datos, no sale (el PDF queda como siempre).
+function seccionEquipoOT(cot) {
+  if (!cot.orden_id) return "";
+  const marcaModelo = unir([cot.ot_marca, cot.ot_modelo], " ");
+  if (![cot.ot_equipo, marcaModelo, cot.ot_serie].some((v) => String(v || "").trim())) return "";
+  const numero = String(cot.orden_numero || "").split("-").pop();
+  return `
+  <section class="sec">
+    ${h2("Datos de Equipo", numero ? `OT N° <b>${esc(numero)}</b>` : "")}
+    <div class="grid grid-3">
+      ${campo("Equipo", cot.ot_equipo)}
+      ${campo("Marca / Modelo", marcaModelo)}
+      ${campo("Serie", cot.ot_serie, true)}
+    </div>
+  </section>`;
+}
+
 // cot: la cotización completa del servidor (GET /api/cotizaciones/:id): sus columnas, los montos guardados
 // (neto, iva, total) y `items`, la lista de filas de cotizacion_items.
 export function generarHtmlCotizacion(cot) {
@@ -62,7 +80,7 @@ export function generarHtmlCotizacion(cot) {
 
   const cuerpo = `${cabeceraEmpresa(cajaTitulo("COTIZACIÓN", cot.folio))}
 
-  ${seccionesCliente(cot)}
+  ${seccionesCliente(cot)}${seccionEquipoOT(cot)}
 
   <section class="sec">
     ${h2("Ejecutivo")}
