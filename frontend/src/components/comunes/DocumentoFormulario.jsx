@@ -2,6 +2,7 @@ import { X, Save, FileDown } from "lucide-react";
 import OrdenFormCliente from "../ordenes/OrdenFormCliente";
 import DocItems from "./DocItems";
 import { capitalizarNombre } from "../../utils/helpers";
+import { evitarEnvioConEnter } from "../../utils/teclado";
 
 // Formulario de un documento comercial (Cotización u Orden de Compra; nuevo, ver o editar). El cliente (o proveedor), el contacto y
 // la dirección son los mismos componentes de la OT; `form` es lo que devuelve useDocumentoFormulario.
@@ -23,7 +24,7 @@ function DocumentoFormulario({ form, onPDF, nombre, articulo = "Nueva", badge = 
   return (
     <div style={{ maxWidth: "1400px", margin: "0 auto", padding: "12px" }}>
       <div className="of-wrap">
-        <form onSubmit={guardarDocumento} className="of-form" noValidate>
+        <form onSubmit={guardarDocumento} onKeyDown={evitarEnvioConEnter} className="of-form" noValidate>
           <div className="of-head">
             <h2>
               {soloLectura ? `Ver ${nombre}` : editingId ? `Editar ${nombre}` : `${articulo} ${nombre}`}

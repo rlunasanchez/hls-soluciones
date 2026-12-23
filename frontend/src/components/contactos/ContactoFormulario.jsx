@@ -4,6 +4,7 @@ import { toUpper, upperInput, validarEmail } from "../../utils/helpers";
 import useGuardar from "../../hooks/useGuardar";
 import AccionesFicha from "../comunes/AccionesFicha";
 import useAvisos from "../../hooks/useAvisos";
+import { evitarEnvioConEnter } from "../../utils/teclado";
 
 function ContactoFormulario({ contactoEditando, onCancel, onSave, readOnly = false }) {
   const avisos = useAvisos();
@@ -46,7 +47,7 @@ function ContactoFormulario({ contactoEditando, onCancel, onSave, readOnly = fal
           <h2><Contact size={22} />{readOnly ? "Ver Contacto" : contactoEditando ? "Editar Contacto" : "Nuevo Contacto"}</h2>
           <button type="button" className="ef-head-close" onClick={onCancel}><X size={20} /></button>
         </div>
-        <form onSubmit={handleSubmit} className="ef-form">
+        <form onSubmit={handleSubmit} onKeyDown={evitarEnvioConEnter} className="ef-form">
           <div className="ef-s primary">
             <div className="ef-st primary">Datos del Contacto</div>
             <div className="ef-r2" style={{ marginTop: '8px' }}>

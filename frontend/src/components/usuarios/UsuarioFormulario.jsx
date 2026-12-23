@@ -4,6 +4,7 @@ import { validarEmail } from "../../utils/helpers";
 import { ROLES, ROLES_OPCIONES } from "../../utils/roles";
 import useAvisos from "../../hooks/useAvisos";
 import "../../styles/usuarios.css";
+import { evitarEnvioConEnter } from "../../utils/teclado";
 
 function UsuarioFormulario({ usuarioEditando, onSave, onCancel }) {
   const avisos = useAvisos();
@@ -33,7 +34,7 @@ function UsuarioFormulario({ usuarioEditando, onSave, onCancel }) {
             <h2><Plus size={20} /> {usuarioEditando ? "Editar Usuario" : "Crear Usuario"}</h2>
             <button type="button" className="uf-head-close" onClick={onCancel}><X size={18} /></button>
           </div>
-          <form onSubmit={handleSubmit} className="uf-form" noValidate>
+          <form onSubmit={handleSubmit} onKeyDown={evitarEnvioConEnter} className="uf-form" noValidate>
             <div className="uf-s">
               <div className="uf-st">Datos del Usuario</div>
               <div className="uf-f">

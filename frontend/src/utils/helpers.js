@@ -89,11 +89,18 @@ export const mensajeErrorRut = (val) => {
   return limpio.length >= 5 ? "Falta el guion y dígito verificador" : "";
 };
 
+// El cuerpo del token va en base64url y UTF-8: atob() solo entrega bytes (Latin-1) y rompía la ñ y las tildes del nombre («ZUÑIGA» salía «ZUIGA»).
+const decodificarCuerpoToken = (token) => {
+  const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+};
+
 export const parseToken = () => {
   const token = localStorage.getItem("token");
   if (!token) return { usuario: "Usuario", nombre: "", email: "", rol: ROLES.TECNICO };
   try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
+    const payload = decodificarCuerpoToken(token);
     return { usuario: payload.usuario, nombre: payload.nombre || "", email: payload.email || "", rol: payload.rol || ROLES.TECNICO };
   } catch {
     return { usuario: "Usuario", nombre: "", email: "", rol: ROLES.TECNICO };

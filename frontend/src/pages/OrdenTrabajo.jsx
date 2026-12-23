@@ -24,6 +24,7 @@ import useAdjuntosOrden from "../hooks/useAdjuntosOrden";
 import useOrdenesListado from "../hooks/useOrdenesListado";
 import useOrdenFormulario from "../hooks/useOrdenFormulario";
 import useAvisos from "../hooks/useAvisos";
+import { evitarEnvioConEnter } from "../utils/teclado";
 
 
 function OrdenTrabajo() {
@@ -146,7 +147,7 @@ function OrdenTrabajo() {
                 tecnico={ordenIdActual ? nuevaOrden.tecnicoAsignado : tecnicoDeSesion()}
                 cantidadCotizaciones={asociados.cotizaciones.length} cantidadOrdenesCompra={asociados.ordenesCompra.length} cantidadInformes={asociados.informes.length} onCerrar={cerrarFormulario}
               />
-            <form onSubmit={guardarOrden} className="of-form" noValidate>
+            <form onSubmit={guardarOrden} onKeyDown={evitarEnvioConEnter} className="of-form" noValidate>
               <div className="of-col-full">
                 <OrdenFormDatos
                   nuevaOrden={nuevaOrden}

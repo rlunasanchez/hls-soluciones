@@ -71,6 +71,26 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Qué había:** unos 200 colores `#hex` escritos a mano en los estilos (`tablas.css` 43, `Clientes.css` 26…) y en los componentes (`#B45309`, `#DC2626`, `#0D9488`…), la lista de módulos con sus colores copiada en `Home.jsx` y en `menuModulos.js`, y ~57 colores repetidos dentro de los PDF. **Cómo quedó:** (1) **la paleta completa vive en `:root` de `styles/base.css`** (las variables que ya existían más 46 nuevas con el valor exacto: `--white`, `--teal`, `--danger-strong`, `--warning-dark`, `--surface-soft`, `--slate-700`…; el degradado ahora usa `--primary` y `--accent`) y los 196 colores de los estilos y de los componentes pasaron a `var(--…)`; (2) **`utils/menuModulos.js` es la única lista de módulos**: suma `fondo` (color suave del círculo) y `desc` y la pantalla de inicio arma sus tarjetas desde ahí (se borró la lista copiada de `Home.jsx`); (3) **`utils/pdfColores.js` (`PDF_COLOR`)** centraliza los 29 colores de los 4 PDF (cada PDF es un HTML aparte que no hereda las variables CSS). **Único color que se queda escrito:** el blanco del `<canvas>` de las miniaturas de los adjuntos (`utils/adjuntos.js`): un canvas no entiende `var()`. **Para un color nuevo:** agregarlo a `:root` y usar `var(--nombre)`; nunca escribir `#…` en un componente. **Probado:** 34 capturas de pantalla (login, inicio y las 9 listas en escritorio y celular, 8 formularios nuevos, la OT con documentos asociados, un menú «Acciones», una confirmación y un aviso) **idénticas byte a byte** antes y después, y el HTML de los 4 PDF (6 casos, con la OT de garantía y la mínima) **igual** antes y después. **Cómo volver:** `git revert` del commit de la v2.284.
 
+### v2.312: el nombre del técnico conserva la ñ y las tildes (lectura del token en UTF-8) — PUBLICADA EL 23-DIC-2026 en `main` y `deploy/cloud` (solo frontend, sin SQL de Neon)
+
+**Qué pasaba:** el cliente vio «ROBERTO ZUIGA» en vez de «ROBERTO ZUÑIGA» en el técnico de la OT y en el nombre de quien hace el informe, la cotización o la OC. `parseToken()` (`utils/helpers.js`) leía el cuerpo del token con `atob()`, que solo entrega bytes (Latin-1): «Zuñiga» salía «ZuÃ±iga» y el filtro `[^A-ZÁÉÍÓÚÑ\s]` de `tecnicoDeSesion()` borraba los caracteres raros. Los campos del formulario nunca tuvieron el problema (aceptan la ñ).
+
+**Qué se hizo:** `decodificarCuerpoToken()` decodifica base64url + UTF-8 (`TextDecoder`). Probado en Chrome: la OT nueva muestra «Técnico: Roberto Zuñiga». Las OT ya guardadas no se tocan; en el cliente las consultas mostraron que ya tenían la Ñ. Para el caso de que alguna quede sin Ñ existe `corregir-nombre-tecnico.sql` (solo en el paquete `hls cliente`, no en el repo): cambia «ROBERTO ZU?IGA» a «ROBERTO ZUÑIGA» comparando byte a byte, con la Ñ escrita como `0xC391`, y se probó en una base temporal.
+
+**Para el cliente:** reemplazar `C:\HLS\frontend\dist`; el técnico cierra sesión y vuelve a entrar (el nombre se lee al iniciar sesión). No hace falta reiniciar.
+
+**Cómo volver a antes:** `git revert` del commit de la v2.312.
+
+### v2.311: Enter dentro de un campo ya no guarda el formulario — PUBLICADA EL 23-DIC-2026 en `main` y `deploy/cloud` (solo frontend, sin SQL de Neon)
+
+**Qué pasaba:** el cliente daba Enter en el buscador de equipo («Buscar por Modelo») y la OT se guardaba sin que hubiera búsqueda. Todos los formularios son un `<form onSubmit>`: Enter en cualquier campo de texto lo envía.
+
+**Qué se hizo:** `utils/teclado.js` (`evitarEnvioConEnter`, como `onKeyDown` del `<form>`; solo frena los campos de ESE formulario, así que un modal con su propio form sigue funcionando). Aplicado en OT, Cotización/Orden de Compra/Informe (`DocumentoFormulario`), Clientes, Contactos, Direcciones, Equipos y Usuarios (nuevo y cambiar clave). **No** se aplicó en Login (Enter ingresa) ni en la nota rápida de la agenda. **Todo formulario nuevo grande debe llevarlo.** Probado en Chrome sobre cada pantalla (0 envíos por Enter en 9 formularios; control: Login sí envía); sin el arreglo el Enter enviaba el formulario.
+
+**Para el cliente:** el programa corre desde `C:\HLS` (no el escritorio): reemplazar `C:\HLS\frontend\dist` (la pantalla del paquete se compila con la dirección del propio servidor, `window.location.origin`) y Ctrl+F5; no hace falta reiniciar. Se comprueba con `view-source:http://localhost:5001/` (nombre del archivo `index-….js`).
+
+**Cómo volver a antes:** `git revert` del commit de la v2.311.
+
 ### v2.310: numeración inicial: OT 2800, cotización 3800, informe técnico 1800 y orden de compra 4800 — PUBLICADA EL 23-DIC-2026 en `main` y `deploy/cloud` (backend: `folioInicial` de tres rutas; sin SQL de Neon)
 
 **Qué se hizo:** el primer folio de cada documento (y el piso del siguiente: `MAX(folio)+1`, nunca menor que el inicial, `documentoComercial.js`) pasó de 2800 a **3800** en cotizaciones, de 1 a **1800** en informes técnicos y de 1073 a **4800** en órdenes de compra. La OT ya partía en **2800** (`OT-AAAA-02800`, `routes/ordenes.js`) y no se cambió. Aplica a `main`, `deploy/cloud` y al paquete del cliente (`hls cliente\backend\routes`; allá hay que reemplazar los 3 archivos y reiniciar el servidor).

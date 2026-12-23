@@ -8,6 +8,7 @@ import useVinculosFicha from "../../hooks/useVinculosFicha";
 import AccionesFicha from "../comunes/AccionesFicha";
 import { fechaCL } from "../../utils/fechas";
 import useAvisos from "../../hooks/useAvisos";
+import { evitarEnvioConEnter } from "../../utils/teclado";
 
 // Contactos y Direcciones viven en sus propios mantenedores (catálogos
 // globales). Acá solo se buscan y se vinculan al cliente (muchos a muchos);
@@ -104,7 +105,7 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
           <h2>{titulo || (readOnly ? "Ver Cliente" : clienteEditando ? "Editar Cliente" : "Nuevo Cliente")}</h2>
           <button type="button" onClick={() => { resetFormulario(); onCancel(); }}><X size={20} /></button>
         </div>
-        <form onSubmit={handleSubmit} className="cf" noValidate>
+        <form onSubmit={handleSubmit} onKeyDown={evitarEnvioConEnter} className="cf" noValidate>
           {/* Ficha de empresa: el recuadro de la empresa arriba, a todo el ancho (Contactos + Direcciones), pero con sus
               campos del tamaño de siempre (cf-sec-ancha); Contactos y Direcciones debajo, en dos columnas más anchas. */}
           <div className={unaColumna && !personaConDireccion ? "cf-grid" : "cf-grid cf-grid-3"}

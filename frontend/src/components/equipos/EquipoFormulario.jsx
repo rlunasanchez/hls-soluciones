@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Package, Save, X } from "lucide-react";
 import { toUpper, upperInput } from "../../utils/helpers";
 import useAvisos from "../../hooks/useAvisos";
+import { evitarEnvioConEnter } from "../../utils/teclado";
 
 function EquipoFormulario({ equipoEditando, onCancel, onSave, readOnly = false }) {
   const avisos = useAvisos();
@@ -52,7 +53,7 @@ function EquipoFormulario({ equipoEditando, onCancel, onSave, readOnly = false }
             <h2><Package size={22} />{readOnly ? "Ver Equipo" : equipoEditando ? "Editar Equipo" : "Nuevo Equipo"}</h2>
             <button type="button" className="ef-head-close" onClick={onCancel}><X size={20} /></button>
           </div>
-          <form onSubmit={handleSubmit} className="ef-form">
+          <form onSubmit={handleSubmit} onKeyDown={evitarEnvioConEnter} className="ef-form">
             <div className="ef-s primary">
               <div className="ef-st primary">Información del Equipo</div>
               <div className="ef-r3" style={{ marginTop: '8px' }}>
