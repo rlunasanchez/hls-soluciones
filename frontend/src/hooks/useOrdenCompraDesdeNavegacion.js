@@ -1,9 +1,8 @@
 import { useEffect } from "react";
-import { clienteDeOrden } from "../utils/clientesApi";
 import { formularioDesdeOrden } from "../utils/ordenCompraFormato";
 
 // Abre el formulario de Orden de Compra con lo que llega por navigate('/orden-compra', { state }):
-// - { orden }: orden de compra nueva desde el menú de una OT; queda asociada a ella (orden_id) y lleva el cliente de la OT como proveedor (con su contacto y dirección) y sus insumos; al cerrar vuelve a la OT.
+// - { orden }: orden de compra nueva desde el menú de una OT; queda asociada a ella (orden_id) y lleva sus insumos (el proveedor no viaja); al cerrar vuelve a la OT.
 // - { ordenCompraId, ordenCompraSoloLectura, volverOrdenId, volverOrdenSoloLectura }: una orden de compra puntual desde una OT.
 // `form` es lo que devuelve useDocumentoFormulario; `origen` lo de useOrigenOT.
 export default function useOrdenCompraDesdeNavegacion(location, form, { setOrigenOT, setOrdenOrigen }) {
@@ -21,10 +20,8 @@ export default function useOrdenCompraDesdeNavegacion(location, form, { setOrige
         return;
       }
       await form.cargarPerfil();
-      // El cliente de la OT (si es una empresa del mantenedor) queda elegido como proveedor, igual que en la cotización.
-      const { cliente: encontrado } = await clienteDeOrden(orden);
-      const cliente = orden.cliente_tipo === "PERSONA" ? null : encontrado;
-      form.abrirConDatos({ datos: formularioDesdeOrden(form.nuevoDocumento(), orden, cliente), cliente, conOrigen: true });
+      // El proveedor no viaja desde la OT (el cliente de la OT no es el proveedor): se elige con el buscador de proveedor.
+      form.abrirConDatos({ datos: formularioDesdeOrden(form.nuevoDocumento(), orden), cliente: null, conOrigen: true });
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
