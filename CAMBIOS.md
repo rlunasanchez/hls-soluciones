@@ -77,6 +77,8 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Qué se hizo:** en `utils/ordenCompraDoc.js` y `utils/cotizacionDoc.js` (cada una en su propio bloque de CSS) la separación pasa a **4,5 mm**. La OT y el Informe no cambian. Comprobado con el PDF de la OC y de la cotización de 1 página y con una cotización de 2 páginas (el salto de página y el margen superior de la segunda hoja quedan bien).
 
+**Lo que mostraron los PDF del cliente (OC 4800 y cotización 3804):** la tarjeta de abajo de la fila de dos columnas («Ejecutivo comprador | Proveedor» y «Ejecutivo | Cliente») quedaba **pegada** (casi 0 mm), y entre las demás tarjetas solo había 2,8 mm. Por eso, además de subir la separación a 4,5 mm, la fila de dos columnas ahora lleva su **propio margen inferior** (`.dos { margin-bottom: 4.5mm }` y `.dos + .sec { margin-top: 0 }` en `ESTILOS_DOS_COLUMNAS`, `utils/pdfDocumento.js`): la separación con la tarjeta siguiente ya no depende del margen de esa tarjeta ni de cómo el navegador lo trate al imprimir.
+
 **Para el cliente:** reemplazar `C:\HLSrontend\dist` y Ctrl+F5 (no hace falta reiniciar).
 
 **Cómo volver a antes:** `git revert` del commit de la v2.319.
