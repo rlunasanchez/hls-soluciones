@@ -32,10 +32,10 @@ function seccionCliente(cot) {
     ${h2("Cliente")}
     <div class="grid" style="${DOS_CAMPOS}">
       ${campo("Cliente", cot.cliente)}
-      ${campo("RUT", cot.rut, true)}
+      ${campo("RUT", cot.rut, true)}${esPersona ? "" : `
+      <div style="grid-column: 1 / -1">${campo("Contacto", cot.contacto)}</div>`}
       ${campo("Teléfono", cot.fono_principal, true)}
       ${campo("Email Cliente", cot.email)}${esPersona ? "" : `
-      ${campo("Contacto", cot.contacto)}
       ${campo("Cargo Contacto", cot.cargo_contacto)}
       ${campo("Email Contacto", cot.email_contacto)}
       ${campo("Fono Contacto", cot.fono_contacto, true)}`}
