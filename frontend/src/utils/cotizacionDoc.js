@@ -57,7 +57,7 @@ function seccionesCliente(cot) {
   </section>${seccionContacto}`;
 }
 
-// Equipo de la OT asociada, solo lectura (columna derecha del encabezado): GET /api/cotizaciones/:id lo trae de la OT (ot_equipo, ot_marca, ot_modelo, ot_serie) y no se copia
+// Equipo de la OT asociada, solo lectura (sección a todo el ancho, bajo las dos columnas): GET /api/cotizaciones/:id lo trae de la OT (ot_equipo, ot_marca, ot_modelo, ot_serie) y no se copia
 // a la cotización, así siempre sale actualizado. Sin OT asociada o sin datos, no sale (el PDF queda como siempre).
 function seccionEquipoOT(cot) {
   if (!cot.orden_id) return "";
@@ -67,16 +67,16 @@ function seccionEquipoOT(cot) {
   return `
   <section class="sec">
     ${h2("Datos de Equipo", numero ? `OT N° <b>${esc(numero)}</b>` : "")}
-    <div class="grid" style="${DOS_CAMPOS}">
+    <div class="grid grid-3">
       ${campo("Equipo", cot.ot_equipo)}
+      ${campo("Marca / Modelo", marcaModelo)}
       ${campo("Serie", cot.ot_serie, true)}
-      <div style="grid-column: 1 / -1">${campo("Marca / Modelo", marcaModelo)}</div>
     </div>
   </section>`;
 }
 
-// Encabezado en dos columnas, como la Orden de Compra: a la izquierda el ejecutivo de HLS (con la glosa) y a la derecha, uno bajo otro,
-// los datos del cliente, el contacto y el equipo de la OT, con los mismos campos de siempre.
+// Encabezado en dos columnas, como la Orden de Compra: a la izquierda el ejecutivo y la empresa (HLS, con la glosa) y a la derecha, uno bajo
+// otro, los datos del cliente y el contacto; después, a todo el ancho, el equipo de la OT (solo si la cotización está asociada a una).
 function columnasEjecutivoCliente(cot) {
   return `
   <div class="dos">
@@ -84,14 +84,15 @@ function columnasEjecutivoCliente(cot) {
       ${h2("Ejecutivo")}
       <div class="grid grid-1">
         ${campo("Ejecutivo", cot.ejecutivo)}
+        ${campo("Dirección", EMPRESA.direccion)}
         ${campo("Fono Ejecutivo", cot.ejecutivo_fono, true)}
         ${campo("Email Ejecutivo", cot.ejecutivo_email)}
       </div>
       ${filaTexto("Glosa", cot.glosa)}
     </section>
-    <div>${seccionesCliente(cot)}${seccionEquipoOT(cot)}
+    <div>${seccionesCliente(cot)}
     </div>
-  </div>`;
+  </div>${seccionEquipoOT(cot)}`;
 }
 
 // cot: la cotización completa del servidor (GET /api/cotizaciones/:id): sus columnas, los montos guardados
