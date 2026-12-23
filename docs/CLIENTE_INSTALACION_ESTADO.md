@@ -33,9 +33,9 @@ Siempre en este orden, con el equipo sin uso:
 | Enter dentro de un campo ya no guarda el formulario | v2.311 | `frontend\dist` | copiado |
 | Nombre del técnico con la ñ («ZUÑIGA») | v2.312 | `frontend\dist` (archivo `index-DpZIG1qo.js`) | **por copiar y verificar** (cerrar sesión y volver a entrar) |
 | Corregir el técnico ya guardado | v2.312 | `corregir-nombre-tecnico.sql` (solo en el paquete) | **no hace falta**: las OT ya tienen la Ñ |
-| OT impresa: «Informe Técnico» y «Observaciones» siempre con su recuadro | v2.314 | `frontend\dist` | **por copiar** |
-| PDF de la cotización: equipo y OT traídos de la OT, encabezado en dos columnas como la OC | v2.315 y v2.316 | `backend\routes\documentoComercial.js` y `cotizaciones.js` (+ reinicio con `schtasks`) y `frontend\dist` | **por copiar** |
-| OC creada desde la OT: solo queda asociada a la OT (sin proveedor, contacto, insumos ni comentario) | v2.317 y v2.318 | `frontend\dist` | **por copiar** |
+| OT impresa: «Informe Técnico» y «Observaciones» siempre con su recuadro | v2.314 | `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
+| PDF de la cotización: equipo y OT traídos de la OT, encabezado en dos columnas como la OC | v2.315 y v2.316 | `backend\routes\documentoComercial.js` y `cotizaciones.js` (+ reinicio con `schtasks`) y `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
+| OC creada desde la OT: solo queda asociada a la OT (sin proveedor, contacto, insumos ni comentario) | v2.317 y v2.318 | `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
 
 ## 4. Pendientes y dudas abiertas
 - **Verificar en el cliente** que la última `dist` (`index-DpZIG1qo.js`) esté en `C:\HLS\frontend\dist` y que el técnico vea «ZUÑIGA» tras cerrar sesión y volver a entrar.
