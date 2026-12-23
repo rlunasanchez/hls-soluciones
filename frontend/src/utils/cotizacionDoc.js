@@ -27,20 +27,25 @@ const DOS_CAMPOS = "grid-template-columns: 1fr 1fr; column-gap: 4mm";
 // de la ficha del cliente no se guarda ni se toma.
 function seccionCliente(cot) {
   const esPersona = cot.cliente_tipo === "PERSONA";
+  const direccionCompleta = unir([cot.direccion, unir([cot.ciudad, cot.comuna], " - ")], ", ");
+  // Empresa: sin el teléfono de la empresa (se llama al contacto) y la dirección con la ciudad y la comuna en una sola línea.
+  const campos = esPersona ? `
+      ${campo("Teléfono", cot.fono_principal, true)}
+      ${campo("Email Cliente", cot.email)}
+      ${campo("Dirección", cot.direccion)}
+      ${campo("Ciudad - Comuna", unir([cot.ciudad, cot.comuna], " - "))}` : `
+      <div style="grid-column: 1 / -1">${campo("Contacto", cot.contacto)}</div>
+      ${campo("Fono Contacto", cot.fono_contacto, true)}
+      ${campo("Email Cliente", cot.email)}
+      ${campo("Cargo Contacto", cot.cargo_contacto)}
+      ${campo("Email Contacto", cot.email_contacto)}
+      <div style="grid-column: 1 / -1">${campo("Dirección", direccionCompleta)}</div>`;
   return `
   <section class="sec">
     ${h2("Cliente")}
     <div class="grid" style="${DOS_CAMPOS}">
       ${campo("Cliente", cot.cliente)}
-      ${campo("RUT", cot.rut, true)}${esPersona ? "" : `
-      <div style="grid-column: 1 / -1">${campo("Contacto", cot.contacto)}</div>`}
-      ${campo("Teléfono", cot.fono_principal, true)}
-      ${campo("Email Cliente", cot.email)}${esPersona ? "" : `
-      ${campo("Cargo Contacto", cot.cargo_contacto)}
-      ${campo("Email Contacto", cot.email_contacto)}
-      ${campo("Fono Contacto", cot.fono_contacto, true)}`}
-      ${campo("Dirección", cot.direccion)}
-      ${campo("Ciudad - Comuna", unir([cot.ciudad, cot.comuna], " - "))}
+      ${campo("RUT", cot.rut, true)}${campos}
     </div>
   </section>`;
 }
