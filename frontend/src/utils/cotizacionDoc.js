@@ -20,46 +20,77 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}${ESTIL
 .bancarios b { color: ${PDF_COLOR.tinta}; }
 `;
 
-// Encabezado en dos columnas, como la Orden de Compra: a la izquierda el ejecutivo de HLS y a la derecha el cliente con su contacto y,
-// si la cotización está asociada a una OT, el equipo de esa OT (solo lectura: GET /api/cotizaciones/:id lo trae de la OT como ot_equipo,
-// ot_marca, ot_modelo y ot_serie, y no se copia a la cotización, así siempre sale actualizado). Una persona no tiene contacto.
-function columnasEjecutivoCliente(cot) {
+const DOS_CAMPOS = "grid-template-columns: 1fr 1fr; column-gap: 4mm";
+
+// Secciones de cliente y contacto como en la OT: una empresa lleva su contacto y la dirección en la sección
+// Contacto; una persona no tiene contacto y su dirección va en Datos de Cliente.
+function seccionesCliente(cot) {
   const esPersona = cot.cliente_tipo === "PERSONA";
+  // La dirección es la elegida en el mantenedor de Direcciones (como en la OT); la dirección propia de la
+  // ficha del cliente no se guarda ni se toma.
+  const { direccion, ciudad, comuna } = cot;
+  const camposDireccion = `
+      ${campo("Dirección", direccion)}
+      ${campo("Ciudad - Comuna", unir([ciudad, comuna], " - "))}`;
+
+  const hayContacto = [cot.contacto, cot.cargo_contacto, cot.email_contacto, cot.fono_contacto, direccion].some((v) => String(v || "").trim());
+  const seccionContacto = (esPersona || !hayContacto) ? "" : `
+  <section class="sec">
+    ${h2("Contacto")}
+    <div class="grid" style="${DOS_CAMPOS}">
+      ${campo("Contacto", cot.contacto)}
+      ${campo("Cargo Contacto", cot.cargo_contacto)}
+      ${campo("Email Contacto", cot.email_contacto)}
+      ${campo("Fono Contacto", cot.fono_contacto, true)}${camposDireccion}
+    </div>
+  </section>`;
+
+  return `
+  <section class="sec">
+    ${h2("Datos de Cliente")}
+    <div class="grid" style="${DOS_CAMPOS}">
+      ${campo("Cliente", cot.cliente)}
+      ${campo("RUT", cot.rut, true)}${esPersona ? camposDireccion : ""}
+      ${campo("Teléfono", cot.fono_principal, true)}
+      ${campo("Email Cliente", cot.email)}
+    </div>
+  </section>${seccionContacto}`;
+}
+
+// Equipo de la OT asociada, solo lectura (columna derecha del encabezado): GET /api/cotizaciones/:id lo trae de la OT (ot_equipo, ot_marca, ot_modelo, ot_serie) y no se copia
+// a la cotización, así siempre sale actualizado. Sin OT asociada o sin datos, no sale (el PDF queda como siempre).
+function seccionEquipoOT(cot) {
+  if (!cot.orden_id) return "";
   const marcaModelo = unir([cot.ot_marca, cot.ot_modelo], " ");
+  if (![cot.ot_equipo, marcaModelo, cot.ot_serie].some((v) => String(v || "").trim())) return "";
   const numero = String(cot.orden_numero || "").split("-").pop();
-  const hayEquipo = !!cot.orden_id && [cot.ot_equipo, marcaModelo, cot.ot_serie].some((v) => String(v || "").trim());
+  return `
+  <section class="sec">
+    ${h2("Datos de Equipo", numero ? `OT N° <b>${esc(numero)}</b>` : "")}
+    <div class="grid" style="${DOS_CAMPOS}">
+      ${campo("Equipo", cot.ot_equipo)}
+      ${campo("Serie", cot.ot_serie, true)}
+      <div style="grid-column: 1 / -1">${campo("Marca / Modelo", marcaModelo)}</div>
+    </div>
+  </section>`;
+}
+
+// Encabezado en dos columnas, como la Orden de Compra: a la izquierda el ejecutivo de HLS (con la glosa) y a la derecha, uno bajo otro,
+// los datos del cliente, el contacto y el equipo de la OT, con los mismos campos de siempre.
+function columnasEjecutivoCliente(cot) {
   return `
   <div class="dos">
     <section class="sec">
       ${h2("Ejecutivo")}
       <div class="grid grid-1">
-        ${campo("Nombre", cot.ejecutivo)}
-        ${campo("Dirección", EMPRESA.direccion)}
-        ${campo("Fono", cot.ejecutivo_fono, true)}
-        ${campo("Email", cot.ejecutivo_email)}
+        ${campo("Ejecutivo", cot.ejecutivo)}
+        ${campo("Fono Ejecutivo", cot.ejecutivo_fono, true)}
+        ${campo("Email Ejecutivo", cot.ejecutivo_email)}
       </div>
+      ${filaTexto("Glosa", cot.glosa)}
     </section>
-    <section class="sec">
-      ${h2("Cliente")}
-      <div class="grid grid-1">
-        <div class="grid" style="grid-template-columns: 1fr 30mm; column-gap: 4mm">
-          ${campo("Razón social", cot.cliente)}
-          ${campo("RUT", cot.rut, true)}
-        </div>
-        ${esPersona ? "" : campo("Contacto", unir([cot.contacto, cot.cargo_contacto], " · "))}
-        ${campo("Dirección", unir([cot.direccion, unir([cot.ciudad, cot.comuna], " - ")], ", "))}
-        <div class="grid" style="grid-template-columns: 1fr 1.7fr; column-gap: 4mm">
-          ${campo("Fono", cot.fono_contacto || cot.fono_principal, true)}
-          ${campo("Email", cot.email_contacto || cot.email)}
-        </div>${hayEquipo ? `
-        <div class="grid" style="grid-template-columns: 1fr 1fr; column-gap: 4mm">
-          ${campo("Equipo", cot.ot_equipo)}
-          ${numero ? campo("OT relacionada", `N° ${numero}`, true) : "<div></div>"}
-          ${campo("Marca / Modelo", marcaModelo)}
-          ${campo("Serie", cot.ot_serie, true)}
-        </div>` : ""}
-      </div>
-    </section>
+    <div>${seccionesCliente(cot)}${seccionEquipoOT(cot)}
+    </div>
   </div>`;
 }
 
@@ -71,7 +102,6 @@ export function generarHtmlCotizacion(cot) {
   const cuerpo = `${cabeceraEmpresa(cajaTitulo("COTIZACIÓN", cot.folio))}
 
   ${columnasEjecutivoCliente(cot)}
-  ${String(cot.glosa || "").trim() ? `<section class="sec">${filaTexto("Glosa", cot.glosa)}</section>` : ""}
 
   <section class="sec">
     ${h2("Detalle")}
