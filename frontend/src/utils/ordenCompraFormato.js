@@ -1,7 +1,5 @@
-import { toUpper } from "./helpers";
 import { hoyIso } from "./fechas";
 import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, formularioAPayload } from "./documentoFormato";
-import { MAX_INSUMOS } from "./constantes";
 
 // Formato del formulario de la Orden de Compra. Lo común a los documentos comerciales (cliente = proveedor, contacto, dirección,
 // ejecutivo, ítems y payload) está en documentoFormato.js; aquí queda lo propio de la OC: estado, centro de costo, tipo de compra
@@ -45,20 +43,11 @@ export const ordenCompraAFormulario = (c, tipoCliente) => ({
   ordenNumero: c.orden_numero || ""
 });
 
-// Orden de compra que se crea desde una OT (menú de la OT): queda asociada a ella (ordenId). Viajan sus insumos como ítems (uno por insumo,
-// cantidad 1) y, en el comentario, la OT y el equipo. El proveedor NO viaja (v2.317): el cliente de la OT es a quien se le da el servicio,
-// no el proveedor; se elige con el buscador de proveedor.
+// Orden de compra que se crea desde una OT (menú de la OT): solo queda asociada a ella (ordenId y ordenNumero). No viaja nada más de la OT
+// (v2.318): ni el proveedor (el cliente de la OT es a quien se le da el servicio, no el proveedor), ni el contacto, ni los insumos ni un
+// comentario; el formulario se abre como una OC nueva con sus valores por defecto (Ejecutivo y Condiciones) y todo se completa a mano.
 export function formularioDesdeOrden(base, orden) {
-  const insumos = Array.from({ length: MAX_INSUMOS }, (_, i) => String(orden[`insumo${i + 1}`] || "").trim()).filter(Boolean);
-  const equipo = [orden.equipo, orden.marca, orden.modelo].map((v) => String(v || "").trim()).filter(Boolean).join(" ");
-  const numero = String(orden.numero_orden || "");
-  return {
-    ...base,
-    glosa: toUpper(`SOLICITUD PARA OT N° ${numero.split("-").pop() || numero}${equipo ? ` · ${equipo}` : ""}`),
-    items: insumos.length ? insumos.map((nombre) => ({ ...itemVacio(), detalle: toUpper(nombre) })) : base.items,
-    ordenId: orden.id,
-    ordenNumero: numero
-  };
+  return { ...base, ordenId: orden.id, ordenNumero: String(orden.numero_orden || "") };
 }
 
 // IVA de la vista previa según el tipo de compra (la compra exenta no lleva IVA).
