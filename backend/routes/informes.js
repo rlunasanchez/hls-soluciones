@@ -6,7 +6,7 @@ import { crearRutasDocumento } from "./documentoComercial.js";
 // va lo propio del informe (no tiene ítems ni montos). Listado: ?pagina=&limite=&folio=&cliente=&orden=&orden_id= (límite máximo 100).
 export default crearRutasDocumento({
   tabla: "informes_tecnicos",
-  folioInicial: 1,
+  folioInicial: 1800,
   campos: CAMPOS,
   filtros: filtrosInformes,
   columnasLista: `id, folio, fecha_emision, atencion,

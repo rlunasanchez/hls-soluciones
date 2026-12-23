@@ -4,12 +4,12 @@ import { crearRutasDocumento } from "./documentoComercial.js";
 
 // Órdenes de Compra: toda la lógica común (folio, ítems, montos, vínculos con los mantenedores, listado paginado) está en
 // documentoComercial.js; aquí solo va lo propio de la OC. El «cliente» es el proveedor (siempre una empresa).
-// Listado: ?pagina=&limite=&folio=&cliente=&estado=&orden_id= (límite máximo 100). El primer folio es el 1073 (siguiente a la última OC del sistema antiguo).
+// Listado: ?pagina=&limite=&folio=&cliente=&estado=&orden_id= (límite máximo 100). El primer folio es el 4800.
 export default crearRutasDocumento({
   tabla: "ordenes_compra",
   tablaItems: "ordenes_compra_items",
   fkItems: "orden_compra_id",
-  folioInicial: 1073,
+  folioInicial: 4800,
   ivaPorcentaje: ivaDeCompra,
   campos: CAMPOS,
   filtros: filtrosOrdenesCompra,
