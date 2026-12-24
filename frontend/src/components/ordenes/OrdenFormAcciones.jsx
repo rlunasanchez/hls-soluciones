@@ -1,9 +1,10 @@
 import useMenuFlotante from "../../hooks/useMenuFlotante";
-import { MoreHorizontal, FileText, FileSpreadsheet, ShoppingCart, FileDown } from "lucide-react";
+import { MoreHorizontal, FileText, FileSpreadsheet, ShoppingCart, FileDown, UserCheck } from "lucide-react";
+import { esDeOtroTecnico } from "../../utils/ordenFormato";
 
 // Menú "..." con PDF, Informe, Cotización y Orden de Compra para usar dentro del formulario de la OT
 // (una vez que la orden ya tiene id, es decir, se guardó al menos una vez).
-function OrdenFormAcciones({ onPDF, onInforme, onCotizacion, onOrdenCompra }) {
+function OrdenFormAcciones({ onPDF, onInforme, onCotizacion, onOrdenCompra, onTomar, tecnicoGuardado }) {
   const { abierto, setAbierto, pos, btnRef, menuRef, toggle } = useMenuFlotante();
 
   return (
@@ -31,6 +32,11 @@ function OrdenFormAcciones({ onPDF, onInforme, onCotizacion, onOrdenCompra }) {
           <button className="acciones-item pdf" onClick={() => { setAbierto(false); onPDF(); }}>
             <FileDown size={14} /> PDF
           </button>
+          {onTomar && esDeOtroTecnico(tecnicoGuardado) && (
+            <button className="acciones-item reset" onClick={() => { setAbierto(false); onTomar(); }}>
+              <UserCheck size={14} /> Tomar esta OT
+            </button>
+          )}
         </div>
       )}
     </div>

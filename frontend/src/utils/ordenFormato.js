@@ -135,6 +135,9 @@ export function ordenParaCliente(cliente) {
 // formato que el resto del campo: mayúsculas, sin caracteres que no sean letras/espacios). El campo
 // no es editable en el formulario, así que si todavía no se cargó el Nombre del usuario se usa el
 // nombre de usuario de login como respaldo (nunca debe quedar vacío).
+// ¿La OT está a nombre de otro? (para ofrecer «Tomar esta OT»: solo si el técnico guardado no es quien tiene la sesión)
+export const esDeOtroTecnico = (tecnicoGuardado) => toUpper(tecnicoGuardado || "").trim() !== tecnicoDeSesion();
+
 export const tecnicoDeSesion = () => {
   const { nombre, usuario } = parseToken();
   return toUpper(nombre || usuario || "").replace(/[^A-ZÁÉÍÓÚÑ\s]/g, "");

@@ -130,6 +130,21 @@ router.put("/:id", authMiddleware, async (req, res) => {
   }
 });
 
+// «Tomar esta OT»: el técnico guardado pasa a ser el usuario de la sesión (cualquiera). El usuario sale del token, nunca del cuerpo.
+// El nombre se arma igual que tecnicoDeSesion() del frontend: mayúsculas y solo letras.
+router.patch("/:id/tomar", authMiddleware, async (req, res) => {
+  try {
+    const usuarios = await pool.query("SELECT nombre FROM usuarios WHERE usuario = $1 AND activo = true", [req.user.usuario]);
+    const nombre = String(usuarios.rows[0]?.nombre || req.user.nombre || req.user.usuario || "").toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ\s]/g, "").trim();
+    if (!nombre) return res.status(400).json({ msg: "Su usuario no tiene un nombre válido" });
+    const resultado = await pool.query("UPDATE ordenes_trabajo SET tecnico_asignado = $1 WHERE id = $2", [nombre, req.params.id]);
+    if (resultado.rowCount === 0) return res.status(404).json({ msg: "Orden no encontrada" });
+    res.json({ msg: "Orden tomada", tecnicoAsignado: nombre });
+  } catch (err) {
+    errorServidor(res, err);
+  }
+});
+
 router.delete("/:id", authMiddleware, async (req, res) => {
   try {
     await pool.query("DELETE FROM ordenes_trabajo WHERE id = $1", [req.params.id]);

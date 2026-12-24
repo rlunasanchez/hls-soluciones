@@ -2,6 +2,7 @@
 // Función pura: no toca el DOM ni React. La impresión la dispara utils/imprimir.js.
 import { CONDICIONES_ORDEN_TRABAJO } from "./empresa";
 import { capitalizarNombre } from "./helpers";
+import { fechaHoraCL } from "./fechas";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2 } from "./pdfHelpers";
 import { ESTILOS_CAJA_TITULO, cabeceraEmpresa, cajaTitulo } from "./pdfDocumento";
@@ -67,7 +68,8 @@ function piePagina(orden, imprime) {
     </div>
     <div class="legales">
       <p><span>*</span><span>${esc(CONDICIONES_ORDEN_TRABAJO.join(" "))}</span></p>
-    </div>
+    </div>${imprime ? `
+    <div class="impreso">Impreso por ${esc(capitalizarNombre(imprime))} · ${esc(fechaHoraCL(new Date()))}</div>` : ""}
   </div>`;
 }
 
@@ -91,6 +93,7 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
 .firma-linea { border-top: .5pt solid ${PDF_COLOR.grisClaro}; width: 60mm; margin-top: 7mm; padding-top: 1.5mm; text-align: center; }
 .firma-linea .t { font-size: 6pt; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.gris}; }
 .firma-linea .n { font-size: 8pt; font-weight: 600; margin-top: .8mm; overflow-wrap: anywhere; }
+.impreso { margin-top: 1.5mm; text-align: right; font-size: 6pt; color: ${PDF_COLOR.gris}; }
 .legales { margin-top: 3mm; font-size: 6pt; color: ${PDF_COLOR.gris}; }
 .legales p { display: flex; gap: 3pt; margin: 0 0 1.2mm; }   /* el asterisco aparte: todas las líneas del texto parten alineadas */
 `;
