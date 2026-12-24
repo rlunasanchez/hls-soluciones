@@ -25,7 +25,7 @@ Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: la
 
 ## 0b. SI AL CLIENTE NO LE GUSTA lo de «quién asignó» (cómo volver atrás)
 
-Lo de «quién asignó» es esto: la firma «Técnico» de la OT y el Ejecutivo de Cotización, OC e Informe con **quien imprime** (v2.320), el botón **«Tomar esta OT»** y la línea «Impreso por» (v2.321) y el traspaso opcional de los **documentos asociados** al tomar (v2.322). Todo está en commits aparte y con etiquetas, así que se puede deshacer sin tocar el resto (la corrección de la ñ, v2.312, es otra cosa y se queda).
+Lo de «quién asignó» es esto: la firma «Técnico» de la OT y el Ejecutivo de Cotización, OC e Informe con **quien imprime** (v2.320; **desde la v2.323 los PDF vuelven a llevar el nombre guardado**), el botón **«Tomar esta OT»** (v2.321) y el traspaso opcional de los **documentos asociados** al tomar (v2.322). Todo está en commits aparte y con etiquetas, así que se puede deshacer sin tocar el resto (la corrección de la ñ, v2.312, es otra cosa y se queda).
 
 **A. Antes de copiar al cliente (el lunes): dejar el respaldo en su propio equipo**
 1. En `C:\HLS\frontend\`: renombrar `dist` a `dist-anterior` (y pegar la nueva `dist`).
@@ -75,7 +75,7 @@ Siempre en este orden, con el equipo sin uso:
 | PDF de la cotización: equipo y OT traídos de la OT, encabezado en dos columnas como la OC | v2.315 y v2.316 | `backend\routes\documentoComercial.js` y `cotizaciones.js` (+ reinicio con `schtasks`) y `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
 | OC creada desde la OT: solo queda asociada a la OT (sin proveedor, contacto, insumos ni comentario) | v2.317 y v2.318 | `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
 | Más espacio entre las tarjetas del PDF de la OC y de la cotización (la fila de dos columnas con su margen) | v2.319 | `frontend\dist` (archivo `index-DI_qBLKN.js`) | **por copiar** |
-| El PDF lleva el nombre de quien lo imprime (firma «Técnico» de la OT; Ejecutivo de Cotización, OC e Informe) | v2.320 | `frontend\dist` (archivo `index-BNcrT3Pn.js`, que ya incluye lo de la v2.319) | **por copiar** |
+| ~~El PDF lleva el nombre de quien lo imprime~~: **reemplazado en la v2.323**, los PDF llevan el nombre guardado (técnico de la OT, ejecutivo de cada documento) | v2.320 y v2.323 | `frontend\dist` (archivo `index-BNcrT3Pn.js`, que ya incluye lo de la v2.319) | **por copiar** |
 | «Tomar esta OT» (con traspaso opcional de los documentos asociados) y «Impreso por» en el PDF de la OT | v2.321 y v2.322 | `backend\routes\ordenes.js` (+ reinicio con `schtasks`) y `frontend\dist` | **por copiar** (el lunes, junto con la `dist`; ver 0b si no les gusta) |
 
 ## 4. Pendientes y dudas abiertas

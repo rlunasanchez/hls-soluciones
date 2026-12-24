@@ -1,7 +1,6 @@
 import api from "../services/api";
 import { invalidar } from "../services/cache";
 import { imprimirHtml } from "../utils/imprimir";
-import { cargarPerfilSesion } from "../utils/perfilSesion";
 import useAvisos from "./useAvisos";
 
 // Eliminar y generar el PDF de un documento comercial desde su pantalla (Cotizaciones u Orden de Compra).
@@ -25,10 +24,7 @@ export default function useDocumentoPagina({ ruta, generarHtml, titulo, alElimin
     if (!id) return;
     try {
       const doc = (await api.get(`${ruta}/${id}`)).data;
-      // El Ejecutivo del PDF es quien lo imprime, no quien lo creó (lo guardado no cambia).
-      const yo = await cargarPerfilSesion();
-      const impreso = { ...doc, ejecutivo: yo.nombre || yo.usuario || doc.ejecutivo, ejecutivo_email: yo.email || doc.ejecutivo_email };
-      imprimirHtml(generarHtml(impreso), titulo(impreso));
+      imprimirHtml(generarHtml(doc), titulo(doc));
     } catch (err) {
       console.error("Error al generar el PDF:", err);
       avisos.error(textos.errorPDF);
