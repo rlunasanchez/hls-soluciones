@@ -71,6 +71,20 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Qué había:** unos 200 colores `#hex` escritos a mano en los estilos (`tablas.css` 43, `Clientes.css` 26…) y en los componentes (`#B45309`, `#DC2626`, `#0D9488`…), la lista de módulos con sus colores copiada en `Home.jsx` y en `menuModulos.js`, y ~57 colores repetidos dentro de los PDF. **Cómo quedó:** (1) **la paleta completa vive en `:root` de `styles/base.css`** (las variables que ya existían más 46 nuevas con el valor exacto: `--white`, `--teal`, `--danger-strong`, `--warning-dark`, `--surface-soft`, `--slate-700`…; el degradado ahora usa `--primary` y `--accent`) y los 196 colores de los estilos y de los componentes pasaron a `var(--…)`; (2) **`utils/menuModulos.js` es la única lista de módulos**: suma `fondo` (color suave del círculo) y `desc` y la pantalla de inicio arma sus tarjetas desde ahí (se borró la lista copiada de `Home.jsx`); (3) **`utils/pdfColores.js` (`PDF_COLOR`)** centraliza los 29 colores de los 4 PDF (cada PDF es un HTML aparte que no hereda las variables CSS). **Único color que se queda escrito:** el blanco del `<canvas>` de las miniaturas de los adjuntos (`utils/adjuntos.js`): un canvas no entiende `var()`. **Para un color nuevo:** agregarlo a `:root` y usar `var(--nombre)`; nunca escribir `#…` en un componente. **Probado:** 34 capturas de pantalla (login, inicio y las 9 listas en escritorio y celular, 8 formularios nuevos, la OT con documentos asociados, un menú «Acciones», una confirmación y un aviso) **idénticas byte a byte** antes y después, y el HTML de los 4 PDF (6 casos, con la OT de garantía y la mínima) **igual** antes y después. **Cómo volver:** `git revert` del commit de la v2.284.
 
+### v2.321: «Tomar esta OT» y la línea «Impreso por …» en el PDF de la OT — solo local (backend y frontend, sin SQL de Neon)
+
+**Para qué:** si Felipe creó una OT y otro usuario (cualquiera) la toma, el técnico debe pasar a ser él, y el papel debe dejar constancia de quién lo imprimió. La firma «Técnico» del PDF ya sale con quien imprime (v2.320).
+
+**Qué se hizo:** (1) **Acciones → «Tomar esta OT»** (en la lista y en el menú «Más» del formulario): aparece solo si el técnico guardado es otro (`esDeOtroTecnico`, `utils/ordenFormato.js`); pide confirmación y llama a **`PATCH /api/ordenes/:id/tomar`** (`routes/ordenes.js`, MySQL y PostgreSQL), que toma al usuario **del token** (nunca del cuerpo), arma el nombre como `tecnicoDeSesion()` y actualiza `tecnico_asignado`; 401 sin sesión y 404 si la OT no existe. La acción vive en `hooks/useTomarOrden.js`; la página refresca el listado y la cabecera. (2) El pie del PDF de la OT lleva **«Impreso por Nombre · dd/mm/aaaa hh:mm»** (hora de Chile) junto a la firma.
+
+**Importante:** el encabezado «Técnico: …» del formulario muestra siempre el técnico **guardado** de la OT (en una OT nueva, el usuario de la sesión), no el de quien la está mirando; para cambiarlo se usa «Tomar esta OT».
+
+**Pruebas:** MySQL y PostgreSQL reales (401, 404, cambio de técnico, la otra OT no cambia) y Chrome (el ítem no aparece en la OT propia y sí en la ajena; al tomarla la lista muestra al técnico nuevo; el PDF impreso por Felipe trae su firma y «Impreso por Felipe Caceres»): 13 de 13 en MySQL y 5 de 5 en PostgreSQL.
+
+**Para el cliente:** `frontend\dist` **y** `backend\routes\ordenes.js` a `C:\HLS\backend\routes\`, y reiniciar con `schtasks` (sin reiniciar el PC).
+
+**Cómo volver a antes:** `git revert` del commit de la v2.321.
+
 ### v2.320: el PDF lleva el nombre de quien lo imprime (no de quien creó el documento) — PUBLICADA EL 23-DIC-2026 en `main` y `deploy/cloud` (solo frontend, sin SQL de Neon)
 
 **Qué pasaba:** si Felipe creaba una OT o una cotización y Roberto la imprimía con su cuenta, el PDF seguía diciendo Felipe: la firma «Técnico» de la OT sale de `tecnico_asignado` y el «Ejecutivo» de Cotización, Orden de Compra e Informe sale de lo guardado al crear.
