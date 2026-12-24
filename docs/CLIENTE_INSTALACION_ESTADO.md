@@ -4,10 +4,10 @@ Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: la
 
 ## 0. PARA RETOMAR (cierre del 23-dic-2026)
 
-**Todo publicado en `main` y `deploy/cloud`** hasta la v2.320 (commit `027f479` en `main`, `b560479` en `deploy/cloud`); sin SQL de Neon. Lo único pendiente es **copiar al cliente**:
+**Todo publicado en `main` y `deploy/cloud`** hasta la v2.322 (24-dic-2026; el dueño probó «Tomar esta OT» en su local y funciona; falta ver qué dice el cliente); sin SQL de Neon. Lo único pendiente es **copiar al cliente**:
 
-1. **`frontend\dist` → `C:\HLS\frontend\`** (borrar antes la `dist` vieja; origen: `Desktop\hls cliente\frontend\dist`, archivo esperado **`index-BNcrT3Pn.js`**). Trae todo lo pendiente: v2.314 (OT impresa con Informe Técnico y Observaciones siempre), v2.316 (PDF de la cotización en dos columnas), v2.317 y v2.318 (OC desde la OT sin proveedor ni nada más que la asociación), v2.319 (más espacio entre tarjetas en OC y cotización) y v2.320 (el PDF lleva a quien imprime). Ctrl+F5; no hace falta reiniciar. Comprobar con `view-source:http://localhost:5001/`.
-2. Backend del cliente: **al día** (`documentoComercial.js` y `cotizaciones.js` de la v2.315 ya copiados el 23-dic). Si algún día cambia `backend\routes`, copiar y reiniciar con `schtasks /end` y `/run` (un comando por línea).
+1. **`frontend\dist` → `C:\HLS\frontend\`** (borrar antes la `dist` vieja; origen: `Desktop\hls cliente\frontend\dist`, archivo esperado: el que traiga la carpeta `dist` del paquete en ese momento (la última compilación es de la v2.322)). Trae todo lo pendiente: v2.314 (OT impresa con Informe Técnico y Observaciones siempre), v2.316 (PDF de la cotización en dos columnas), v2.317 y v2.318 (OC desde la OT sin proveedor ni nada más que la asociación), v2.319 (más espacio entre tarjetas en OC y cotización) y v2.320 (el PDF lleva a quien imprime). Ctrl+F5; no hace falta reiniciar. Comprobar con `view-source:http://localhost:5001/`.
+2. Backend del cliente: **copiar también `backend\routes\ordenes.js`** (rutas nuevas de «Tomar esta OT»; `documentoComercial.js` y `cotizaciones.js` de la v2.315 ya están copiados). Antes de pegar, dejar los respaldos del punto 0b.A, y después reiniciar con `schtasks`. Si algún día cambia `backend\routes`, copiar y reiniciar con `schtasks /end` y `/run` (un comando por línea).
 3. Después de copiar, probar en el cliente: imprimir una OT y una cotización creadas por otro usuario (debe salir quien imprime), y una OC desde la OT (debe abrir sin proveedor).
 
 **Pendientes y dudas abiertas**
@@ -76,7 +76,7 @@ Siempre en este orden, con el equipo sin uso:
 | OC creada desde la OT: solo queda asociada a la OT (sin proveedor, contacto, insumos ni comentario) | v2.317 y v2.318 | `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
 | Más espacio entre las tarjetas del PDF de la OC y de la cotización (la fila de dos columnas con su margen) | v2.319 | `frontend\dist` (archivo `index-DI_qBLKN.js`) | **por copiar** |
 | El PDF lleva el nombre de quien lo imprime (firma «Técnico» de la OT; Ejecutivo de Cotización, OC e Informe) | v2.320 | `frontend\dist` (archivo `index-BNcrT3Pn.js`, que ya incluye lo de la v2.319) | **por copiar** |
-| «Tomar esta OT» (con traspaso opcional de los documentos asociados) y «Impreso por» en el PDF de la OT | v2.321 y v2.322 | `backend\routes\ordenes.js` (+ reinicio con `schtasks`) y `frontend\dist` | **por copiar** (el lunes, junto con la `dist`) |
+| «Tomar esta OT» (con traspaso opcional de los documentos asociados) y «Impreso por» en el PDF de la OT | v2.321 y v2.322 | `backend\routes\ordenes.js` (+ reinicio con `schtasks`) y `frontend\dist` | **por copiar** (el lunes, junto con la `dist`; ver 0b si no les gusta) |
 
 ## 4. Pendientes y dudas abiertas
 - **Verificar en el cliente** que la última `dist` (`index-DpZIG1qo.js`) esté en `C:\HLS\frontend\dist` y que el técnico vea «ZUÑIGA» tras cerrar sesión y volver a entrar.
