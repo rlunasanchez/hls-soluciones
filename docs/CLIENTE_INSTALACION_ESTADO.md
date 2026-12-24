@@ -23,6 +23,23 @@ Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: la
 - **Folios:** OT 2800, cotización 3800, informe 1800, OC 4800; lo ya ingresado en el cliente se renumeró con `renumerar-folios.sql`.
 - **Enter** en un campo no guarda el formulario (todos, menos Login y la nota de la agenda); **la ñ del técnico** se lee bien del token.
 
+## 0b. SI AL CLIENTE NO LE GUSTA lo de «quién asignó» (cómo volver atrás)
+
+Lo de «quién asignó» es esto: la firma «Técnico» de la OT y el Ejecutivo de Cotización, OC e Informe con **quien imprime** (v2.320), el botón **«Tomar esta OT»** y la línea «Impreso por» (v2.321) y el traspaso opcional de los **documentos asociados** al tomar (v2.322). Todo está en commits aparte y con etiquetas, así que se puede deshacer sin tocar el resto (la corrección de la ñ, v2.312, es otra cosa y se queda).
+
+**A. Antes de copiar al cliente (el lunes): dejar el respaldo en su propio equipo**
+1. En `C:\HLS\frontend\`: renombrar `dist` a `dist-anterior` (y pegar la nueva `dist`).
+2. En `C:\HLS\backend\routes\`: copiar `ordenes.js` a `ordenes.js.anterior` antes de pegar el nuevo.
+Con eso, si no les gusta, se vuelve en 2 minutos: borrar la `dist` nueva y renombrar `dist-anterior` a `dist`; borrar `ordenes.js` y renombrar `ordenes.js.anterior` a `ordenes.js`; reiniciar con `schtasks /end /tn "HLS Servidor"` y `schtasks /run /tn "HLS Servidor"` (un comando por línea) y Ctrl+F5.
+
+**B. Deshacerlo también en el código (git), si se decide no usarlo**
+- Puntos de retorno: etiquetas `respaldo-antes-quien-asigno` (en `main`, `726520c`) y `respaldo-nube-antes-quien-asigno` (en `deploy/cloud`, `c962ca2`): el último commit antes de la v2.320.
+- En `main`: `git revert --no-commit -X ours e094b32 4e064ae 03aea52` y luego `git commit -m "Revierte lo de quien asigno"`.
+- En `deploy/cloud`: `git revert --no-commit -X ours cecfd69 98831b8 30aebe3` y luego `git commit`.
+- `-X ours` hace falta porque esos commits también tocaron `CAMBIOS.md` y `AGENTS.md`; probado en seco el 24-dic-2026: sin conflictos y el código queda idéntico al de la etiqueta. Después hay que quitar a mano de los documentos lo que describe esas funciones.
+- Publicar (si ya estaba publicado): `deploy/cloud` primero y `main` después; luego compilar la `dist` del cliente y copiar `dist` y `routes\ordenes.js` otra vez (como el paso A, con las versiones revertidas), y reiniciar con `schtasks`.
+- Se puede quedar con una parte: «Tomar esta OT» (v2.321 y v2.322) es independiente de «el PDF lleva a quien imprime» (v2.320): revertir solo `03aea52` (o `30aebe3`) quita lo de quien imprime y deja el botón; revertir `4e064ae` y `e094b32` quita el botón y deja lo de quien imprime.
+
 ## 1. El equipo del cliente
 - **Servidor:** un solo equipo con **Windows 11 Home**, 3 usuarios, red local. Instalado el 22-dic-2026 con el paquete `hls cliente` (en el PC del dueño: `C:\Users\Rodrigo\Desktop\hls cliente`; **no está en git**).
 - **El programa corre desde `C:\HLS`** (no desde el escritorio del cliente, aunque ahí también haya una copia del paquete: ahí NO se sirve nada). Esto costó una vuelta el 23-dic: se copió la pantalla nueva al escritorio y el servidor seguía entregando la vieja.
