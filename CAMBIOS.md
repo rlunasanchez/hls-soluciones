@@ -78,8 +78,8 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 **Pruebas:** MySQL y Chrome (12 de 12: conteos, 401, 404, «No» y «Sí», una OT sin documentos tiene una sola confirmación) y PostgreSQL real (7 de 7).
 
 **Punto de retorno — cómo volver a antes de TODO lo de «quién asignó»** (v2.320 «el PDF lleva a quien imprime», v2.321 «Tomar esta OT» e «Impreso por», v2.322 este cambio). Se dejaron etiquetas en el último commit anterior: `respaldo-antes-quien-asigno` (en `main`, `726520c`) y `respaldo-nube-antes-quien-asigno` (en `deploy/cloud`, `c962ca2`). Para deshacerlo con un solo commit, en cada rama:
-- `main`: `git revert --no-commit e094b32 4e064ae 03aea52` y luego `git commit -m "Revierte lo de quien asigno"` (los tres commits de código, del más nuevo al más viejo).
-- `deploy/cloud`: `git revert --no-commit cecfd69 98831b8 30aebe3` y `git commit`.
+- `main`: `git revert --no-commit -X ours e094b32 4e064ae 03aea52` y luego `git commit -m "Revierte lo de quien asigno"` (los tres commits de código, del más nuevo al más viejo; `-X ours` es necesario porque esos commits también tocaron `CAMBIOS.md` y `AGENTS.md`: así se conservan los documentos actuales y el código vuelve exactamente al de la etiqueta; comprobado con una prueba en seco el 24-dic-2026, sin conflictos). Después hay que quitar a mano de `CAMBIOS.md` y `AGENTS.md` lo que describe esas funciones.
+- `deploy/cloud`: `git revert --no-commit -X ours cecfd69 98831b8 30aebe3` y `git commit` (también comprobado sin conflictos).
 - O, sin revertir commit por commit: `git diff respaldo-antes-quien-asigno HEAD -- frontend backend` muestra todo lo que cambió y `git checkout respaldo-antes-quien-asigno -- frontend backend` lo restaura (los archivos nuevos, `hooks/useTomarOrden.js` y `utils/perfilSesion.js`, se borran aparte).
 Si ya se publicó, revertir implica publicar el commit de reversión (`deploy/cloud` primero) y copiar al cliente la `dist` y `routes/ordenes.js` otra vez. Las etiquetas se suben a GitHub solo junto con la orden «sube».
 
