@@ -50,6 +50,11 @@ export const filaTexto = (etiqueta, texto) => (
 );
 
 /* Dos columnas del encabezado de la Orden de Compra y la Cotización (ejecutivo de HLS a la izquierda, proveedor o cliente a la derecha). La división va 2 cm más a la izquierda que el centro: la derecha gana ese ancho. */
+/* Más aire entre las tarjetas de la Cotización y la Orden de Compra: la separación común de 2,8 mm (pdfEstilos.js) se veía pegada. La OT y el Informe siguen con la común. */
+export const ESTILOS_TARJETAS_CON_AIRE = `
+.sec { margin-top: 4.5mm; }
+`;
+
 export const ESTILOS_DOS_COLUMNAS = `
 .dos { display: grid; grid-template-columns: calc(50% - 22mm) 1fr; column-gap: 4mm; }
 .grid-1 { grid-template-columns: 1fr; }
