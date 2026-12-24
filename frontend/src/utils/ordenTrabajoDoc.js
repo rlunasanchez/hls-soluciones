@@ -2,7 +2,6 @@
 // Función pura: no toca el DOM ni React. La impresión la dispara utils/imprimir.js.
 import { CONDICIONES_ORDEN_TRABAJO } from "./empresa";
 import { capitalizarNombre } from "./helpers";
-import { fechaHoraCL } from "./fechas";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2 } from "./pdfHelpers";
 import { ESTILOS_CAJA_TITULO, cabeceraEmpresa, cajaTitulo } from "./pdfDocumento";
@@ -53,7 +52,7 @@ function seccionObservaciones(orden) {
   return `<section class="sec">${h2("Observaciones", extra)}<div class="txt" style="min-height: 14mm">${esc(orden.observaciones)}</div></section>`;
 }
 
-function piePagina(orden, imprime) {
+function piePagina(orden) {
   return `
   <div class="pie">
     <div class="firmas">
@@ -63,13 +62,12 @@ function piePagina(orden, imprime) {
       </div>
       <div class="firma-linea">
         <div class="t">Técnico</div>
-        <div class="n">${esc(capitalizarNombre(imprime || orden.tecnico_asignado))}</div>
+        <div class="n">${esc(capitalizarNombre(orden.tecnico_asignado))}</div>
       </div>
     </div>
     <div class="legales">
       <p><span>*</span><span>${esc(CONDICIONES_ORDEN_TRABAJO.join(" "))}</span></p>
-    </div>${imprime ? `
-    <div class="impreso">Impreso por ${esc(capitalizarNombre(imprime))} · ${esc(fechaHoraCL(new Date()))}</div>` : ""}
+    </div>
   </div>`;
 }
 
@@ -93,7 +91,6 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
 .firma-linea { border-top: .5pt solid ${PDF_COLOR.grisClaro}; width: 60mm; margin-top: 7mm; padding-top: 1.5mm; text-align: center; }
 .firma-linea .t { font-size: 6pt; text-transform: uppercase; letter-spacing: .06em; color: ${PDF_COLOR.gris}; }
 .firma-linea .n { font-size: 8pt; font-weight: 600; margin-top: .8mm; overflow-wrap: anywhere; }
-.impreso { margin-top: 1.5mm; text-align: right; font-size: 6pt; color: ${PDF_COLOR.gris}; }
 .legales { margin-top: 3mm; font-size: 6pt; color: ${PDF_COLOR.gris}; }
 .legales p { display: flex; gap: 3pt; margin: 0 0 1.2mm; }   /* el asterisco aparte: todas las líneas del texto parten alineadas */
 `;
@@ -101,9 +98,8 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
 // ── Generación ────────────────────────────────────────────────────────────
 // orden: fila cruda de la OT (snake_case, tal como llega del listado GET /api/ordenes).
 // opciones: booleanos por sección (contacto, averia, firma; el informe técnico y las observaciones salen siempre) + array de booleanos alineado 1:1 con derivarListas(orden).insumos.
-// imprime: nombre de quien imprime; va en la firma «Técnico» (si falta, el técnico asignado a la OT).
 // La OT tiene un solo contacto; opciones.contacto === false lo omite del PDF.
-export function generarHtmlOrdenTrabajo(orden, opciones, imprime = "") {
+export function generarHtmlOrdenTrabajo(orden, opciones) {
   const { insumos, direccionesExtra } = derivarListas(orden);
   const numero = String(orden.numero_orden || "").split("-").pop() || "—";
   const ciudad = resolverCiudad(orden, direccionesExtra);
@@ -163,7 +159,7 @@ export function generarHtmlOrdenTrabajo(orden, opciones, imprime = "") {
   // «Informe Técnico» y «Observaciones» salen SIEMPRE (con su recuadro vacío si no tienen texto): la OT impresa se ve completa
   const seccionActividad = seccionTexto("Informe Técnico", orden.actividad);
   const seccionObs = seccionObservaciones(orden);
-  const pie = opciones.firma ? piePagina(orden, imprime) : "";
+  const pie = opciones.firma ? piePagina(orden) : "";
 
   return `<!DOCTYPE html>
 <html lang="es">
