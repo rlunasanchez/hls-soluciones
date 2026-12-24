@@ -144,13 +144,14 @@ router.get("/:id/documentos", authMiddleware, async (req, res) => {
 });
 
 // «Tomar esta OT»: el técnico guardado pasa a ser el usuario de la sesión (cualquiera). El usuario sale del token, nunca del cuerpo.
-// El nombre se arma igual que tecnicoDeSesion() del frontend: mayúsculas y solo letras. Con `documentos: true` también pasan a su nombre y
+// El nombre va en mayúsculas (convención del proyecto) y es el único formato que guarda el servidor; el frontend compara con `mismoTecnico()`, que ignora
+// cualquier diferencia de formato, así no hay una segunda regla que mantener igual en los dos lados. Con `documentos: true` también pasan a su nombre y
 // su email los documentos asociados (cotizaciones, órdenes de compra e informes), cuyo ejecutivo se guardó al crearlos.
 router.patch("/:id/tomar", authMiddleware, async (req, res) => {
   try {
     const usuarios = await pool.query("SELECT nombre, email FROM usuarios WHERE usuario = $1 AND activo = true", [req.user.usuario]);
     const nombreEjecutivo = String(usuarios.rows[0]?.nombre || req.user.nombre || req.user.usuario || "").trim();
-    const nombre = nombreEjecutivo.toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ\s]/g, "").trim();
+    const nombre = nombreEjecutivo.toUpperCase().replace(/\s+/g, " ").trim();
     if (!nombre) return res.status(400).json({ msg: "Su usuario no tiene un nombre válido" });
     const resultado = await pool.query("UPDATE ordenes_trabajo SET tecnico_asignado = $1 WHERE id = $2", [nombre, req.params.id]);
     if (resultado.rowCount === 0) return res.status(404).json({ msg: "Orden no encontrada" });
