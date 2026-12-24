@@ -4,7 +4,7 @@ Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: la
 
 ## 0. PARA RETOMAR (cierre del 23-dic-2026)
 
-**Todo publicado en `main` y `deploy/cloud`** hasta la v2.323 (24-dic-2026; el dueño probó «Tomar esta OT» en su local y funciona; los PDF llevan el nombre guardado; falta ver qué dice el cliente); sin SQL de Neon. Lo único pendiente es **copiar al cliente**:
+**Todo publicado en `main` y `deploy/cloud`** hasta la v2.324 (24-dic-2026; el dueño probó «Tomar esta OT» en su local y funciona; los PDF llevan el nombre guardado; falta ver qué dice el cliente); sin SQL de Neon. Lo único pendiente es **copiar al cliente**:
 
 1. **`frontend\dist` → `C:\HLS\frontend\`** (borrar antes la `dist` vieja; origen: `Desktop\hls cliente\frontend\dist`, archivo esperado: el que traiga la carpeta `dist` del paquete en ese momento (la última compilación es de la v2.322)). Trae todo lo pendiente: v2.314 (OT impresa con Informe Técnico y Observaciones siempre), v2.316 (PDF de la cotización en dos columnas), v2.317 y v2.318 (OC desde la OT sin proveedor ni nada más que la asociación), v2.319 (más espacio entre tarjetas en OC y cotización) y v2.320 (el PDF lleva a quien imprime). Ctrl+F5; no hace falta reiniciar. Comprobar con `view-source:http://localhost:5001/`.
 2. Backend del cliente: **copiar también `backend\routes\ordenes.js`** (rutas nuevas de «Tomar esta OT»; `documentoComercial.js` y `cotizaciones.js` de la v2.315 ya están copiados). Antes de pegar, dejar los respaldos del punto 0b.A, y después reiniciar con `schtasks`. Si algún día cambia `backend\routes`, copiar y reiniciar con `schtasks /end` y `/run` (un comando por línea).
