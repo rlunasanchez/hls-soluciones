@@ -130,16 +130,39 @@ router.put("/:id", authMiddleware, async (req, res) => {
   }
 });
 
+// Cuántos documentos (cotizaciones, órdenes de compra e informes) tiene asociados la OT: para ofrecer pasarlos al tomarla.
+const TABLAS_DOCUMENTOS = ["cotizaciones", "ordenes_compra", "informes_tecnicos"];
+router.get("/:id/documentos", authMiddleware, async (req, res) => {
+  try {
+    const [cotizaciones, ordenesCompra, informes] = await Promise.all(
+      TABLAS_DOCUMENTOS.map(async (tabla) => (await pool.query(`SELECT COUNT(*) AS n FROM ${tabla} WHERE orden_id = ?`, [req.params.id]))[0][0].n)
+    );
+    res.json({ cotizaciones, ordenesCompra, informes });
+  } catch (err) {
+    errorServidor(res, err);
+  }
+});
+
 // «Tomar esta OT»: el técnico guardado pasa a ser el usuario de la sesión (cualquiera). El usuario sale del token, nunca del cuerpo.
-// El nombre se arma igual que tecnicoDeSesion() del frontend: mayúsculas y solo letras.
+// El nombre se arma igual que tecnicoDeSesion() del frontend: mayúsculas y solo letras. Con `documentos: true` también pasan a su nombre y
+// su email los documentos asociados (cotizaciones, órdenes de compra e informes), cuyo ejecutivo se guardó al crearlos.
 router.patch("/:id/tomar", authMiddleware, async (req, res) => {
   try {
-    const [usuarios] = await pool.query("SELECT nombre FROM usuarios WHERE usuario = ? AND activo = true", [req.user.usuario]);
-    const nombre = String(usuarios[0]?.nombre || req.user.nombre || req.user.usuario || "").toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ\s]/g, "").trim();
+    const [usuarios] = await pool.query("SELECT nombre, email FROM usuarios WHERE usuario = ? AND activo = true", [req.user.usuario]);
+    const nombreEjecutivo = String(usuarios[0]?.nombre || req.user.nombre || req.user.usuario || "").trim();
+    const nombre = nombreEjecutivo.toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ\s]/g, "").trim();
     if (!nombre) return res.status(400).json({ msg: "Su usuario no tiene un nombre válido" });
     const [resultado] = await pool.query("UPDATE ordenes_trabajo SET tecnico_asignado = ? WHERE id = ?", [nombre, req.params.id]);
     if (resultado.affectedRows === 0) return res.status(404).json({ msg: "Orden no encontrada" });
-    res.json({ msg: "Orden tomada", tecnicoAsignado: nombre });
+    let documentos = 0;
+    if (req.body?.documentos === true) {
+      const email = usuarios[0]?.email || req.user.email || "";
+      for (const tabla of TABLAS_DOCUMENTOS) {
+        const [r] = await pool.query(`UPDATE ${tabla} SET ejecutivo = ?, ejecutivo_email = ? WHERE orden_id = ?`, [nombreEjecutivo, email, req.params.id]);
+        documentos += r.affectedRows;
+      }
+    }
+    res.json({ msg: "Orden tomada", tecnicoAsignado: nombre, documentos });
   } catch (err) {
     errorServidor(res, err);
   }

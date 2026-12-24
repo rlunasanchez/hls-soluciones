@@ -10,7 +10,7 @@ const ICONOS = { exito: CheckCircle2, aviso: AlertTriangle, error: XCircle };
 const MAX_VISIBLES = 5;
 
 // Avisos y confirmaciones de todo el sistema (reemplazan los cuadros nativos del navegador): un solo lugar, el mismo estilo en todas las pantallas.
-// Se usa con el hook useAvisos(): exito(texto), aviso(texto), error(texto), `await confirmar(texto, { aceptar, peligro })` (true/false) y
+// Se usa con el hook useAvisos(): exito(texto), aviso(texto), error(texto), `await confirmar(texto, { aceptar, cancelar, peligro })` (true/false) y
 // `await pedirTexto(texto, { aceptar, tipo })` (el texto escrito, o null si se cancela; tipo "password" oculta lo que se escribe).
 // Está montado en main.jsx por encima de todo, así un aviso sobrevive a un cambio de pantalla (por ejemplo «Guardar y salir»).
 export default function AvisosProvider({ children }) {
@@ -46,7 +46,7 @@ export default function AvisosProvider({ children }) {
     setValor("");
     setPregunta(nueva);
   }), []);
-  const confirmar = useCallback((texto, { aceptar = "Aceptar", peligro = false } = {}) => abrir({ texto: String(texto ?? ""), aceptar, peligro }), [abrir]);
+  const confirmar = useCallback((texto, { aceptar = "Aceptar", cancelar = "Cancelar", peligro = false } = {}) => abrir({ texto: String(texto ?? ""), aceptar, cancelar, peligro }), [abrir]);
   const pedirTexto = useCallback((texto, { aceptar = "Aceptar", tipo = "text" } = {}) => abrir({ texto: String(texto ?? ""), aceptar, campo: { tipo } }), [abrir]);
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export default function AvisosProvider({ children }) {
                 </div>
               </div>
               <div className="confirmar-botones">
-                <button type="button" className="btn-mini btn-mini--neutro" autoFocus={pregunta.peligro} onClick={() => responder(false)}>Cancelar</button>
+                <button type="button" className="btn-mini btn-mini--neutro" autoFocus={pregunta.peligro} onClick={() => responder(false)}>{pregunta.cancelar || "Cancelar"}</button>
                 <button type="submit" className="btn-mini btn-mini--principal" autoFocus={!pregunta.peligro && !pregunta.campo} disabled={!!pregunta.campo && !valor}>{pregunta.aceptar}</button>
               </div>
             </form>
