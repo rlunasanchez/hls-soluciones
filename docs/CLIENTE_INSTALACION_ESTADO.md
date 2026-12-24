@@ -2,13 +2,13 @@
 
 Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: las del cliente (root de MySQL, `.env`) las maneja el dueño en su equipo y nunca se escriben aquí ni en el chat.
 
-## 0. PARA RETOMAR (cierre del 23-dic-2026)
+## 0. PARA RETOMAR (cierre del 24-dic-2026; se retoma el LUNES 28-dic-2026 copiando al cliente)
 
 **Todo publicado en `main` y `deploy/cloud`** hasta la v2.324 (24-dic-2026; el dueño probó «Tomar esta OT» en su local y funciona; los PDF llevan el nombre guardado; falta ver qué dice el cliente); sin SQL de Neon. Lo único pendiente es **copiar al cliente**:
 
-1. **`frontend\dist` → `C:\HLS\frontend\`** (borrar antes la `dist` vieja; origen: `Desktop\hls cliente\frontend\dist`, archivo esperado: el que traiga la carpeta `dist` del paquete en ese momento (la última compilación es de la v2.322)). Trae todo lo pendiente: v2.314 (OT impresa con Informe Técnico y Observaciones siempre), v2.316 (PDF de la cotización en dos columnas), v2.317 y v2.318 (OC desde la OT sin proveedor ni nada más que la asociación), v2.319 (más espacio entre tarjetas en OC y cotización) y v2.320 (el PDF lleva a quien imprime). Ctrl+F5; no hace falta reiniciar. Comprobar con `view-source:http://localhost:5001/`.
+1. **`frontend\dist` → `C:\HLS\frontend\`** (borrar antes la `dist` vieja; origen: `Desktop\hls cliente\frontend\dist`, archivo esperado: el que traiga la carpeta `dist` del paquete en ese momento (la última compilación es de la v2.324: `index-CLrlP_3u.js`)). Trae todo lo pendiente: v2.314 (OT impresa con Informe Técnico y Observaciones siempre), v2.316 (PDF de la cotización en dos columnas), v2.317 y v2.318 (OC desde la OT sin proveedor ni nada más que la asociación), v2.319 (más espacio entre tarjetas en OC y cotización) y v2.320 (el PDF lleva a quien imprime). Ctrl+F5; no hace falta reiniciar. Comprobar con `view-source:http://localhost:5001/`.
 2. Backend del cliente: **copiar también `backend\routes\ordenes.js`** (rutas nuevas de «Tomar esta OT»; `documentoComercial.js` y `cotizaciones.js` de la v2.315 ya están copiados). Antes de pegar, dejar los respaldos del punto 0b.A, y después reiniciar con `schtasks`. Si algún día cambia `backend\routes`, copiar y reiniciar con `schtasks /end` y `/run` (un comando por línea).
-3. Después de copiar, probar en el cliente: imprimir una OT y una cotización creadas por otro usuario (debe salir quien imprime), y una OC desde la OT (debe abrir sin proveedor).
+3. **Plan del lunes, en orden:** (a) en `C:\HLS` dejar los respaldos de la sección 0b.A (`dist-anterior` y `ordenes.js.anterior`); (b) pegar `ordenes.js` y la `dist` nueva; (c) reiniciar con `schtasks /end /tn "HLS Servidor"` y luego `schtasks /run /tn "HLS Servidor"` (un comando por línea); (d) Ctrl+F5 y comprobar con `view-source:http://localhost:5001/`; (e) probar: «Tomar esta OT» en una OT de otro técnico (debe aparecer en Acciones; con documentos asociados pregunta si pasarlos), el PDF de una OT y de una cotización de otra persona (deben llevar el nombre **guardado**, no el de quien imprime) y una OC desde la OT (debe abrir sin proveedor); (f) preguntar al cliente qué le parece. Si no le gusta: sección 0b.
 
 **Pendientes y dudas abiertas**
 - **«La aplicación se cae al tomar el servidor con el Escritorio remoto de Chrome»**: sin diagnosticar (ver sección 4); hay que mirar en el momento de la caída.
@@ -22,6 +22,12 @@ Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: la
 - PDF de la cotización: **izquierda «Ejecutivo»** (con dirección de HLS y Glosa solo si se escribió), **derecha un solo recuadro «Cliente»** (empresa: Cliente|RUT, Contacto solo, Fono contacto|Email cliente, Cargo|Email contacto, Dirección|Ciudad - Comuna, **sin el teléfono de la empresa**; persona: sin contacto), y abajo **«Datos de Equipo»** con el N° de OT grande si hay OT. El equipo sale de la OT al imprimir (no se copia).
 - **Folios:** OT 2800, cotización 3800, informe 1800, OC 4800; lo ya ingresado en el cliente se renumeró con `renumerar-folios.sql`.
 - **Enter** en un campo no guarda el formulario (todos, menos Login y la nota de la agenda); **la ñ del técnico** se lee bien del token.
+
+**Lo que se decidió el 24-dic (para no repetir la conversación)**
+- El técnico de la OT y el ejecutivo de los documentos se cambian **solo desde la OT** con «Tomar esta OT»; los **PDF llevan siempre el nombre guardado** (no el de quien imprime) y no hay línea «Impreso por».
+- Al tomar una OT con documentos asociados (cotizaciones, OC, informes) la pantalla pregunta si también pasan a su nombre (por defecto no). No hay «Tomar» documento por documento (se puede agregar si aparece un caso real).
+- Los datos de ejemplo del dueño en su local (OT 02808 y 02809, cotizaciones 3804 a 3806) quedaron a nombre de Felipe Caceres para que él pruebe tomándolas con otro usuario.
+- Estado de GitHub al cierre: `main` y `deploy/cloud` con todo hasta la v2.324, más las etiquetas `respaldo-antes-quien-asigno` y `respaldo-nube-antes-quien-asigno`.
 
 ## 0b. SI AL CLIENTE NO LE GUSTA lo de «quién asignó» (cómo volver atrás)
 
