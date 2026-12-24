@@ -4,17 +4,15 @@
 import { EMPRESA, EMPRESA_RUT, DATOS_BANCARIOS, CONDICIONES_COTIZACION } from "./empresa";
 import { ESTILOS_COMUNES } from "./pdfEstilos";
 import { esc, fecha, campo, h2, unir } from "./pdfHelpers";
-import { ESTILOS_ITEMS, ESTILOS_CAJA_TITULO, ESTILOS_DOS_COLUMNAS, documentoHtml, cabeceraEmpresa, cajaTitulo, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
+import { ESTILOS_ITEMS, ESTILOS_CAJA_TITULO, ESTILOS_DOS_COLUMNAS, ESTILOS_TARJETAS_CON_AIRE, documentoHtml, cabeceraEmpresa, cajaTitulo, filaTexto, tablaItems, bloqueTotales } from "./pdfDocumento";
 import { PDF_COLOR } from "./pdfColores";
 
 // Lo propio de la cotización, encima de los estilos comunes: las fechas de emisión y validez,
 // tabla de ítems, condiciones, totales y datos bancarios.
-const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}${ESTILOS_DOS_COLUMNAS}
+const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}${ESTILOS_DOS_COLUMNAS}${ESTILOS_TARJETAS_CON_AIRE}
 /* El encabezado lleva a la derecha el recuadro con «COTIZACIÓN», su folio y los datos de HLS (el mismo de la Orden de Compra, v2.279); las fechas de emisión y de validez van junto a la Condición, al pie del detalle (v2.291). */
 
 
-/* Más aire entre las tarjetas de la cotización (la separación común de 2,8 mm se veía pegada). */
-.sec { margin-top: 4.5mm; }
 
 .legales { flex: 1 1 auto; font-size: 6.5pt; color: ${PDF_COLOR.gris}; }
 .legales p { margin: 0; }

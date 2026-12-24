@@ -71,6 +71,16 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Qué había:** unos 200 colores `#hex` escritos a mano en los estilos (`tablas.css` 43, `Clientes.css` 26…) y en los componentes (`#B45309`, `#DC2626`, `#0D9488`…), la lista de módulos con sus colores copiada en `Home.jsx` y en `menuModulos.js`, y ~57 colores repetidos dentro de los PDF. **Cómo quedó:** (1) **la paleta completa vive en `:root` de `styles/base.css`** (las variables que ya existían más 46 nuevas con el valor exacto: `--white`, `--teal`, `--danger-strong`, `--warning-dark`, `--surface-soft`, `--slate-700`…; el degradado ahora usa `--primary` y `--accent`) y los 196 colores de los estilos y de los componentes pasaron a `var(--…)`; (2) **`utils/menuModulos.js` es la única lista de módulos**: suma `fondo` (color suave del círculo) y `desc` y la pantalla de inicio arma sus tarjetas desde ahí (se borró la lista copiada de `Home.jsx`); (3) **`utils/pdfColores.js` (`PDF_COLOR`)** centraliza los 29 colores de los 4 PDF (cada PDF es un HTML aparte que no hereda las variables CSS). **Único color que se queda escrito:** el blanco del `<canvas>` de las miniaturas de los adjuntos (`utils/adjuntos.js`): un canvas no entiende `var()`. **Para un color nuevo:** agregarlo a `:root` y usar `var(--nombre)`; nunca escribir `#…` en un componente. **Probado:** 34 capturas de pantalla (login, inicio y las 9 listas en escritorio y celular, 8 formularios nuevos, la OT con documentos asociados, un menú «Acciones», una confirmación y un aviso) **idénticas byte a byte** antes y después, y el HTML de los 4 PDF (6 casos, con la OT de garantía y la mínima) **igual** antes y después. **Cómo volver:** `git revert` del commit de la v2.284.
 
+### v2.325: la regla de espaciado de las tarjetas del PDF queda en un solo lugar — solo local (solo código, sin cambio visual; sin backend ni SQL de Neon)
+
+**Qué había:** la regla `.sec { margin-top: 4.5mm; }` de la v2.319 estaba repetida en `utils/cotizacionDoc.js` y en `utils/ordenCompraDoc.js`.
+
+**Qué se hizo:** pasa a la constante `ESTILOS_TARJETAS_CON_AIRE` de `utils/pdfDocumento.js` (junto a `ESTILOS_DOS_COLUMNAS`) y la usan los dos PDF. La OT y el Informe siguen con la separación común de 2,8 mm. Comprobado: el HTML de la cotización (con OT) y de la OC antes y después es **equivalente** (solo cambia el lugar de la regla), con la regla una sola vez en cada uno; el build compila.
+
+**Para el cliente:** la misma `dist` del lunes (ya incluye esto).
+
+**Cómo volver a antes:** `git revert 22e588b`.
+
 ### v2.324: el nombre del técnico ya no se normaliza en dos lugares — PUBLICADA EL 24-DIC-2026 en `main` y `deploy/cloud` (backend y frontend, sin SQL de Neon; mejora de la v2.321)
 
 **Qué había:** el armado del nombre (mayúsculas y solo letras) estaba escrito en el servidor (`PATCH /api/ordenes/:id/tomar`) y en el frontend (`tecnicoDeSesion()`): si se cambiaba uno había que cambiar el otro.
