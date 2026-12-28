@@ -10,6 +10,8 @@ import { PDF_COLOR } from "./pdfColores";
 // Lo propio de la cotización, encima de los estilos comunes: las fechas de emisión y validez,
 // tabla de ítems, condiciones, totales y datos bancarios.
 const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_ITEMS}${ESTILOS_CAJA_TITULO}${ESTILOS_DOS_COLUMNAS}${ESTILOS_TARJETAS_CON_AIRE}
+/* «Cant.» y su valor centrados (solo en la cotización; la tabla común los alinea a la derecha) */
+table.items thead th:nth-child(3), table.items td:nth-child(3) { text-align: center; }
 /* El encabezado lleva a la derecha el recuadro con «COTIZACIÓN», su folio y los datos de HLS (el mismo de la Orden de Compra, v2.279); las fechas de emisión y de validez van junto a la Condición, al pie del detalle (v2.291). */
 
 
