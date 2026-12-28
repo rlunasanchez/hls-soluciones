@@ -3,6 +3,8 @@ import { ChevronDown, ChevronUp, Paperclip, FileText, X } from "lucide-react";
 import AdjuntoVisor from "./AdjuntoVisor";
 import { LIMITES, esImagen, esPdf, dataUrlDe } from "../../utils/adjuntos";
 import useAvisos from "../../hooks/useAvisos";
+import { parseToken } from "../../utils/helpers";
+import { esAdmin } from "../../utils/roles";
 
 // Apartado "Adjuntos" de la OT: hasta 10 imágenes y 10 PDF. Plegado por defecto; al abrirlo muestra
 // miniaturas pequeñas en una cuadrícula de altura fija (con scroll si hay muchas), de modo que
@@ -10,6 +12,7 @@ import useAvisos from "../../hooks/useAvisos";
 // `adjuntos` es lo que devuelve useAdjuntosOrden.
 function OrdenAdjuntos({ adjuntos, readOnly = false }) {
   const avisos = useAvisos();
+  const puedeQuitar = esAdmin(parseToken().rol); // quitar un archivo es eliminar: solo el administrador
   const { items, cuenta, ocupado, puedeAgregar, agregar, eliminar, urlDe } = adjuntos;
   const [abierto, setAbierto] = useState(false);
   const [filtro, setFiltro] = useState("todos");          // todos | imagenes | pdf
@@ -79,7 +82,7 @@ function OrdenAdjuntos({ adjuntos, readOnly = false }) {
                           : <Paperclip size={22} style={{ color: 'var(--muted)' }} />}
                       </div>
                       <div style={{ fontSize: '.62rem', color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.nombre}</div>
-                      {!readOnly && item.kind !== "antiguo" && (
+                      {!readOnly && puedeQuitar && item.kind !== "antiguo" && (
                         <button type="button" onClick={(e) => quitar(e, item)} aria-label={`Eliminar ${item.nombre}`}
                           style={{ position: 'absolute', top: '-4px', right: '-4px', width: '18px', height: '18px', borderRadius: '50%', border: 'none', background: 'var(--danger-strong)', color: 'var(--white)', cursor: 'pointer', lineHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
                           <X size={12} />

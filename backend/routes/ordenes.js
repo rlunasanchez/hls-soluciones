@@ -1,7 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import pool from "../config/db.js";
-import { authMiddleware } from "../middleware/authMiddleware.js";
+import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
 import { filtrosOrdenes, leerPaginacion, numerarMarcadores } from "../utils/filtrosOrdenes.js";
 import { armarInsertOrden, armarUpdateOrden } from "../utils/camposOrden.js";
 import { resolverVinculos } from "./ordenesVinculos.js";
@@ -169,7 +169,7 @@ router.patch("/:id/tomar", authMiddleware, async (req, res) => {
   }
 });
 
-router.delete("/:id", authMiddleware, async (req, res) => {
+router.delete("/:id", authMiddleware, adminOnly, async (req, res) => {
   try {
     await pool.query("DELETE FROM ordenes_trabajo WHERE id = $1", [req.params.id]);
     res.json({ msg: "Orden eliminada" });

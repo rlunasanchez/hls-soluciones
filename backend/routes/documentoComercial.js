@@ -3,7 +3,7 @@
 // Versión PostgreSQL (rama `deploy/cloud`): $1…, RETURNING id y pool.connect(). En `main` hay una versión MySQL con el mismo contrato.
 import express from "express";
 import pool from "../config/db.js";
-import { authMiddleware } from "../middleware/authMiddleware.js";
+import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
 import { armarInsert, armarUpdate, texto, tal } from "../utils/documentoComercial.js";
 import { calcularMontos } from "../utils/cotizacionTotales.js";
 import { leerPaginacion, paginacion, numerarMarcadores } from "../utils/filtrosOrdenes.js";
@@ -164,7 +164,7 @@ export function crearRutasDocumento(cfg) {
     }
   });
 
-  router.delete("/:id", authMiddleware, async (req, res) => {
+  router.delete("/:id", authMiddleware, adminOnly, async (req, res) => {
     try {
       // Los ítems se borran solos (ON DELETE CASCADE)
       await pool.query(`DELETE FROM ${tabla} WHERE id = $1`, [req.params.id]);

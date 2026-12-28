@@ -14,7 +14,8 @@ Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: la
 | Qué | De tu PC | Al PC del cliente |
 |---|---|---|
 | `ordenes.js` | `C:\Users\Rodrigo\Desktop\hls cliente\backend\routes\ordenes.js` | `C:\HLS\backend\routes\` (reemplazar) |
-| carpeta `dist` completa (`index-pk54vyMx.js`) | `C:\Users\Rodrigo\Desktop\hls cliente\frontend\dist` | `C:\HLS\frontend\` (borrar antes la `dist` vieja) |
+| 5 archivos más de `routes` (v2.326, solo el admin elimina): `adjuntos.js`, `contactos.js`, `direcciones.js` y `documentoComercial.js` | `C:\Users\Rodrigo\Desktop\hls cliente\backend\routes\` | `C:\HLS\backend\routes\` (reemplazar) |
+| carpeta `dist` completa (nombre del archivo: el de la compilación del paquete) | `C:\Users\Rodrigo\Desktop\hls cliente\frontend\dist` | `C:\HLS\frontend\` (borrar antes la `dist` vieja) |
 Orden: 1) en `C:\HLS` renombrar `dist` a `dist-anterior` y copiar `ordenes.js` a `ordenes.js.anterior` (respaldo para volver); 2) pegar las dos cosas; 3) en cmd como administrador, un comando por línea: `schtasks /end /tn "HLS Servidor"` y luego `schtasks /run /tn "HLS Servidor"`; 4) Ctrl+F5 y `view-source:http://localhost:5001/` debe decir `index-pk54vyMx.js`. **No hace falta tocar la base de datos ni el `.env`**; el resto de `routes` no cambió. Si el cliente no lo quiere, sección 0b.
 
 **Pendientes y dudas abiertas**

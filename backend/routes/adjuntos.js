@@ -1,6 +1,6 @@
 import express from "express";
 import pool from "../config/db.js";
-import { authMiddleware } from "../middleware/authMiddleware.js";
+import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
 import { LIMITES, coincideConTipo, validarNuevoAdjunto } from "../utils/limitesAdjuntos.js";
 import { errorServidor } from "../utils/errores.js";
 
@@ -76,7 +76,7 @@ router.post("/migrado", authMiddleware, async (req, res) => {
   }
 });
 
-router.delete("/:id", authMiddleware, async (req, res) => {
+router.delete("/:id", authMiddleware, adminOnly, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (!id) return res.status(404).json({ msg: "Adjunto no encontrado" });

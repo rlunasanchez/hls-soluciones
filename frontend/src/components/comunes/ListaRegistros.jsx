@@ -4,7 +4,7 @@ import AccionesRegistro from "./AccionesRegistro";
 // desde las mismas columnas. columnas: [{ titulo, valor(registro), minuscula?, fila? }] (`minuscula`: no pasar a mayúsculas, para los
 // correos; `fila: false`: esa columna no sale como fila de la tarjeta porque ya va en su encabezado). tarjeta: { titulo(registro),
 // insignia?(registro) }. Los textos y columnas de cada módulo viven en su archivo `config*.js`.
-function ListaRegistros({ columnas, tarjeta, filas, onVer, onEditar, onEliminar, puedeEliminar = true }) {
+function ListaRegistros({ columnas, tarjeta, filas, onVer, onEditar, onEliminar, puedeEliminar }) {
   const acciones = (registro) => (
     <AccionesRegistro registro={registro} onVer={onVer} onEditar={onEditar} onEliminar={onEliminar} puedeEliminar={puedeEliminar} />
   );
