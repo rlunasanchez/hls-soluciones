@@ -48,8 +48,10 @@ function seccionCliente(cot) {
   <section class="sec">
     ${h2("Cliente")}
     <div class="grid" style="${DOS_CAMPOS}">
-      ${campo("Cliente", cot.cliente)}
-      ${campo("RUT", cot.rut, true)}${campos}
+      <div class="grid" style="grid-column: 1 / -1; grid-template-columns: 1fr 30mm; column-gap: 4mm">
+        ${campo("Cliente", cot.cliente)}
+        ${campo("RUT", cot.rut, true)}
+      </div>${campos}
     </div>
   </section>`;
 }
