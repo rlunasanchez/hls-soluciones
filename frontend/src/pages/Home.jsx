@@ -4,6 +4,7 @@ import { cerrarSesion } from "../utils/helpers";
 import { MENU_MODULOS, estiloBotonMenu, estiloBotonSalir } from "../utils/menuModulos";
 import BotonMenu from "../components/comunes/BotonMenu";
 import CalendarioInicio from "../components/inicio/CalendarioInicio";
+import ValorUF from "../components/inicio/ValorUF";
 
 // Tarjetas de la pantalla de inicio: los módulos del menú (utils/menuModulos.js) que llevan descripción: nombre, icono, color y color suave del círculo.
 const tarjetas = MENU_MODULOS.filter((m) => m.desc);
@@ -17,6 +18,7 @@ function Home() {
       <div className="header" style={{ background: 'var(--gradient)', padding: '20px 32px' }}>
         <div className="header-left" style={{ flexBasis: 'auto' }}>
           <h1 style={{ color: 'white' }}><HomeIcon size={28} /> HLS Soluciones</h1>
+          <ValorUF />
         </div>
         <div className="nav-buttons">
           <BotonMenu Icono={usuarios.Icono} texto={usuarios.label} onClick={() => navigate(usuarios.path)} estilo={estiloBotonMenu(usuarios)} />

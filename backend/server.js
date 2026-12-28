@@ -17,6 +17,7 @@ import informesRoutes from "./routes/informes.js";
 import adjuntosRoutes from "./routes/adjuntos.js";
 import apuntesRoutes from "./routes/apuntes.js";
 import respaldoRoutes from "./routes/respaldo.js";
+import indicadoresRoutes from "./routes/indicadores.js";
 
 dotenv.config();
 
@@ -69,6 +70,7 @@ app.use("/api/informes", informesRoutes);
 app.use("/api/adjuntos", adjuntosRoutes);
 app.use("/api/apuntes", apuntesRoutes);
 app.use("/api/respaldo", respaldoRoutes);
+app.use("/api/indicadores", indicadoresRoutes);
 
 // En la nube el frontend está en Vercel: si no hay carpeta dist, responde 404 en vez de un error en el log
 app.get("*", (req, res) => {
