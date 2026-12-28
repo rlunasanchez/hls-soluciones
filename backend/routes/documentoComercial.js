@@ -3,7 +3,7 @@
 // Versión MySQL. En `deploy/cloud` este archivo se porta a PostgreSQL a mano ($1…, RETURNING id, pool.connect()).
 import express from "express";
 import pool from "../config/db.js";
-import { authMiddleware } from "../middleware/authMiddleware.js";
+import { authMiddleware, adminOnly } from "../middleware/authMiddleware.js";
 import { armarInsert, armarUpdate, texto, tal } from "../utils/documentoComercial.js";
 import { calcularMontos } from "../utils/cotizacionTotales.js";
 import { leerPaginacion, paginacion } from "../utils/filtrosOrdenes.js";
@@ -161,7 +161,7 @@ export function crearRutasDocumento(cfg) {
     }
   });
 
-  router.delete("/:id", authMiddleware, async (req, res) => {
+  router.delete("/:id", authMiddleware, adminOnly, async (req, res) => {
     try {
       // Los ítems se borran solos (ON DELETE CASCADE)
       await pool.query(`DELETE FROM ${tabla} WHERE id = ?`, [req.params.id]);
