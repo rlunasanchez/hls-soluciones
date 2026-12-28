@@ -131,7 +131,7 @@ export function generarHtmlOrdenTrabajo(orden, opciones, imprime = "") {
       <div class="folio folio-esquina"><span class="l">Fecha</span><span class="v">${esc(fecha(orden.fecha))}</span></div>
       ${h2("Datos de Cliente")}
       <div class="grid grid-3">
-        ${campo("Cliente", orden.cliente)}
+        <div style="grid-column: span 2">${campo("Cliente", orden.cliente)}</div>
         ${campo("RUT", orden.rut, true)}${esPersona ? camposDireccion : ""}
         ${campo("Teléfono", orden.fono_principal, true)}
         ${campo("Email Cliente", orden.email)}
