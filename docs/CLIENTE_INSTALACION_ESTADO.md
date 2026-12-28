@@ -4,18 +4,14 @@ Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: la
 
 ## 0. PARA RETOMAR (cierre del 24-dic-2026; se retoma el LUNES 28-dic-2026 copiando al cliente)
 
-**Todo publicado en `main` y `deploy/cloud`** hasta la v2.326 (28-dic-2026; solo el administrador elimina; el dueño probó «Tomar esta OT» en su local y funciona; los PDF llevan el nombre guardado; falta ver qué dice el cliente); sin SQL de Neon. Lo único pendiente es **copiar al cliente**:
+**Publicado en `main` y `deploy/cloud` hasta la v2.326. La v2.327 (se quita «Tomar esta OT»; la firma «Técnico» del PDF de la OT lleva a quien imprime) está solo en local hasta que el dueño diga «sube»; sin SQL de Neon.** Lo pendiente es **copiar al cliente**:
 
-1. **`frontend\dist` → `C:\HLS\frontend\`** (borrar antes la `dist` vieja; origen: `Desktop\hls cliente\frontend\dist`, archivo esperado: el que traiga la carpeta `dist` del paquete en ese momento (la última compilación es de la v2.325: `index-pk54vyMx.js`)). Trae todo lo pendiente: v2.314 (OT impresa con Informe Técnico y Observaciones siempre), v2.316 (PDF de la cotización en dos columnas), v2.317 y v2.318 (OC desde la OT sin proveedor ni nada más que la asociación), v2.319 (más espacio entre tarjetas en OC y cotización) y v2.320 (el PDF lleva a quien imprime). Ctrl+F5; no hace falta reiniciar. Comprobar con `view-source:http://localhost:5001/`.
-2. Backend del cliente: **copiar también `backend\routes\ordenes.js`** (rutas nuevas de «Tomar esta OT»; `documentoComercial.js` y `cotizaciones.js` de la v2.315 ya están copiados). Antes de pegar, dejar los respaldos del punto 0b.A, y después reiniciar con `schtasks`. Si algún día cambia `backend\routes`, copiar y reiniciar con `schtasks /end` y `/run` (un comando por línea).
-3. **Plan del lunes, en orden:** (a) en `C:\HLS` dejar los respaldos de la sección 0b.A (`dist-anterior` y `ordenes.js.anterior`); (b) pegar `ordenes.js` y la `dist` nueva; (c) reiniciar con `schtasks /end /tn "HLS Servidor"` y luego `schtasks /run /tn "HLS Servidor"` (un comando por línea); (d) Ctrl+F5 y comprobar con `view-source:http://localhost:5001/`; (e) probar: «Tomar esta OT» en una OT de otro técnico (debe aparecer en Acciones; con documentos asociados pregunta si pasarlos), el PDF de una OT y de una cotización de otra persona (deben llevar el nombre **guardado**, no el de quien imprime) y una OC desde la OT (debe abrir sin proveedor); (f) preguntar al cliente qué le parece. Si no le gusta: sección 0b.
-
-**PLAN PARA SUBIR AL CLIENTE (copia con TeamViewer): 2 cosas, 5 archivos y una carpeta**
+**PLAN PARA SUBIR AL CLIENTE (copia con TeamViewer): 5 archivos de `routes` y la carpeta `dist`**
 | Qué | De tu PC | Al PC del cliente |
 |---|---|---|
-| 5 archivos de `routes`: `ordenes.js`, `adjuntos.js`, `contactos.js`, `direcciones.js` y `documentoComercial.js` | `C:\Users\Rodrigo\Desktop\hls cliente\backend\routes\` | `C:\HLS\backend\routes\` (reemplazar) |
-| carpeta `dist` completa (`index-TpGNk9-q.js`) | `C:\Users\Rodrigo\Desktop\hls cliente\frontend\dist` | `C:\HLS\frontend\` (borrar antes la `dist` vieja) |
-Orden: 1) en `C:\HLS` renombrar `dist` a `dist-anterior` y guardar copias de esos 5 archivos con la extensión `.anterior` (para volver); 2) pegar los 5 archivos y la `dist`; 3) en cmd como administrador, un comando por línea: `schtasks /end /tn "HLS Servidor"` y luego `schtasks /run /tn "HLS Servidor"`; 4) Ctrl+F5 y `view-source:http://localhost:5001/` debe decir `index-TpGNk9-q.js`; 5) probar: con un usuario **técnico** no debe aparecer «Eliminar» en ninguna lista (con el admin sí), «Tomar esta OT» en una OT de otro técnico, y una OC desde la OT sin proveedor. **No hace falta tocar la base de datos ni el `.env`.** Si el cliente no lo quiere, sección 0b.
+| 5 archivos de `routes`: `ordenes.js` (ya sin «Tomar»), `adjuntos.js`, `contactos.js`, `direcciones.js` y `documentoComercial.js` | `C:\Users\Rodrigo\Desktop\hls cliente\backend\routes\` | `C:\HLS\backend\routes\` (reemplazar) |
+| carpeta `dist` completa (compilación de la v2.327; el nombre del `index-….js` lo da la carpeta del paquete) | `C:\Users\Rodrigo\Desktop\hls cliente\frontend\dist` | `C:\HLS\frontend\` (borrar antes la `dist` vieja) |
+Orden: 1) en `C:\HLS` renombrar `dist` a `dist-anterior` y guardar copias de esos 5 archivos con la extensión `.anterior` (para volver); 2) pegar los 5 archivos y la `dist`; 3) en cmd como administrador, un comando por línea: `schtasks /end /tn "HLS Servidor"` y luego `schtasks /run /tn "HLS Servidor"`; 4) Ctrl+F5 y `view-source:http://localhost:5001/` debe mostrar el `index-….js` de la carpeta `dist` copiada; 5) probar: con un usuario **técnico** no debe aparecer «Eliminar» en ninguna lista (con el admin sí), **no** debe existir «Tomar esta OT», el PDF de una OT creada por otro usuario debe firmar «Técnico» con el nombre de quien imprime y una cotización sigue con su ejecutivo guardado, y una OC desde la OT sin proveedor. **No hace falta tocar la base de datos ni el `.env`.**
 
 **Pendientes y dudas abiertas**
 - **«La aplicación se cae al tomar el servidor con el Escritorio remoto de Chrome»**: sin diagnosticar (ver sección 4); hay que mirar en el momento de la caída.
@@ -31,27 +27,13 @@ Orden: 1) en `C:\HLS` renombrar `dist` a `dist-anterior` y guardar copias de eso
 - **Enter** en un campo no guarda el formulario (todos, menos Login y la nota de la agenda); **la ñ del técnico** se lee bien del token.
 
 **Lo que se decidió el 24-dic (para no repetir la conversación)**
-- El técnico de la OT y el ejecutivo de los documentos se cambian **solo desde la OT** con «Tomar esta OT»; los **PDF llevan siempre el nombre guardado** (no el de quien imprime) y no hay línea «Impreso por».
-- Al tomar una OT con documentos asociados (cotizaciones, OC, informes) la pantalla pregunta si también pasan a su nombre (por defecto no). No hay «Tomar» documento por documento (se puede agregar si aparece un caso real).
-- Los datos de ejemplo del dueño en su local (OT 02808 y 02809, cotizaciones 3804 a 3806) quedaron a nombre de Felipe Caceres para que él pruebe tomándolas con otro usuario.
+- **28-dic:** el cliente rechazó «Tomar esta OT»; solo quiere que la firma «Técnico» del PDF de la OT lleve a quien imprime. Cotización, OC e Informe llevan el ejecutivo guardado. No hay línea «Impreso por».
+- Los datos de ejemplo del dueño en su local (OT 02808 y 02809, cotizaciones 3804 a 3806) están a nombre de Felipe Caceres (sirven para probar la firma al imprimir con otro usuario).
 - Estado de GitHub al cierre: `main` y `deploy/cloud` con todo hasta la v2.324, más las etiquetas `respaldo-antes-quien-asigno` y `respaldo-nube-antes-quien-asigno`.
 
-## 0b. SI AL CLIENTE NO LE GUSTA lo de «quién asignó» (cómo volver atrás)
+## 0b. Lo de «quién asignó» (historial, ya resuelto el 28-dic-2026)
 
-Lo de «quién asignó» es esto: la firma «Técnico» de la OT y el Ejecutivo de Cotización, OC e Informe con **quien imprime** (v2.320; **desde la v2.323 los PDF vuelven a llevar el nombre guardado**), el botón **«Tomar esta OT»** (v2.321) y el traspaso opcional de los **documentos asociados** al tomar (v2.322). Todo está en commits aparte y con etiquetas, así que se puede deshacer sin tocar el resto (la corrección de la ñ, v2.312, es otra cosa y se queda).
-
-**A. Antes de copiar al cliente (el lunes): dejar el respaldo en su propio equipo**
-1. En `C:\HLS\frontend\`: renombrar `dist` a `dist-anterior` (y pegar la nueva `dist`).
-2. En `C:\HLS\backend\routes\`: copiar `ordenes.js` a `ordenes.js.anterior` antes de pegar el nuevo.
-Con eso, si no les gusta, se vuelve en 2 minutos: borrar la `dist` nueva y renombrar `dist-anterior` a `dist`; borrar `ordenes.js` y renombrar `ordenes.js.anterior` a `ordenes.js`; reiniciar con `schtasks /end /tn "HLS Servidor"` y `schtasks /run /tn "HLS Servidor"` (un comando por línea) y Ctrl+F5.
-
-**B. Deshacerlo también en el código (git), si se decide no usarlo**
-- Puntos de retorno: etiquetas `respaldo-antes-quien-asigno` (en `main`, `726520c`) y `respaldo-nube-antes-quien-asigno` (en `deploy/cloud`, `c962ca2`): el último commit antes de la v2.320.
-- En `main`: `git revert --no-commit -X ours e094b32 4e064ae 03aea52` y luego `git commit -m "Revierte lo de quien asigno"`.
-- En `deploy/cloud`: `git revert --no-commit -X ours cecfd69 98831b8 30aebe3` y luego `git commit`.
-- `-X ours` hace falta porque esos commits también tocaron `CAMBIOS.md` y `AGENTS.md`; probado en seco el 24-dic-2026: sin conflictos y el código queda idéntico al de la etiqueta. Después hay que quitar a mano de los documentos lo que describe esas funciones.
-- Publicar (si ya estaba publicado): `deploy/cloud` primero y `main` después; luego compilar la `dist` del cliente y copiar `dist` y `routes\ordenes.js` otra vez (como el paso A, con las versiones revertidas), y reiniciar con `schtasks`.
-- Se puede quedar con una parte: «Tomar esta OT» (v2.321 y v2.322) es independiente de «el PDF lleva a quien imprime» (v2.320): revertir solo `03aea52` (o `30aebe3`) quita lo de quien imprime y deja el botón; revertir `4e064ae` y `e094b32` quita el botón y deja lo de quien imprime.
+Estuvo «Tomar esta OT» (v2.321, v2.322 y v2.324) y el PDF con el nombre guardado (v2.323). **El cliente lo rechazó y la v2.327 lo quitó**: queda solo la firma «Técnico» del PDF de la OT con quien imprime. Para volver a tener «Tomar esta OT»: `git revert` del commit «v2.327» (`git log --grep "v2.327"`), publicar `deploy/cloud` y después `main`, y copiar `ordenes.js` y la `dist` al cliente. Puntos de retorno anteriores a todo esto: etiquetas `respaldo-antes-quien-asigno` (`main`, `726520c`) y `respaldo-nube-antes-quien-asigno` (`deploy/cloud`, `c962ca2`). Respaldo en el equipo del cliente al copiar: `dist-anterior` y los `.anterior` de `routes` (renombrar de vuelta y reiniciar con `schtasks`).
 
 ## 1. El equipo del cliente
 - **Servidor:** un solo equipo con **Windows 11 Home**, 3 usuarios, red local. Instalado el 22-dic-2026 con el paquete `hls cliente` (en el PC del dueño: `C:\Users\Rodrigo\Desktop\hls cliente`; **no está en git**).
@@ -88,8 +70,7 @@ Siempre en este orden, con el equipo sin uso:
 | PDF de la cotización: equipo y OT traídos de la OT, encabezado en dos columnas como la OC | v2.315 y v2.316 | `backend\routes\documentoComercial.js` y `cotizaciones.js` (+ reinicio con `schtasks`) y `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
 | OC creada desde la OT: solo queda asociada a la OT (sin proveedor, contacto, insumos ni comentario) | v2.317 y v2.318 | `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
 | Más espacio entre las tarjetas del PDF de la OC y de la cotización (la fila de dos columnas con su margen) | v2.319 | `frontend\dist` (archivo `index-DI_qBLKN.js`) | **por copiar** |
-| ~~El PDF lleva el nombre de quien lo imprime~~: **reemplazado en la v2.323**, los PDF llevan el nombre guardado (técnico de la OT, ejecutivo de cada documento) | v2.320 y v2.323 | `frontend\dist` (archivo `index-BNcrT3Pn.js`, que ya incluye lo de la v2.319) | **por copiar** |
-| «Tomar esta OT» (con traspaso opcional de los documentos asociados) y «Impreso por» en el PDF de la OT | v2.321 y v2.322 | `backend\routes\ordenes.js` (+ reinicio con `schtasks`) y `frontend\dist` | **por copiar** (el lunes, junto con la `dist`; ver 0b si no les gusta) |
+| Se quita «Tomar esta OT»; la firma «Técnico» del PDF de la OT lleva a quien imprime (los demás PDF, el ejecutivo guardado) | v2.327 | `backend\routes\ordenes.js` y `frontend\dist` (+ reinicio con `schtasks`) | **por copiar** (solo local hasta «sube») |
 
 ## 4. Pendientes y dudas abiertas
 - **Verificar en el cliente** que la última `dist` (`index-DpZIG1qo.js`) esté en `C:\HLS\frontend\dist` y que el técnico vea «ZUÑIGA» tras cerrar sesión y volver a entrar.
