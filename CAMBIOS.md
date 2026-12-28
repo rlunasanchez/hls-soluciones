@@ -71,7 +71,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Qué había:** unos 200 colores `#hex` escritos a mano en los estilos (`tablas.css` 43, `Clientes.css` 26…) y en los componentes (`#B45309`, `#DC2626`, `#0D9488`…), la lista de módulos con sus colores copiada en `Home.jsx` y en `menuModulos.js`, y ~57 colores repetidos dentro de los PDF. **Cómo quedó:** (1) **la paleta completa vive en `:root` de `styles/base.css`** (las variables que ya existían más 46 nuevas con el valor exacto: `--white`, `--teal`, `--danger-strong`, `--warning-dark`, `--surface-soft`, `--slate-700`…; el degradado ahora usa `--primary` y `--accent`) y los 196 colores de los estilos y de los componentes pasaron a `var(--…)`; (2) **`utils/menuModulos.js` es la única lista de módulos**: suma `fondo` (color suave del círculo) y `desc` y la pantalla de inicio arma sus tarjetas desde ahí (se borró la lista copiada de `Home.jsx`); (3) **`utils/pdfColores.js` (`PDF_COLOR`)** centraliza los 29 colores de los 4 PDF (cada PDF es un HTML aparte que no hereda las variables CSS). **Único color que se queda escrito:** el blanco del `<canvas>` de las miniaturas de los adjuntos (`utils/adjuntos.js`): un canvas no entiende `var()`. **Para un color nuevo:** agregarlo a `:root` y usar `var(--nombre)`; nunca escribir `#…` en un componente. **Probado:** 34 capturas de pantalla (login, inicio y las 9 listas en escritorio y celular, 8 formularios nuevos, la OT con documentos asociados, un menú «Acciones», una confirmación y un aviso) **idénticas byte a byte** antes y después, y el HTML de los 4 PDF (6 casos, con la OT de garantía y la mínima) **igual** antes y después. **Cómo volver:** `git revert` del commit de la v2.284.
 
-### v2.331: nombre del cliente en una sola línea en los PDF de OT, cotización y OC — solo local (solo frontend, sin SQL de Neon)
+### v2.331: nombre del cliente en una sola línea en los PDF de OT, cotización y OC — PUBLICADA EL 28-DIC-2026 en `main` y `deploy/cloud` (solo frontend, sin SQL de Neon)
 
 **Qué es:** el nombre del cliente (por ejemplo «AGENCIA DE ADUANAS HERNAN TELLERIA») salía partido en dos líneas en el PDF de la **OT** y de la **cotización**. Ahora cabe en una sola línea; si el nombre es mucho más largo, baja a una segunda línea como antes. La **Orden de Compra** ya lo mostraba en una línea (su Razón social ya tenía ese ancho), así que no cambió.
 
@@ -80,7 +80,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 - **Prueba (Chrome, PDF generado con el nombre de 34 y de 54 letras):** con 34 letras las tres quedan en 1 línea (antes la OT y la cotización tenían 2); con 54 letras la OT cabe en 1 línea y la cotización y la OC bajan a 2. Revisadas las capturas de la OT y la cotización. Build sin errores.
 - **Cómo volver:** `git revert` del commit «v2.331».
 
-### v2.330: más espacio para el nombre del cliente en la lista de OT — solo local (solo frontend, sin SQL de Neon)
+### v2.330: más espacio para el nombre del cliente en la lista de OT — PUBLICADA EL 28-DIC-2026 en `main` y `deploy/cloud` (solo frontend, sin SQL de Neon)
 
 **Qué es:** en la lista de Órdenes de Trabajo (el mantenedor) la columna **Cliente** es más ancha y el nombre largo **baja a una segunda o tercera línea** en vez de cortarse con «…». No se quitó ningún campo: siguen todas las columnas. Las otras columnas (Equipo, Técnico…) se angostan un poco para dar ese espacio; el Equipo, que ya se cortaba con «…», se corta un poco antes.
 
@@ -88,7 +88,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 - **Prueba (Chrome, 5 OT con nombres de hasta 71 letras):** a 1366 px y a 1024 px ningún nombre queda cortado y la tabla no desborda; antes 3 de 5 se cortaban.
 - **Cómo volver:** `git revert` del commit «v2.330».
 
-### v2.329: «Cant.» y su valor centrados en el PDF de la cotización — solo local (solo frontend, sin SQL de Neon)
+### v2.329: «Cant.» y su valor centrados en el PDF de la cotización — PUBLICADA EL 28-DIC-2026 en `main` y `deploy/cloud` (solo frontend, sin SQL de Neon)
 
 **Qué es:** en la tabla de ítems del PDF de la **cotización**, el encabezado «Cant.» y la cantidad (por ejemplo 1) quedan **centrados** entre sí (antes iban a la derecha). La Orden de Compra comparte la misma tabla y **no cambia** (sigue a la derecha).
 
