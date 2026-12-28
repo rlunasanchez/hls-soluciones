@@ -6,7 +6,7 @@ import OrdenAcciones from "./OrdenAcciones";
 import { capitalizarNombre } from "../../utils/helpers";
 import { fechaDia } from "../../utils/fechas";
 
-function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtroCliente, onFiltroClienteChange, filtroSerie, onFiltroSerieChange, filtroEstado, onFiltroEstadoChange, filtroGarantia, onFiltroGarantiaChange, filtroFechaDesde, onFiltroFechaDesdeChange, filtroFechaHasta, onFiltroFechaHastaChange, onLimpiar, onNueva, paginaActual, totalPaginas, onPageChange, onVer, onEditar, onEliminar, onInforme, onCotizacion, onOrdenCompra, onPDF, onTomar }) {
+function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtroCliente, onFiltroClienteChange, filtroSerie, onFiltroSerieChange, filtroEstado, onFiltroEstadoChange, filtroGarantia, onFiltroGarantiaChange, filtroFechaDesde, onFiltroFechaDesdeChange, filtroFechaHasta, onFiltroFechaHastaChange, onLimpiar, onNueva, paginaActual, totalPaginas, onPageChange, onVer, onEditar, onEliminar, onInforme, onCotizacion, onOrdenCompra, onPDF }) {
 
   return (
     <>
@@ -155,7 +155,7 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                         onEliminar={onEliminar}
                         onInforme={onInforme}
                         onCotizacion={onCotizacion} onOrdenCompra={onOrdenCompra}
-                        onPDF={onPDF} onTomar={onTomar}
+                        onPDF={onPDF}
                       />
                     </td>
                   </tr>
@@ -213,7 +213,7 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                     onEliminar={onEliminar}
                     onInforme={onInforme}
                     onCotizacion={onCotizacion} onOrdenCompra={onOrdenCompra}
-                    onPDF={onPDF} onTomar={onTomar}
+                    onPDF={onPDF}
                   />
                 </div>
               </div>

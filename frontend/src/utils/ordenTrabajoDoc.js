@@ -52,7 +52,7 @@ function seccionObservaciones(orden) {
   return `<section class="sec">${h2("Observaciones", extra)}<div class="txt" style="min-height: 14mm">${esc(orden.observaciones)}</div></section>`;
 }
 
-function piePagina(orden) {
+function piePagina(orden, imprime) {
   return `
   <div class="pie">
     <div class="firmas">
@@ -62,7 +62,7 @@ function piePagina(orden) {
       </div>
       <div class="firma-linea">
         <div class="t">Técnico</div>
-        <div class="n">${esc(capitalizarNombre(orden.tecnico_asignado))}</div>
+        <div class="n">${esc(capitalizarNombre(imprime || orden.tecnico_asignado))}</div>
       </div>
     </div>
     <div class="legales">
@@ -99,7 +99,7 @@ const ESTILOS = `${ESTILOS_COMUNES}${ESTILOS_CAJA_TITULO}
 // orden: fila cruda de la OT (snake_case, tal como llega del listado GET /api/ordenes).
 // opciones: booleanos por sección (contacto, averia, firma; el informe técnico y las observaciones salen siempre) + array de booleanos alineado 1:1 con derivarListas(orden).insumos.
 // La OT tiene un solo contacto; opciones.contacto === false lo omite del PDF.
-export function generarHtmlOrdenTrabajo(orden, opciones) {
+export function generarHtmlOrdenTrabajo(orden, opciones, imprime = "") {
   const { insumos, direccionesExtra } = derivarListas(orden);
   const numero = String(orden.numero_orden || "").split("-").pop() || "—";
   const ciudad = resolverCiudad(orden, direccionesExtra);
@@ -159,7 +159,7 @@ export function generarHtmlOrdenTrabajo(orden, opciones) {
   // «Informe Técnico» y «Observaciones» salen SIEMPRE (con su recuadro vacío si no tienen texto): la OT impresa se ve completa
   const seccionActividad = seccionTexto("Informe Técnico", orden.actividad);
   const seccionObs = seccionObservaciones(orden);
-  const pie = opciones.firma ? piePagina(orden) : "";
+  const pie = opciones.firma ? piePagina(orden, imprime) : "";
 
   return `<!DOCTYPE html>
 <html lang="es">

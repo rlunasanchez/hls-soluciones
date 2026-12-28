@@ -140,14 +140,6 @@ export const tecnicoDeSesion = () => {
   return toUpper(nombre || usuario || "").replace(/[^A-ZÁÉÍÓÚÑ\s]/g, "");
 };
 
-// ¿La OT está a nombre de otro? (para ofrecer «Tomar esta OT»: solo si el técnico guardado no es quien tiene la sesión)
-export const esDeOtroTecnico = (tecnicoGuardado) => !mismoTecnico(tecnicoGuardado, tecnicoDeSesion());
-
-// Compara dos nombres de técnico sin depender de su formato (mayúsculas, espacios dobles, signos): así da igual quién guardó el nombre (el
-// formulario o el servidor al «tomar» la OT) y no hay que mantener la misma regla de normalización en los dos lados.
-const soloLetras = (v) => toUpper(v || "").replace(/[^A-ZÁÉÍÓÚÑ]/g, "");
-export const mismoTecnico = (a, b) => soloLetras(a) !== "" && soloLetras(a) === soloLetras(b);
-
 // Una persona no tiene contacto: va sin datos de contacto y con la dirección que tiene vinculada
 // (copia, snapshot). En una empresa el contacto y la dirección se eligen aparte.
 const datosDelTipo = (cliente) => cliente.tipo === "PERSONA"

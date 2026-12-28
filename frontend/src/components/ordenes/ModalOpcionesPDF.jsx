@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { X, FileDown } from "lucide-react";
 import { derivarListas, generarHtmlOrdenTrabajo, tituloDocumento } from "../../utils/ordenTrabajoDoc";
 import { imprimirHtml } from "../../utils/imprimir";
+import { cargarPerfilSesion } from "../../utils/perfilSesion";
 
 // Modal de opciones antes de generar el PDF de la Orden de Trabajo: deja
 // elegir qué insumos y qué secciones (contacto, falla, firma) entran en el documento; el informe técnico y las observaciones salen siempre. La OT tiene un solo contacto,
@@ -33,8 +34,10 @@ function ModalOpcionesPDF({ orden, onClose }) {
 
   const numero = String(orden.numero_orden || "").split("-").pop() || "—";
 
-  const generar = () => {
-    imprimirHtml(generarHtmlOrdenTrabajo(orden, opciones), tituloDocumento(orden));
+  // La firma «Técnico» del PDF lleva a quien imprime (si no hay perfil, el técnico guardado en la OT); lo guardado no cambia.
+  const generar = async () => {
+    const yo = await cargarPerfilSesion();
+    imprimirHtml(generarHtmlOrdenTrabajo(orden, opciones, yo.nombre || yo.usuario || ""), tituloDocumento(orden));
     onClose();
   };
 

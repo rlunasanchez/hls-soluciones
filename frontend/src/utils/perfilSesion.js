@@ -3,7 +3,8 @@ import { parseToken } from "./helpers";
 
 // Perfil del usuario que tiene la sesión (usuario, nombre, email). Sale de la BD (/api/auth/perfil) para reflejar los cambios de Usuarios sin
 // cerrar sesión; si falla, del token. Se guarda en memoria mientras sea la misma sesión (si cambia el token, se vuelve a pedir).
-// Lo usa el ejecutivo de los documentos nuevos (los PDF llevan siempre el nombre guardado en el documento).
+// Lo usan el ejecutivo de los documentos nuevos (los PDF de cotización, OC e informe llevan el nombre guardado en el documento) y la firma «Técnico»
+// del PDF de la OT, que lleva a quien imprime.
 let guardado = null;
 
 export async function cargarPerfilSesion() {

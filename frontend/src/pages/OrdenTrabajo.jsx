@@ -20,7 +20,6 @@ import OrdenFormObservaciones from "../components/ordenes/OrdenFormObservaciones
 import useAsociadosDeOrden from "../hooks/useAsociadosDeOrden";
 import useOrdenDesdeNavegacion from "../hooks/useOrdenDesdeNavegacion";
 import useGuardarOrden from "../hooks/useGuardarOrden";
-import useTomarOrden from "../hooks/useTomarOrden";
 import useAdjuntosOrden from "../hooks/useAdjuntosOrden";
 import useOrdenesListado from "../hooks/useOrdenesListado";
 import useOrdenFormulario from "../hooks/useOrdenFormulario";
@@ -80,14 +79,6 @@ function OrdenTrabajo() {
     }
   };
 
-  // «Tomar esta OT»: el técnico pasa a ser quien tiene la sesión; se refresca el listado y, si está abierta, la cabecera del formulario
-  const { tomar } = useTomarOrden({
-    alTomar: (orden, nombre) => {
-      fetchOrdenes();
-      if (orden.id === editingId) setNuevaOrden((prev) => ({ ...prev, tecnicoAsignado: nombre }));
-    }
-  });
-
   // Guardar la orden, y generar su PDF o ir a crear una cotización
   const { guardando, guardarOrden, generarPDFOrdenActual, irAInformeOrdenActual, irACotizacionOrdenActual, irAOrdenCompraOrdenActual } = useGuardarOrden({
     nuevaOrden, insumos, clienteSeleccionado, editingId, setEditingId, editarOrden,
@@ -144,7 +135,6 @@ function OrdenTrabajo() {
             onCotizacion={(orden) => navigate('/cotizaciones', { state: { orden } })}
             onOrdenCompra={(orden) => navigate('/orden-compra', { state: { orden } })}
             onPDF={setOrdenParaPDF}
-            onTomar={tomar}
           />
           </div>
         ) : (
@@ -234,7 +224,6 @@ function OrdenTrabajo() {
                 soloLectura={soloLectura} editingId={editingId} guardando={guardando}
                 onCerrar={cerrarFormulario} onGuardarCambios={(e) => guardarOrden(e, true)}
                 onPDF={generarPDFOrdenActual} onInforme={irAInformeOrdenActual} onCotizacion={irACotizacionOrdenActual} onOrdenCompra={irAOrdenCompraOrdenActual}
-                onTomar={() => tomar({ id: editingId, numeroOrden: nuevaOrden.numeroOrden })} tecnicoGuardado={nuevaOrden.tecnicoAsignado}
               />
             </form>
             </div>
