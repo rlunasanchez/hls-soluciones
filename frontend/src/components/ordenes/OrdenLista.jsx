@@ -113,7 +113,7 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                 <tr>
                   <th>N° Orden</th>
                   <th>Fecha</th>
-                  <th>Cliente</th>
+                  <th className="col-cliente">Cliente</th>
                   <th>Equipo</th>
                   <th>Técnico</th>
                   <th>Estado</th>
@@ -132,7 +132,7 @@ function OrdenLista({ ordenes, loading, filtroNumeroOrden, onFiltroChange, filtr
                     <td data-label="Fecha">
                       {fechaDia(orden.fecha)}
                     </td>
-                    <td data-label="Cliente">{orden.cliente}</td>
+                    <td className="col-cliente" data-label="Cliente">{orden.cliente}</td>
                     <td data-label="Equipo">
                       {orden.equipo} {orden.marca} {orden.modelo}
                     </td>
