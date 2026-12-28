@@ -4,14 +4,14 @@ Nota para quien retome el trabajo (persona o Claude). **No contiene claves**: la
 
 ## 0. PARA RETOMAR (cierre del 24-dic-2026; se retoma el LUNES 28-dic-2026 copiando al cliente)
 
-**Publicado en `main` y `deploy/cloud` hasta la v2.326. La v2.327 (se quita «Tomar esta OT»; la firma «Técnico» del PDF de la OT lleva a quien imprime) está solo en local hasta que el dueño diga «sube»; sin SQL de Neon.** Lo pendiente es **copiar al cliente**:
+**Publicado en `main` y `deploy/cloud` hasta la v2.327 (28-dic-2026: se quita «Tomar esta OT»; la firma «Técnico» del PDF de la OT lleva a quien imprime); sin SQL de Neon.** Lo pendiente es **copiar al cliente**:
 
 **PLAN PARA SUBIR AL CLIENTE (copia con TeamViewer): 5 archivos de `routes` y la carpeta `dist`**
 | Qué | De tu PC | Al PC del cliente |
 |---|---|---|
 | 5 archivos de `routes`: `ordenes.js` (ya sin «Tomar»), `adjuntos.js`, `contactos.js`, `direcciones.js` y `documentoComercial.js` | `C:\Users\Rodrigo\Desktop\hls cliente\backend\routes\` | `C:\HLS\backend\routes\` (reemplazar) |
-| carpeta `dist` completa (compilación de la v2.327; el nombre del `index-….js` lo da la carpeta del paquete) | `C:\Users\Rodrigo\Desktop\hls cliente\frontend\dist` | `C:\HLS\frontend\` (borrar antes la `dist` vieja) |
-Orden: 1) en `C:\HLS` renombrar `dist` a `dist-anterior` y guardar copias de esos 5 archivos con la extensión `.anterior` (para volver); 2) pegar los 5 archivos y la `dist`; 3) en cmd como administrador, un comando por línea: `schtasks /end /tn "HLS Servidor"` y luego `schtasks /run /tn "HLS Servidor"`; 4) Ctrl+F5 y `view-source:http://localhost:5001/` debe mostrar el `index-….js` de la carpeta `dist` copiada; 5) probar: con un usuario **técnico** no debe aparecer «Eliminar» en ninguna lista (con el admin sí), **no** debe existir «Tomar esta OT», el PDF de una OT creada por otro usuario debe firmar «Técnico» con el nombre de quien imprime y una cotización sigue con su ejecutivo guardado, y una OC desde la OT sin proveedor. **No hace falta tocar la base de datos ni el `.env`.**
+| carpeta `dist` completa (compilación de la v2.327, archivo `index-tdQSrW_4.js`) | `C:\Users\Rodrigo\Desktop\hls cliente\frontend\dist` | `C:\HLS\frontend\` (borrar antes la `dist` vieja) |
+Orden: 1) en `C:\HLS` renombrar `dist` a `dist-anterior` y guardar copias de esos 5 archivos con la extensión `.anterior` (para volver); 2) pegar los 5 archivos y la `dist`; 3) en cmd como administrador, un comando por línea: `schtasks /end /tn "HLS Servidor"` y luego `schtasks /run /tn "HLS Servidor"`; 4) Ctrl+F5 y `view-source:http://localhost:5001/` debe decir `index-tdQSrW_4.js`; 5) probar: con un usuario **técnico** no debe aparecer «Eliminar» en ninguna lista (con el admin sí), **no** debe existir «Tomar esta OT», el PDF de una OT creada por otro usuario debe firmar «Técnico» con el nombre de quien imprime y una cotización sigue con su ejecutivo guardado, y una OC desde la OT sin proveedor. **No hace falta tocar la base de datos ni el `.env`.**
 
 **Pendientes y dudas abiertas**
 - **«La aplicación se cae al tomar el servidor con el Escritorio remoto de Chrome»**: sin diagnosticar (ver sección 4); hay que mirar en el momento de la caída.
@@ -70,7 +70,7 @@ Siempre en este orden, con el equipo sin uso:
 | PDF de la cotización: equipo y OT traídos de la OT, encabezado en dos columnas como la OC | v2.315 y v2.316 | `backend\routes\documentoComercial.js` y `cotizaciones.js` (+ reinicio con `schtasks`) y `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
 | OC creada desde la OT: solo queda asociada a la OT (sin proveedor, contacto, insumos ni comentario) | v2.317 y v2.318 | `frontend\dist` | **copiado el 23-dic** (verificado: `index-CQpglJuB.js`) |
 | Más espacio entre las tarjetas del PDF de la OC y de la cotización (la fila de dos columnas con su margen) | v2.319 | `frontend\dist` (archivo `index-DI_qBLKN.js`) | **por copiar** |
-| Se quita «Tomar esta OT»; la firma «Técnico» del PDF de la OT lleva a quien imprime (los demás PDF, el ejecutivo guardado) | v2.327 | `backend\routes\ordenes.js` y `frontend\dist` (+ reinicio con `schtasks`) | **por copiar** (solo local hasta «sube») |
+| Se quita «Tomar esta OT»; la firma «Técnico» del PDF de la OT lleva a quien imprime (los demás PDF, el ejecutivo guardado) | v2.327 | `backend\routes\ordenes.js` y `frontend\dist` (+ reinicio con `schtasks`) | **por copiar** (publicada el 28-dic-2026; falta copiarla al cliente) |
 
 ## 4. Pendientes y dudas abiertas
 - **Verificar en el cliente** que la última `dist` (`index-DpZIG1qo.js`) esté en `C:\HLS\frontend\dist` y que el técnico vea «ZUÑIGA» tras cerrar sesión y volver a entrar.
