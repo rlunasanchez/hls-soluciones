@@ -2,6 +2,16 @@
 
 Lista de lo que conviene hacer **más adelante**, ordenada por importancia. Nada de esto está hecho todavía. Cada punto dice qué es, por qué y cómo se haría. Antes de empezar uno, preguntar al dueño y hacerlo primero en local (reglas de `AGENTS.md`).
 
+## Alcance acordado (29-dic-2026) y avance
+**No se agregan módulos nuevos.** Las mejoras son de **código, rendimiento, CSS y consultas** (más la revisión de la demo y el respaldo). Lo que sea un módulo o una función nueva (por ejemplo el historial de quién cambió qué) queda **fuera de alcance por ahora**.
+
+**Hecho el 29-dic-2026:**
+- **Respaldo probado (punto 2):** se sembraron datos en todas las tablas (con ñ, tildes, comillas y saltos de línea), se pidió un respaldo real por `POST /api/respaldo`, se cargó en una base vacía creada con `crear_tablas.sql` y se comparó fila por fila: **13 tablas con el mismo contenido, sin usuarios ni contraseñas en el archivo, 17 de 17 comprobaciones** (MySQL). Pendiente: la misma prueba en PostgreSQL y dejar el resultado en `docs/RESPALDO.md`. (Las tablas de vínculos cliente-contacto y cliente-dirección no tenían filas en esa prueba; conviene repetirla con ellas llenas.)
+- **Consultas y rendimiento (medido con 20.001 OT, 9.002 cotizaciones y 6.001 clientes en MySQL):** todos los listados y búsquedas responden en **3 a 44 ms** (OT página 1: 19 ms; OT página 1.500: 44 ms; cotizaciones con filtro por cliente: 15 ms). Los tres conteos de documentos asociados que lleva cada OT (`cotizaciones_count`, `ordenes_compra_count`, `informes_count`) usan sus índices (`idx_orden_id`, `idx_oc_orden_id`, `idx_inf_orden_id`). **No hace falta tocar las consultas por ahora.**
+- **Código sin uso:** se quitó `handleLogout` de `App.jsx` (no lo usaba nadie; `Home` no recibe esa propiedad).
+
+**Hallazgo: carga de pantallas (rendimiento del frontend).** Todas las pantallas viajan juntas en un solo archivo de ~514 kB (57 kB de CSS), incluso para ver el Login. Probado el 29-dic: cargar cada pantalla solo cuando se entra (`React.lazy` en `App.jsx`) baja el JavaScript inicial a **~217 kB**, pero **cambia el orden en que se cargan los CSS y descuadra varias pantallas** (la barra de filtros de las listas de Clientes, Contactos, Direcciones, Equipos, Cotizaciones, OC, Informes y Usuarios, entre otras: 17 de 22 capturas distintas píxel a píxel; incluso dejando todo el CSS en un solo archivo hubo 15 capturas distintas). **Se descartó y no se aplicó.** Para hacerlo bien, primero hay que **ordenar el CSS** (punto 8: que cada clase se defina en un solo lugar y sin depender del orden de carga), y recién después dividir las pantallas, comprobando con capturas antes y después (método: compilar dos versiones y compararlas con `vite preview` y capturas de todas las pantallas a 1366 y 375 px).
+
 ## Cómo están las bases de datos (para no confundirse)
 - **MySQL local = la del cliente** (rama `main`; la instalación del cliente corre en `C:\HLS`).
 - **PostgreSQL en Neon = el portafolio del dueño** (rama `deploy/cloud`, Render + Vercel): es una demostración en la web, **no** el sistema del cliente.
@@ -18,7 +28,7 @@ Lista de lo que conviene hacer **más adelante**, ordenada por importancia. Nada
   - Un aviso visible: «Demostración con datos ficticios».
   - Revisar que no se vea el nombre ni el logo del cliente en la demo.
 
-### 2. Respaldo automático probado y plan de restauración
+### 2. Respaldo automático probado y plan de restauración — PARCIALMENTE HECHO (MySQL probado el 29-dic; falta PostgreSQL y documentarlo)
 - **Por qué:** hoy hay respaldo diario a las 18:00 en el cliente y el botón «Respaldar base de datos», pero conviene **probar una restauración completa** y dejar el procedimiento escrito.
 - **Qué hacer:** restaurar un respaldo en una base de prueba, comprobar que el programa arranca con él, y dejar el resultado en `docs/RESPALDO.md`. Revisar dónde se guardan las copias del cliente (no solo en el mismo disco) y que el respaldo incluya los adjuntos si hace falta.
 
@@ -28,7 +38,7 @@ Lista de lo que conviene hacer **más adelante**, ordenada por importancia. Nada
 - **Por qué:** hoy los cambios de pantalla se prueban a mano o con scripts sueltos; un cambio puede romper algo lejano.
 - **Qué hacer:** pruebas automáticas (por ejemplo con Vitest para las utilidades y con pruebas de la API) de: numeración de folios (OT 2800, cotización 3800, informe 1800, OC 4800), permisos (solo el admin elimina), cálculo de montos de cotización y OC, y los PDF (firma «Técnico», nombre del cliente en una línea). Dejarlas en una carpeta `tests/` e incluirlas en el flujo antes de subir.
 
-### 4. Historial de quién cambió qué (trazabilidad)
+### 4. Historial de quién cambió qué (trazabilidad) — FUERA DE ALCANCE POR AHORA (es una función nueva)
 - **Por qué:** hoy solo se guarda la fecha de creación y de actualización, sin el usuario. Si hay una disputa, no queda rastro.
 - **Qué hacer:** retomar el diseño de `docs/TRAZABILIDAD.md` (se eliminó del código el 9-dic-2026 y nunca se publicó): tabla de historial con usuario, fecha y cambios campo por campo, apartado plegado y de solo lectura en la OT y la cotización. Hay etiquetas y parches guardados para recuperarlo. Decidir con el dueño si registra también las eliminaciones.
 
@@ -47,7 +57,7 @@ Lista de lo que conviene hacer **más adelante**, ordenada por importancia. Nada
 - Guardar el último valor de la UF en un archivo para que sobreviva a reinicios sin internet (hoy se pierde al reiniciar).
 - Definir una fuente de respaldo adicional o un valor manual si fallan las dos fuentes gratuitas.
 
-### 8. Orden y mantenimiento del código
+### 8. Orden y mantenimiento del código (CSS, código sin uso) — SIGUIENTE TRAMO; es el requisito para poder dividir las pantallas (ver «Hallazgo» arriba)
 - Reducir estilos en línea en los formularios y llevarlos a clases compartidas.
 - Pasada de revisión de código sin uso y de archivos cercanos a 400 líneas.
 - Instalar ESLint en el proyecto (hoy no está) para detectar nombres sin definir y variables sin usar.
