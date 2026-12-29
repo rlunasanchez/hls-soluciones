@@ -89,6 +89,15 @@ export function crearRutasDocumento(cfg) {
     }
   });
 
+  // Folio que recibiría el próximo documento (solo para informarlo en pantalla; el folio real lo asigna el servidor al guardar). Va antes de /:id.
+  router.get("/siguiente-folio", authMiddleware, async (req, res) => {
+    try {
+      res.json({ folio: await calcularSiguienteFolio(pool) });
+    } catch (err) {
+      errorServidor(res, err);
+    }
+  });
+
   router.get("/:id", authMiddleware, async (req, res) => {
     try {
       const result = await pool.query(`SELECT ${columnasDetalle} FROM ${tabla} t ${unionOrden} WHERE t.id = $1`, [req.params.id]);

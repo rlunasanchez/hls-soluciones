@@ -60,6 +60,7 @@ function Cotizaciones() {
             onVer={(cot) => form.cargarCotizacion(cot, true)}
             onEditar={(cot) => form.cargarCotizacion(cot, false)}
             onEliminar={eliminar}
+            onDuplicar={form.duplicarCotizacion}
             onPDF={(cot) => generarPDF(cot.id)}
           />
         </div>

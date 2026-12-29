@@ -8,14 +8,16 @@ import { fechaDia } from "../../utils/fechas";
 // - textos: { nueva ("Nueva Cotización"), cargando, vacio, Icono }; etiquetaTercero: "Cliente" / "Proveedor".
 // - filtros: [{ valor, onChange, placeholder }]; marcaOT: muestra el punto «Con OT» (solo cotizaciones).
 // - columnaExtra: { titulo, valor(fila) } para una columna propia (la OC: su Estado).
+// - onDuplicar(fila): agrega «Duplicar» al menú de las filas sin OT (solo Cotizaciones).
 // - sinTotal: sin la columna Total (el Informe Técnico no tiene montos). Sin `textos.nueva` no hay botón «Nuevo» (el informe se crea desde la OT).
 function DocumentoLista({
   filas, loading, textos, etiquetaTercero = "Cliente", filtros, onLimpiar, onNueva,
   paginaActual, totalPaginas, onPageChange, onVer, onEditar, onEliminar, onPDF,
-  marcaOT = false, columnaExtra = null, sinTotal = false
+  marcaOT = false, columnaExtra = null, sinTotal = false, onDuplicar = null
 }) {
   const { Icono } = textos;
-  const acciones = (fila) => <MenuAcciones fila={fila} onVer={onVer} onEditar={onEditar} onEliminar={onEliminar} onPDF={onPDF} />;
+  // «Duplicar» solo en los documentos sueltos (sin OT asociada).
+  const acciones = (fila) => <MenuAcciones fila={fila} onVer={onVer} onEditar={onEditar} onEliminar={onEliminar} onPDF={onPDF} onDuplicar={onDuplicar && !fila.orden_id ? onDuplicar : null} />;
   const puntoOT = (fila) => (
     <span className="ot-dot" title={`Asociada a OT ${fila.orden_numero || `#${fila.orden_id}`}`}><Check size={14} strokeWidth={3} aria-label="Asociada a una OT" /></span>
   );

@@ -26,3 +26,8 @@ export const fechaHoraCL = (valor) => {
   const hora = partes(valor, { hour: "2-digit", minute: "2-digit", hour12: false });
   return dia && hora ? `${dia} ${hora}` : dia;
 };
+
+// Días de calendario entre dos días AAAA-MM-DD (b - a) y suma de días a un día AAAA-MM-DD, sin horas ni zonas horarias (se calcula en UTC).
+const diaUtc = (iso) => { const [a, m, d] = String(iso).split("-").map(Number); return Date.UTC(a, m - 1, d); };
+export const diasEntre = (a, b) => Math.round((diaUtc(b) - diaUtc(a)) / 86400000);
+export const sumarDias = (iso, n) => { const f = new Date(diaUtc(iso) + n * 86400000); return `${f.getUTCFullYear()}-${dos(f.getUTCMonth() + 1)}-${dos(f.getUTCDate())}`; };
