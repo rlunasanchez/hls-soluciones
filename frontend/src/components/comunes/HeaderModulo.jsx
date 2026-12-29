@@ -6,7 +6,8 @@ import { cerrarSesion } from "../../utils/helpers";
 
 // Encabezado de todas las pantallas de módulo: título con su icono y el menú del sistema (utils/menuModulos.js)
 // sin el botón de la pantalla actual, más Cerrar Sesión. Reemplaza a los siete Header* que había, todos iguales.
-function HeaderModulo({ titulo, Icono, onLogout = cerrarSesion }) {
+// `extra` (opcional): algo que va al final, después del botón Cerrar Sesión, p. ej. el valor de la UF en Cotizaciones.
+function HeaderModulo({ titulo, Icono, extra = null, onLogout = cerrarSesion }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -20,6 +21,7 @@ function HeaderModulo({ titulo, Icono, onLogout = cerrarSesion }) {
           <BotonMenu key={item.path} Icono={item.Icono} texto={item.label} onClick={() => navigate(item.path)} estilo={estiloBotonMenu(item)} />
         ))}
         <BotonMenu Icono={LogOut} texto="Cerrar Sesión" onClick={onLogout} estilo={estiloBotonSalir()} />
+        {extra}
       </div>
     </div>
   );
