@@ -143,9 +143,6 @@ td.col-ot-dot {
 
 /* Contacto (OT): Buscar Contacto + los 4 campos en la misma grilla,
    siempre 3 columnas (fila 1: Buscar/Contacto/Fono, fila 2: Email/Cargo) */
-.of-contacto-grid {
-  grid-template-columns: repeat(3, 1fr);
-}
 
 /* =========================
    CHECK CUSTOM (Otras Direcciones / Otros Contactos)
@@ -209,14 +206,6 @@ input[type="checkbox"].of-check:focus-visible {
   outline-offset: 2px;
 }
 
-input[type="checkbox"].of-check--direcciones {
-  --check-color: var(--sky);
-}
-
-input[type="checkbox"].of-check--contactos {
-  --check-color: var(--success);
-}
-
 /* Buscadores tenues (busca cliente, serie, modelo) - sin outline grueso en focus */
 .ot-search {
   outline: none;
@@ -254,10 +243,8 @@ input[type="checkbox"].of-check--pdf { --check-color: var(--info); }
 .mop-group-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); }
 .mop-toggle { background: none; border: none; color: var(--info); font-size: .72rem; font-weight: 600; cursor: pointer; padding: 0; }
 .mop-items { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
-.mop-items.mop-una-col { grid-template-columns: 1fr; }
 .mop-item { display: flex; align-items: center; gap: 8px; font-size: .8rem; cursor: pointer; padding: 3px 0; }
 .mop-item.mop-off { opacity: .55; cursor: not-allowed; }
-.mop-item.mop-fijo { cursor: default; }
 .mop-sub { color: var(--text-muted); font-size: .72rem; }
 .mop-nota { font-size: .72rem; color: var(--text-muted); line-height: 1.35; margin: 4px 0 0; }
 
@@ -335,10 +322,6 @@ input[type="checkbox"].of-check--pdf { --check-color: var(--info); }
 
   .of-form-grid .of-f {
     grid-column: auto !important;
-  }
-
-  .of-contacto-grid {
-    grid-template-columns: repeat(3, 1fr) !important;
   }
 }
 

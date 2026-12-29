@@ -58,13 +58,6 @@
 }
 
 /* Mantener acciones en una sola línea en desktop/laptop */
-@media (min-width: 769px) {
-  .table-wrapper .action-buttons,
-  .cards-table .action-buttons {
-    flex-wrap: nowrap;
-    white-space: nowrap;
-  }
-}
 
 /* ClienteLista - Tarjetas móvil */
 .cards-table {
