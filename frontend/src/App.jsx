@@ -35,13 +35,6 @@ function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setAuthenticated(false);
-    window.history.replaceState(null, "", "/login");
-    window.location.replace("/login");
-  };
-
   if (checkingAuth) {
     return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'var(--text-muted)' }}>Cargando...</div>;
   }
@@ -108,7 +101,7 @@ function App() {
         <Route 
           path="/home" 
           element={
-            authenticated ? <Home onLogout={handleLogout} /> : <Navigate to="/login" />
+            authenticated ? <Home /> : <Navigate to="/login" />
           } 
         />
         <Route path="*" element={<Navigate to={authenticated ? "/home" : "/login"} />} />
