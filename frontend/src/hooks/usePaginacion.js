@@ -33,6 +33,8 @@ export function usePaginaPersistente(clave, filtros = []) {
       return;
     }
     setPaginaActual(1);
+    // La lista de dependencias es la propia lista de filtros que recibe el hook (de largo variable según la pantalla).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, filtros);
 
   return [paginaActual, setPaginaActual];
