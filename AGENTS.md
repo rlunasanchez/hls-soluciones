@@ -171,7 +171,7 @@ Meta del dueño: ningún archivo de pantalla con miles de líneas. **Cumplida pa
 
 Cómo quedó repartida `OrdenTrabajo.jsx`: `utils/ordenFormato.js` (formulario vacío, orden guardada → formulario, `datosAlElegirCliente`), `hooks/useOrdenesListado.js` (listado), `useEquiposOT.js` (equipos y buscador por modelo), `useOrdenDesdeNavegacion.js` (abrir lo que viene de Clientes o Cotizaciones), `useGuardarOrden.js` (guardar, PDF, cotización), `useCotizacionesDeOrden.js`, `useClicFuera.js`, más los componentes `OrdenForm*`, `OrdenBuscadorCliente`, `OrdenCotizaciones`, `OrdenFormObservaciones` y `HeaderOrdenTrabajo` (con su propio menú).
 
-**Revisión que conviene pasar tras cada refactor:** el build de Vite NO detecta nombres sin definir (pasó con `toUpper` y con `setMostrarCotizacionesAsociadas`). Revisar con ESLint (`no-undef` y `react/jsx-no-undef`) sobre `frontend/src`, o probar en pantalla cada flujo tocado.
+**Revisión que conviene pasar tras cada refactor:** el build de Vite NO detecta nombres sin definir (pasó con `toUpper` y con `setMostrarCotizacionesAsociadas`). Desde la v2.337 hay ESLint instalado: **correr `npm run lint` en `frontend/` antes de subir** (debe dar 0 errores y 0 avisos; los 5 `useEffect` que ESLint objetaría están comentados a propósito, ver `CAMBIOS.md` v2.337) y probar en pantalla cada flujo tocado.
 
 Siguiente alcance (aún no): Clientes y Equipos en el servidor (ver 7a), Cotizaciones adaptada como la OT, Informes y Orden de Compra.
 

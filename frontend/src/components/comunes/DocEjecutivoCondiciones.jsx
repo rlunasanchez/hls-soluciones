@@ -1,5 +1,3 @@
-import { upperInput } from "../../utils/helpers";
-
 // Los campos de fecha y las listas salen 2 px más altos que los de texto (25 px contra 23,06 px). Con este alto
 // quedan iguales a los de Cliente, Contacto y Dirección; el largo no cambia.
 export const ALTO_IGUAL = { height: "23.06px" };

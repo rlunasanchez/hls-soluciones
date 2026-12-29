@@ -21,6 +21,8 @@ function AdjuntoVisor({ items, indice, urlDe, onCambiar, onCerrar }) {
       .then((r) => { liberar = r.liberar; if (vivo) setVista(r); else r.liberar(); })
       .catch(() => { if (vivo) setError(true); });
     return () => { vivo = false; liberar(); };
+  // Solo cuando cambia el adjunto (su id): si dependiera de `item` o de `urlDe` volvería a bajar el archivo en cada render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.id]);
 
   // Teclado: Esc cierra, flechas navegan

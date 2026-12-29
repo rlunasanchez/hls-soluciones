@@ -44,6 +44,8 @@ function ClienteFormulario({ clienteEditando, onSave, onCancel, titulo, readOnly
         email: clienteEditando.email || ""
       });
     }
+  // Depende del OBJETO clienteEditando a propósito (así recarga tras «Guardar Cambios»; ver AGENTS.md, «Trampas»); limpiarRutError cambia en cada render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clienteEditando]);
 
   const resetFormulario = () => {

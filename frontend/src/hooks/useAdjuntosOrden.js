@@ -46,6 +46,8 @@ export default function useAdjuntosOrden({ ordenId, activo, soloLectura, antiguo
       }
     })();
     return () => { vivo = false; };
+  // `alMigrar` llega como función nueva en cada render: incluirla repetiría la carga de adjuntos sin parar.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activo, ordenId, soloLectura, antiguos]);
 
   // Al cerrar el formulario se descartan los pendientes

@@ -34,5 +34,7 @@ export default function useOrdenDesdeNavegacion({ setMostrarFormulario, setEditi
       if (cliente) await abrirNuevaOrden(cliente);
     };
     init();
+    // Solo al entrar a la pantalla: lo que viene de otra pantalla se procesa una vez (las funciones recibidas cambian en cada render).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }
