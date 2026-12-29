@@ -138,6 +138,9 @@ td.col-ot-dot {
   margin-bottom: 20px;
 }
 
+/* Las columnas «1fr» no bajan del ancho mínimo de su contenido: dos buscadores con su botón «Registrar» (Buscar Contacto / Buscar Dirección) ensanchaban la grilla y el segundo botón se salía del recuadro. Con min-width: 0 cada celda puede achicarse a su columna. */
+.of-form-grid > * { min-width: 0; }
+
 /* Contacto (OT): Buscar Contacto + los 4 campos en la misma grilla,
    siempre 3 columnas (fila 1: Buscar/Contacto/Fono, fila 2: Email/Cargo) */
 .of-contacto-grid {
