@@ -13,18 +13,18 @@ function DocItemCard({ item, idx, soloLectura, actualizar, quitar }) {
   return (
     <div style={{ border: "1px solid var(--border)", borderRadius: 6, padding: "6px 8px 8px", marginBottom: 8, background: "var(--white)" }}>
       {/* Fila compacta (separación de 4 px y anchos justos) para que SKU, campos y basurero queden en UNA línea en escritorio; en pantallas angostas se parte en varias */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8, alignItems: "flex-end" }}>
+      <div className="di-fila" style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8, alignItems: "flex-end" }}>
         {/* Solo el número del ítem, al lado del SKU */}
-        <span style={{ flex: "0 0 14px", alignSelf: "flex-end", paddingBottom: 4, textAlign: "center", fontSize: ".8rem", fontWeight: 700, color: "var(--primary)" }}>
+        <span className="di-num" style={{ flex: "0 0 14px", alignSelf: "flex-end", paddingBottom: 4, textAlign: "center", fontSize: ".8rem", fontWeight: 700, color: "var(--primary)" }}>
           {idx + 1}
         </span>
         {/* SKU con ancho para 12 caracteres visibles */}
-        <div className="of-f" style={{ flex: "0 0 128px" }}>
+        <div className="of-f di-sku" style={{ flex: "0 0 128px" }}>
           <label>SKU</label>
           <input type="text" value={item.sku} onChange={(e) => actualizar(idx, "sku", e.target.value)} disabled={soloLectura} />
         </div>
         {/* Como los demás campos: etiqueta corta arriba (mismo estilo; «Desc.» para no quitarle ancho al Detalle) y, a la altura de los inputs, solo el check */}
-        <div className="of-f" style={{ flex: "0 0 auto" }} title="Descripción">
+        <div className="of-f di-chk" style={{ flex: "0 0 auto" }} title="Descripción">
           <label>Desc.</label>
           <div style={{ height: 23.06, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <input
@@ -39,7 +39,7 @@ function DocItemCard({ item, idx, soloLectura, actualizar, quitar }) {
             />
           </div>
         </div>
-        <div className="of-f" style={{ flex: "1 1 60px", minWidth: 0 }}>
+        <div className="of-f di-det" style={{ flex: "1 1 60px", minWidth: 0 }}>
           <label>Detalle</label>
           {/* Una línea de la altura de Cant. (clase of-detalle): el texto largo va en la Descripción (check de la fila) */}
           <textarea
@@ -48,16 +48,16 @@ function DocItemCard({ item, idx, soloLectura, actualizar, quitar }) {
             onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
           />
         </div>
-        <div className="of-f" style={{ flex: "0 0 48px" }}>
+        <div className="of-f di-cant" style={{ flex: "0 0 48px" }}>
           <label>Cant.</label>
           <input type="number" min="0" value={item.cantidad} onChange={(e) => actualizar(idx, "cantidad", e.target.value)} disabled={soloLectura} />
         </div>
-        <div className="of-f" style={{ flex: "0 0 78px" }}>
+        <div className="of-f di-neto" style={{ flex: "0 0 78px" }}>
           <label>Neto</label>
           <input type="text" inputMode="numeric" value={clpInput(item.neto)} onChange={(e) => actualizar(idx, "neto", soloDigitos(e.target.value))} disabled={soloLectura} />
         </div>
         {/* Descuento angosto: lo justo para «100%» con un pequeño espacio al lado */}
-        <div className="of-f" style={{ flex: "0 0 58px", position: "relative" }}>
+        <div className="of-f di-dto" style={{ flex: "0 0 58px", position: "relative" }}>
           <label>Descuento</label>
           <input
             type="text"
@@ -75,12 +75,12 @@ function DocItemCard({ item, idx, soloLectura, actualizar, quitar }) {
             <span style={{ position: "absolute", right: 6, bottom: 5, fontSize: ".75rem", color: "var(--text-muted)", pointerEvents: "none" }}>%</span>
           )}
         </div>
-        <div className="of-f" style={{ flex: "0 0 78px" }}>
+        <div className="of-f di-total" style={{ flex: "0 0 78px" }}>
           <label>Total</label>
           <input type="text" value={clp(totalFila)} disabled />
         </div>
         {!soloLectura && (
-          <button type="button" onClick={() => quitar(idx)} title="Quitar ítem"
+          <button type="button" onClick={() => quitar(idx)} title="Quitar ítem" className="di-del"
             style={{ background: "var(--danger-bg)", color: "var(--danger-strong)", border: "1px solid var(--danger-border)", borderRadius: 6, padding: "4px 7px", cursor: "pointer", display: "flex", alignSelf: "flex-end", marginBottom: 2 }}>
             <Trash2 size={13} />
           </button>
