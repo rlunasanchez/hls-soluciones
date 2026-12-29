@@ -11,12 +11,13 @@ import useAvisos from "./useAvisos";
 // Estado y acciones del formulario de un documento comercial (Cotización u Orden de Compra; nuevo, ver o editar): el formulario, el
 // cliente (o proveedor) elegido con su buscador en el servidor, de dónde se entró (listado u OT) y guardar.
 // cfg = { ruta ("/api/cotizaciones"), vacio(), aFormulario(doc, tipoCliente), aPayload(form), buscarClientes (query del buscador, p. ej. "tipo=EMPRESA"),
-//         invalidarRutas, textos: { guardada, actualizada, errorGuardar }, origen, alGuardar(eraNuevo) }.
+//         invalidarRutas, textos: { guardada, actualizada, errorGuardar, duplicada(folio) }, origen, alGuardar(eraNuevo),
+//         duplicar(form, base) (opcional: arma el formulario de la copia con «Duplicar»; solo la cotización lo usa) }.
 // `alGuardar` refresca el listado. `origen` (opcional) permite que una pantalla vuelva a donde estaba al cerrar (la Cotización vuelve a la OT):
 // { activo, setActivo(bool), limpiar(), alCerrar() -> función que navega, o null }. Ver useCotizacionFormulario.
 export default function useDocumentoFormulario(cfg) {
   const avisos = useAvisos();
-  const { ruta, vacio, aFormulario, aPayload, textos, alGuardar, origen, invalidarRutas = [], buscarClientes = "" } = cfg;
+  const { ruta, vacio, aFormulario, aPayload, textos, alGuardar, origen, invalidarRutas = [], buscarClientes = "", duplicar } = cfg;
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [soloLectura, setSoloLectura] = useState(false);
@@ -93,6 +94,24 @@ export default function useDocumentoFormulario(cfg) {
     setMostrarFormulario(true);
   };
 
+  // «Duplicar»: abre un documento NUEVO con los mismos datos (cliente, contacto, dirección e ítems) de uno guardado. No se guarda nada hasta pulsar
+  // Guardar, así que el folio nuevo lo asigna el servidor entonces y cancelar no gasta un folio.
+  const duplicarDocumento = async (fila) => {
+    try {
+      const c = (await api.get(`${ruta}/${fila.id}`)).data;
+      const { cliente, inactivo } = await clienteDeOrden({ cliente_id: c.cliente_id, cliente: c.cliente });
+      await cargarPerfil();
+      // El folio que recibirá (el servidor lo confirma al guardar); si no se puede consultar, el aviso va sin número.
+      const folio = await api.get(`${ruta}/siguiente-folio`).then((r) => r.data.folio).catch(() => null);
+      abrirConDatos({ datos: duplicar(aFormulario(c, cliente?.tipo), nuevoDocumento()), cliente });
+      setClienteInactivo(inactivo);
+      avisos.aviso(textos.duplicada(folio));
+    } catch (err) {
+      console.error("Error al duplicar:", err);
+      avisos.error(err.response?.data?.msg || "No se pudo duplicar");
+    }
+  };
+
   // Elegir un cliente: se llevan sus datos propios; el contacto y la dirección se eligen aparte
   // (una persona trae la suya). Mismas reglas que la OT (datosAlElegirCliente).
   const seleccionarCliente = (cliente) => {
@@ -155,6 +174,6 @@ export default function useDocumentoFormulario(cfg) {
     busquedaCliente, setBusquedaCliente, mostrarDropdownClientes, setMostrarDropdownClientes,
     clienteDropdownRef, clientesFiltrados, seleccionarCliente,
     cargarPerfil, nuevoDocumento,
-    abrirNuevo, abrirConDatos, cargarDocumento, cerrarFormulario, guardarDocumento
+    abrirNuevo, abrirConDatos, cargarDocumento, duplicarDocumento, cerrarFormulario, guardarDocumento
   };
 }

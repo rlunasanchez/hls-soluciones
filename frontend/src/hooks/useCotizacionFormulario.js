@@ -1,4 +1,4 @@
-import { cotizacionVacia, cotizacionAFormulario, formularioAPayload } from "../utils/cotizacionFormato";
+import { cotizacionVacia, cotizacionAFormulario, cotizacionDuplicada, formularioAPayload } from "../utils/cotizacionFormato";
 import useDocumentoFormulario from "./useDocumentoFormulario";
 import useOrigenOT from "./useOrigenOT";
 
@@ -12,12 +12,14 @@ export default function useCotizacionFormulario({ navigate, alGuardar }) {
     vacio: cotizacionVacia,
     aFormulario: cotizacionAFormulario,
     aPayload: formularioAPayload,
+    duplicar: cotizacionDuplicada,
     // El listado de OT marca las órdenes con cotizaciones y está en caché: se invalida tras guardar.
     invalidarRutas: ["/api/ordenes"],
     textos: {
       guardada: "Cotización guardada exitosamente",
       actualizada: "Cotización actualizada exitosamente",
-      errorGuardar: "Error al guardar la cotización"
+      errorGuardar: "Error al guardar la cotización",
+      duplicada: (folio) => `Cotización duplicada.${folio ? ` Su folio será el N° ${folio} (se asigna al guardar).` : " Se le asignará un folio nuevo al guardar."} Modifique lo que necesite y guarde.`
     },
     origen,
     alGuardar
@@ -28,6 +30,6 @@ export default function useCotizacionFormulario({ navigate, alGuardar }) {
     abrirConDatos: ({ desdeOT = false, ...resto }) => f.abrirConDatos({ ...resto, conOrigen: desdeOT }),
     cotizacion: f.documento, setCotizacion: f.setDocumento,
     nuevaCotizacion: f.nuevoDocumento, abrirNueva: f.abrirNuevo,
-    cargarCotizacion: f.cargarDocumento, guardarCotizacion: f.guardarDocumento
+    cargarCotizacion: f.cargarDocumento, duplicarCotizacion: f.duplicarDocumento, guardarCotizacion: f.guardarDocumento
   };
 }

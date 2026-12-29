@@ -1,5 +1,5 @@
 import { toUpper } from "./helpers";
-import { hoyIso } from "./fechas";
+import { hoyIso, diasEntre, sumarDias } from "./fechas";
 import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroDesdeOrden, formularioAPayload } from "./documentoFormato";
 
 // Formato del formulario de la cotización. Lo común a los documentos comerciales (ítems, cliente, contacto, dirección, ejecutivo y el
@@ -28,6 +28,23 @@ export function cotizacionAFormulario(c, tipoCliente) {
     items: itemsDelServidor(c.items),
     ordenId: c.orden_id || null,
     ordenNumero: c.orden_numero || ""
+  };
+}
+
+// Cotización guardada (ya en formato de formulario) -> formulario de una cotización NUEVA con los mismos datos (cliente, contacto, dirección,
+// condición, glosa e ítems). Se reinician la emisión (hoy), el «válido hasta» (mismos días de validez que tenía; vacío si no tenía), el
+// ejecutivo (`base` es el formulario nuevo con el usuario que duplica) y la OT (queda suelta). El folio lo asigna el servidor al guardar.
+export function cotizacionDuplicada(form, base) {
+  const validez = form.fechaEmision && form.fechaValidoHasta ? diasEntre(form.fechaEmision, form.fechaValidoHasta) : null;
+  return {
+    ...form,
+    fechaEmision: base.fechaEmision,
+    fechaValidoHasta: validez !== null && validez >= 0 ? sumarDias(base.fechaEmision, validez) : "",
+    ejecutivo: base.ejecutivo,
+    ejecutivoFono: base.ejecutivoFono,
+    ejecutivoEmail: base.ejecutivoEmail,
+    ordenId: null,
+    ordenNumero: ""
   };
 }
 
