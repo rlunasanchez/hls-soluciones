@@ -71,7 +71,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 
 **Qué había:** unos 200 colores `#hex` escritos a mano en los estilos (`tablas.css` 43, `Clientes.css` 26…) y en los componentes (`#B45309`, `#DC2626`, `#0D9488`…), la lista de módulos con sus colores copiada en `Home.jsx` y en `menuModulos.js`, y ~57 colores repetidos dentro de los PDF. **Cómo quedó:** (1) **la paleta completa vive en `:root` de `styles/base.css`** (las variables que ya existían más 46 nuevas con el valor exacto: `--white`, `--teal`, `--danger-strong`, `--warning-dark`, `--surface-soft`, `--slate-700`…; el degradado ahora usa `--primary` y `--accent`) y los 196 colores de los estilos y de los componentes pasaron a `var(--…)`; (2) **`utils/menuModulos.js` es la única lista de módulos**: suma `fondo` (color suave del círculo) y `desc` y la pantalla de inicio arma sus tarjetas desde ahí (se borró la lista copiada de `Home.jsx`); (3) **`utils/pdfColores.js` (`PDF_COLOR`)** centraliza los 29 colores de los 4 PDF (cada PDF es un HTML aparte que no hereda las variables CSS). **Único color que se queda escrito:** el blanco del `<canvas>` de las miniaturas de los adjuntos (`utils/adjuntos.js`): un canvas no entiende `var()`. **Para un color nuevo:** agregarlo a `:root` y usar `var(--nombre)`; nunca escribir `#…` en un componente. **Probado:** 34 capturas de pantalla (login, inicio y las 9 listas en escritorio y celular, 8 formularios nuevos, la OT con documentos asociados, un menú «Acciones», una confirmación y un aviso) **idénticas byte a byte** antes y después, y el HTML de los 4 PDF (6 casos, con la OT de garantía y la mínima) **igual** antes y después. **Cómo volver:** `git revert` del commit de la v2.284.
 
-### v2.335: los dos «Registrar» de Buscar Contacto y Buscar Dirección ya no se salen del recuadro en la web — solo local (solo frontend, sin SQL de Neon)
+### v2.335: los dos «Registrar» de Buscar Contacto y Buscar Dirección ya no se salen del recuadro en la web — PUBLICADA EL 29-DIC-2026 en `main` y `deploy/cloud` (solo frontend, sin SQL de Neon)
 
 **Problema (dueño, 29-dic-2026):** en la versión **web**, cuando en Cotización, Orden de Compra (y OT) aparecen a la vez el botón «Registrar» de «Buscar Contacto» y el de «Buscar Dirección», el segundo se salía del recuadro azul. Pasaba también en una cotización nueva. En la v2.334 solo se había arreglado el celular.
 
@@ -80,7 +80,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 - **Prueba (Chrome):** a 1920, 1366 y 1100 px los dos «Registrar» quedan dentro del recuadro en Cotización (derecha en 603 px contra 609 px de recuadro a 1366 px) y en la Orden de Compra; a 375 y 320 px sin desborde en OT, Cotización y OC. Comparación píxel a píxel de OT y Cotización a 1366 px: lo único que cambia es la fila de esos dos buscadores; el listado de OT y el resto quedan iguales.
 - **Cómo volver:** `git revert` del commit «v2.335».
 
-### v2.334: «Registrar» de Buscar Contacto y Buscar Dirección alineados en el celular — solo local (solo frontend, sin SQL de Neon)
+### v2.334: «Registrar» de Buscar Contacto y Buscar Dirección alineados en el celular — PUBLICADA EL 29-DIC-2026 en `main` y `deploy/cloud` (solo frontend, sin SQL de Neon)
 
 **Problema (dueño, 29-dic-2026):** en el celular, en los formularios de OT, Cotización, OC e Informe, los botones **Registrar** de «Buscar Contacto» y «Buscar Dirección» se salían del recuadro azul (quedaban cortados a la derecha) y se veían descuadrados.
 
@@ -89,7 +89,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 - **Prueba (Chrome a 375 y 320 px):** los dos botones quedan dentro del recuadro, a la misma altura que su campo; sin desborde a 320 px en OT y Cotización; las medidas de escritorio no cambian (reglas solo ≤768 px).
 - **Cómo volver:** `git revert` del commit «v2.334».
 
-### v2.333: «Duplicar» en las Acciones de las cotizaciones sueltas — solo local (backend y frontend, sin SQL de Neon)
+### v2.333: «Duplicar» en las Acciones de las cotizaciones sueltas — PUBLICADA EL 29-DIC-2026 en `main` y `deploy/cloud` (backend y frontend, sin SQL de Neon)
 
 **Qué es:** en el menú **Acciones** de una cotización **suelta (sin OT asociada)** aparece **«Duplicar»** (icono de copiar, en el rosado del módulo). Abre una cotización **nueva** con los mismos datos del original (cliente con su vínculo, contacto, dirección, condición, glosa e **ítems**); se borran los ítems que no sirven y se guarda. **Solo cotizaciones sueltas:** no aparece en las ligadas a una OT, ni en la Orden de Compra ni en el Informe. En el celular el menú es el mismo.
 
@@ -98,7 +98,7 @@ Ejemplo real: el campo «Uni.» de la Orden de Compra (v2.263). Lo normal es hac
 - **Código (frontend y una ruta de lectura nueva; sin cambios de base):** `MenuAcciones.jsx` (prop `onDuplicar`), `DocumentoLista.jsx` (la pasa solo a las filas sin `orden_id`), `useDocumentoFormulario.js` (`duplicarDocumento`, reutiliza `abrirConDatos`), `useCotizacionFormulario.js` y `pages/Cotizaciones.jsx` (la conectan), `utils/cotizacionFormato.js` (`cotizacionDuplicada`) y `utils/fechas.js` (`diasEntre`, `sumarDias`). Sin clases CSS nuevas (usa la `cotizacion` del menú).
 - **Prueba (MySQL temporal + Chrome, usuario técnico):** la suelta con 10 ítems muestra «Duplicar»; la ligada a una OT y la Orden de Compra no; el formulario abre como «Nueva Cotización» con los 10 ítems, el cliente y el aviso; cancelar no crea nada; se borran 8 ítems y se guarda: nueva cotización con folio siguiente, 2 ítems, mismo cliente, glosa y vínculo, ejecutivo de quien duplicó, sin OT y emisión de hoy; la original queda con sus 10 ítems; en el celular (375 px) también aparece. 15 de 15 comprobaciones. Fechas: 15 días de validez + hoy → 13-01-2027 (probado). Build sin errores.
 - **Para el cliente (si se copia):** `backend\routes\documentoComercial.js` y la `dist` nueva, y reiniciar con `schtasks`.
-- **Cómo volver atrás:** etiquetas `respaldo-antes-duplicar` (en `main`) y `respaldo-nube-antes-duplicar` (en `deploy/cloud`), o `git revert` del commit «v2.333» (es uno solo).
+- **Cómo sacar SOLO el duplicar (quedó en un commit aparte, publicado así):** `main` `b640d81` y `deploy/cloud` `ccbd7c4` («v2.333»). Las v2.334 y v2.335 (arreglos de «Registrar», no tienen que ver con el duplicar) quedan después y se conservan: `git revert --no-commit -X ours b640d81` (en `main`) o `git revert --no-commit -X ours ccbd7c4` (en `deploy/cloud`) y luego `git commit`; `-X ours` por si choca el texto de `CAMBIOS.md`, que después hay que retocar a mano. Sin ese commit desaparecen «Duplicar», la ruta `GET /siguiente-folio` y `duplicarDocumento`. Orden de publicación al sacarlo: `deploy/cloud` primero y `main` después. Etiquetas con el punto exacto anterior (ya subidas a GitHub): `respaldo-antes-duplicar` (en `main`) y `respaldo-nube-antes-duplicar` (en `deploy/cloud`).
 
 ### v2.332: versión móvil alineada (Inicio, lista de OT, formularios, ítems y paginación) — PUBLICADA EL 29-DIC-2026 en `main` y `deploy/cloud` (solo frontend, sin SQL de Neon)
 
