@@ -35,3 +35,18 @@ El respaldo no trae usuarios, así que la base restaurada queda sin ninguno y **
 - **Segunda red de seguridad**: Neon guarda historial de la base y permite volver a un momento anterior (restauración a un punto en el tiempo); conviene mirar cuántos días de historial incluye el plan contratado. Este botón no la reemplaza, la complementa (es el único respaldo que el dueño tiene en su propio poder).
 - **Probar la restauración** de vez en cuando en una base de prueba: un respaldo sin probar no es una garantía.
 - Los archivos adjuntos de las OT **no** están en este respaldo: si hacen falta, hay que respaldarlos aparte.
+
+## Prueba de restauración (29-dic-2026)
+Se probó que un respaldo **real** (pedido con el botón, es decir `POST /api/respaldo` como administrador) se puede restaurar y deja los datos iguales. Resultado en **las dos bases**:
+
+| Base | Resultado |
+|---|---|
+| MySQL (la del cliente) | **17 de 17 comprobaciones.** Respaldo cargado sin errores en una base vacía creada con `crear_tablas.sql`; las 13 tablas respaldadas quedaron con el mismo contenido (fila por fila); el archivo no trae usuarios ni contraseñas. |
+| PostgreSQL (portafolio / Neon) | **16 de 16 comprobaciones.** Respaldo cargado sin errores en una base vacía con el mismo esquema; las 13 tablas con el mismo contenido, **incluidos los vínculos cliente-contacto y cliente-dirección** (con filas); la base restaurada queda sin usuarios; y **después de restaurar se pueden crear registros nuevos** (las secuencias de `id` quedan bien ajustadas, sin choques). |
+
+**Qué datos llevaba la prueba:** un cliente con nombre con ñ, tildes y comillas (`ÑANDÚ COMERCIAL "LTDA"`, `O'HIGGINS`), contacto, dirección, equipo, una OT con saltos de línea en el texto, dos cotizaciones (una de ellas con 5 ítems con descuento y descripción larga y la otra ligada a la OT), una orden de compra con 5 ítems, un informe técnico y una nota de la agenda compartida. El MySQL no llevaba filas en los vínculos cliente-contacto ni cliente-dirección (el PostgreSQL sí).
+
+**Cómo repetir la prueba (resumen):** 1) levantar la base y el backend con datos de ejemplo; 2) pedir el respaldo como administrador y guardarlo; 3) crear otra base **vacía** con el mismo esquema; 4) cargar el archivo descomprimido; 5) comparar la cantidad de filas y el contenido de cada tabla; 6) comprobar que se puede crear un registro nuevo. Hacerlo siempre en **bases de prueba**, nunca sobre la base en uso. Conviene repetirla después de cualquier cambio en el esquema o en `utils/tablasRespaldo.js`.
+
+**Lo que esta prueba NO cubre:** los archivos adjuntos de las OT (el respaldo no los incluye, ver arriba), la tabla de usuarios (se recrea con `crear-admin.js`) y la restauración en Neon real (se probó en un PostgreSQL local equivalente).
+

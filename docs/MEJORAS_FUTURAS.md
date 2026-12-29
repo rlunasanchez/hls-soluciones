@@ -6,7 +6,7 @@ Lista de lo que conviene hacer **más adelante**, ordenada por importancia. Nada
 **No se agregan módulos nuevos.** Las mejoras son de **código, rendimiento, CSS y consultas** (más la revisión de la demo y el respaldo). Lo que sea un módulo o una función nueva (por ejemplo el historial de quién cambió qué) queda **fuera de alcance por ahora**.
 
 **Hecho el 29-dic-2026:**
-- **Respaldo probado (punto 2):** se sembraron datos en todas las tablas (con ñ, tildes, comillas y saltos de línea), se pidió un respaldo real por `POST /api/respaldo`, se cargó en una base vacía creada con `crear_tablas.sql` y se comparó fila por fila: **13 tablas con el mismo contenido, sin usuarios ni contraseñas en el archivo, 17 de 17 comprobaciones** (MySQL). Pendiente: la misma prueba en PostgreSQL y dejar el resultado en `docs/RESPALDO.md`. (Las tablas de vínculos cliente-contacto y cliente-dirección no tenían filas en esa prueba; conviene repetirla con ellas llenas.)
+- **Respaldo probado (punto 2):** restaurado y comparado fila por fila en **MySQL (17 de 17 comprobaciones)** y en **PostgreSQL (16 de 16, con los vínculos cliente-contacto y cliente-dirección con datos y con creación de registros nuevos tras restaurar)**. Detalle y método en `docs/RESPALDO.md`, sección «Prueba de restauración».
 - **Consultas y rendimiento (medido con 20.001 OT, 9.002 cotizaciones y 6.001 clientes en MySQL):** todos los listados y búsquedas responden en **3 a 44 ms** (OT página 1: 19 ms; OT página 1.500: 44 ms; cotizaciones con filtro por cliente: 15 ms). Los tres conteos de documentos asociados que lleva cada OT (`cotizaciones_count`, `ordenes_compra_count`, `informes_count`) usan sus índices (`idx_orden_id`, `idx_oc_orden_id`, `idx_inf_orden_id`). **No hace falta tocar las consultas por ahora.**
 - **Código sin uso:** se quitó `handleLogout` de `App.jsx` (no lo usaba nadie; `Home` no recibe esa propiedad).
 - **ESLint (v2.337):** instalado en el frontend (`npm run lint`). 151 archivos revisados: 0 errores y 0 avisos; se quitó un import sin uso y los 5 `useEffect` que ESLint objetaba se revisaron: todos son a propósito y quedaron con un comentario que explica por qué. El backend se revisó una vez (MySQL y PostgreSQL): sin problemas reales.
@@ -29,7 +29,7 @@ Lista de lo que conviene hacer **más adelante**, ordenada por importancia. Nada
   - Un aviso visible: «Demostración con datos ficticios».
   - Revisar que no se vea el nombre ni el logo del cliente en la demo.
 
-### 2. Respaldo automático probado y plan de restauración — PARCIALMENTE HECHO (MySQL probado el 29-dic; falta PostgreSQL y documentarlo)
+### 2. Respaldo automático probado y plan de restauración — HECHO el 29-dic-2026 (MySQL y PostgreSQL; resultado en `docs/RESPALDO.md`). Queda a futuro: repetirla tras cambios de esquema y, si se quiere, probarla en una base de Neon aparte
 - **Por qué:** hoy hay respaldo diario a las 18:00 en el cliente y el botón «Respaldar base de datos», pero conviene **probar una restauración completa** y dejar el procedimiento escrito.
 - **Qué hacer:** restaurar un respaldo en una base de prueba, comprobar que el programa arranca con él, y dejar el resultado en `docs/RESPALDO.md`. Revisar dónde se guardan las copias del cliente (no solo en el mismo disco) y que el respaldo incluya los adjuntos si hace falta.
 
