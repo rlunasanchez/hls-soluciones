@@ -282,6 +282,15 @@ input[type="checkbox"].of-check--pdf { --check-color: var(--info); }
     min-width: 0;
   }
 
+  /* Limpiar de la lista de OT: a todo el ancho como en las demás listas (arrastraba el margen izquierdo de escritorio) */
+  .filtro-fila-selects > .btn-limpiar {
+    grid-column: 1 / -1;
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+  }
+
   .filtro-fechas-group {
     grid-column: 1 / -1;
     display: flex;

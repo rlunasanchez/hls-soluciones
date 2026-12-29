@@ -68,7 +68,7 @@
 .of-btn-a{padding:3px 8px;font-size:.7rem;background:var(--success);color:white;border:none;border-radius:5px;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:3px}
 .of-btn-a:focus-visible,.of-btn-p:focus-visible,.of-btn-c:focus-visible,.of-head-close:focus-visible,.of-ins-del:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(12,74,140,.15)}
 .of-sub{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:2px}
-@media(max-width:768px){.of-r3,.of-r2,.of-grid,.of-ins{grid-template-columns:1fr}.of-col-23{grid-column:auto}.of-form{padding:8px;gap:6px}.of-f input,.of-f select,.of-f textarea{padding:10px 12px;font-size:.9rem;min-height:44px}.of-sub{flex-direction:column}.of-sub button{width:100%;justify-content:center;min-height:44px}.of-head-row{flex-direction:column;align-items:stretch;gap:6px}.of-head-row .of-st{min-width:0}.of-head-row .of-grid{grid-template-columns:1fr 1fr;gap:8px;width:100%}.of-head-row .of-grid input[type="date"]{width:100%;max-width:none}.of-head-row .of-f-inline{flex-direction:column;align-items:stretch}.of-head-row .of-f-inline input{max-width:none;flex:1;width:100%}.of-head-row .of-dates{width:100%;justify-content:flex-start}}
+@media(max-width:768px){.of-r3,.of-r2,.of-grid,.of-ins{grid-template-columns:minmax(0,1fr)}.of-col-23{grid-column:auto}.of-form{padding:8px;gap:6px}.of-f input,.of-f select,.of-f textarea{padding:10px 12px;font-size:.9rem;min-height:44px}.of-sub{flex-direction:column}.of-sub button{width:100%;justify-content:center;min-height:44px}.of-head-row{flex-direction:column;align-items:stretch;gap:6px}.of-head-row .of-st{min-width:0}.of-head-row .of-grid{grid-template-columns:1fr 1fr;gap:8px;width:100%}.of-head-row .of-grid input[type="date"]{width:100%;max-width:none}.of-head-row .of-f-inline{flex-direction:column;align-items:stretch}.of-head-row .of-f-inline input{max-width:none;flex:1;width:100%}.of-head-row .of-dates{width:100%;justify-content:flex-start}}
 @media(max-width:1100px){.of-cols,.of-cols-cot{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.of-col-left,.of-col-right{grid-column:1;grid-row:auto}.of-col-left{order:1}.of-col-right{order:2}}
 
 /* Vista tabla - mayúsculas */
@@ -80,3 +80,35 @@
 /* Recuadros del cliente en la OT: Datos del cliente / contacto / dirección */
 .of-caja{border:1.5px solid var(--border);border-radius:8px;padding:6px 10px 8px;margin-bottom:10px;background:var(--white)}
 .of-caja-titulo{font-size:.72rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+
+/* Formularios de OT, Cotización, OC e Informe en el celular (v2.332). Solo ≤768 px: el escritorio no cambia. */
+@media (max-width: 768px) {
+  /* Encabezado azul: título arriba, insignias debajo alineadas a la izquierda y el cierre a la derecha de la última línea */
+  .of-head > h2 { width: 100%; }
+  .of-head > h2 > span { margin-left: 0 !important; }
+  .of-head > div { width: 100%; justify-content: flex-start; }
+  .of-head > div .of-head-close { margin-left: auto; }
+
+  /* Buscadores (cliente / proveedor / modelo) y Guía / Factura: misma altura que el resto de los campos y sin que el ícono de la derecha tape el texto */
+  .of-wrap .ot-search { min-height: 44px; padding: 10px 12px; font-size: .9rem; box-sizing: border-box; }
+  .of-wrap .bc-input { padding-right: 40px; text-overflow: ellipsis; }
+  .of-wrap .of-col-23 { display: flex; flex-wrap: wrap; align-items: stretch; }
+  .of-wrap .of-col-23 > button { flex: 1 1 100% !important; height: 44px !important; min-height: 44px; align-self: auto !important; justify-content: center; }
+  .of-wrap .of-col-23 > .ot-search { flex: 1 1 calc(50% - 4px) !important; }
+
+  /* Ítems de Cotización y OC: Ítem N y el basurero arriba, SKU y «Desc.», Detalle a todo el ancho y Cant. / Neto / Descuento / Total en una sola fila alineada */
+  .di-fila { display: grid !important; grid-template-columns: .8fr 1.3fr 1fr 1.3fr; gap: 6px 6px !important; align-items: end !important; }
+  .di-fila > * { min-width: 0; flex: none !important; }
+  .di-num { grid-column: 1 / 4; padding: 0 !important; text-align: left !important; font-size: .85rem !important; }
+  .di-num::before { content: "Ítem "; }
+  .di-del { grid-column: 4; grid-row: 1; justify-self: end; align-self: center !important; margin: 0 !important; }
+  .di-sku { grid-column: 1 / 4; grid-row: 2; }
+  .di-chk { grid-column: 4; grid-row: 2; justify-self: center; }
+  .di-det { grid-column: 1 / -1; grid-row: 3; }
+  .di-cant { grid-column: 1; grid-row: 4; }
+  .di-neto { grid-column: 2; grid-row: 4; }
+  .di-dto { grid-column: 3; grid-row: 4; }
+  .di-total { grid-column: 4; grid-row: 4; }
+  .di-fila .of-f input, .di-fila .of-f textarea { width: 100%; box-sizing: border-box; padding-left: 8px; padding-right: 8px; }
+  .di-chk > div { height: 44px !important; }
+}
