@@ -3,6 +3,7 @@ import { FileSpreadsheet } from "lucide-react";
 import "../styles/OrdenTrabajo.css";
 import "../styles/ordenes-componentes.css";
 import HeaderModulo from "../components/comunes/HeaderModulo";
+import ValorUF from "../components/inicio/ValorUF";
 import CotizacionLista from "../components/cotizaciones/CotizacionLista";
 import CotizacionFormulario from "../components/cotizaciones/CotizacionFormulario";
 import { generarHtmlCotizacion, tituloDocumentoCotizacion } from "../utils/cotizacionDoc";
@@ -41,7 +42,7 @@ function Cotizaciones() {
 
   return (
     <div className="container" style={{ background: "var(--bg)", minHeight: "100vh" }}>
-      <HeaderModulo titulo="Cotizaciones" Icono={FileSpreadsheet} />
+      <HeaderModulo titulo="Cotizaciones" Icono={FileSpreadsheet} extra={<ValorUF />} />
 
       {!form.mostrarFormulario ? (
         <div className="ot-list-wrap">
