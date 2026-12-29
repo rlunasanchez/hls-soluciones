@@ -61,9 +61,6 @@ tbody tr:hover {
 }
 
 @media (max-width: 768px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
   
   .cf-btn-p, .cf-btn-c, .cf-btn-s,
   .ef-btn-p, .ef-btn-c, .ef-btn-s,
@@ -86,10 +83,6 @@ tbody tr:hover {
   .header {
     flex-direction: column;
     align-items: stretch;
-  }
-  
-  .user-info {
-    justify-content: center;
   }
 }
 
@@ -184,12 +177,6 @@ table tr:last-child td {
   white-space: nowrap;
 }
 
-.action-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
 .acciones-menu {
   display: inline-block;
 }
@@ -259,29 +246,6 @@ table tr:last-child td {
 .acciones-item.delete { color: var(--danger); }
 .acciones-item.delete:hover { background: var(--danger); color: var(--white); }
 
-
-
-
-
-.badge-garantia {
-  display: inline-block;
-  padding: 4px 12px;
-  background: var(--blue-soft);
-  color: var(--blue-dark);
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.badge-no-garantia {
-  display: inline-block;
-  padding: 4px 12px;
-  background: var(--bg);
-  color: var(--text-muted);
-  border-radius: 12px;
-  font-size: 0.75rem;
-}
-
 .badge-estado-cerrada {
   display: inline-block;
   padding: 4px 12px;
@@ -319,20 +283,4 @@ table tr:last-child td {
 
 .empty-state p {
   font-size: 1.1rem;
-}
-
-.form-group textarea {
-  width: 100%;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1.5px solid var(--border);
-  font-size: .82rem;
-  font-family: inherit;
-  resize: vertical;
-}
-
-.form-group textarea:focus {
-  border-color: var(--primary);
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(37,99,235,.1);
 }

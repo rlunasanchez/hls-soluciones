@@ -3,9 +3,6 @@
    RESPONSIVE: Tablet Portrait / Large Phone (768px)
  ========================= */
 @media (max-width: 768px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
   
   .cf-btn-p, .cf-btn-c, .cf-btn-s,
   .ef-btn-p, .ef-btn-c, .ef-btn-s,
@@ -41,11 +38,6 @@
     white-space: nowrap;
   }
   
-  .user-info {
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  
   .nav-buttons {
     justify-content: center;
   }
@@ -60,68 +52,6 @@
     gap: 10px;
     margin: 16px auto;
     padding: 0 16px;
-  }
-  
-  .equipos-asociados table,
-  .equipos-asociados thead,
-  .equipos-asociados tbody,
-  .equipos-asociados th,
-  .equipos-asociados td,
-  .equipos-asociados tr {
-    display: block;
-  }
-
-  .equipos-asociados thead tr {
-    display: none;
-  }
-
-  .equipos-asociados tr {
-    margin-bottom: 16px;
-    border: none;
-    border-radius: 12px;
-    background: var(--primary-light);
-    padding: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  }
-
-  .equipos-asociados td {
-    padding: 6px 0;
-    border: none;
-    text-align: left;
-  }
-
-  .equipos-asociados td::before {
-    content: attr(data-label);
-    font-weight: 600;
-    color: var(--primary);
-    display: block;
-    margin-bottom: 2px;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .equipos-asociados td[data-label="Código"] {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--primary);
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(12, 74, 140, 0.2);
-    margin-bottom: 8px;
-  }
-
-  .equipos-asociados td[data-label="Código"]::before {
-    display: none;
-  }
-
-  .equipos-asociados td[data-label="Acción"] {
-    padding-top: 12px;
-    display: flex;
-    gap: 8px;
-  }
-
-  .equipos-asociados td[data-label="Acción"]::before {
-    display: none;
   }
   
   .table-wrapper,
@@ -169,11 +99,6 @@
   .table-header .main-btn {
     width: 100%;
     justify-content: center;
-  }
-  
-  .page-content {
-    margin: 16px auto;
-    padding: 0 12px;
   }
 }
 
@@ -253,18 +178,6 @@
     font-size: 0.8rem;
   }
   
-  .page-content {
-    margin: 12px auto;
-    padding: 0 8px;
-  }
-  
-  .action-buttons {
-    flex-direction: column;
-    gap: 4px;
-    width: 100%;
-    align-items: stretch;
-  }
-  
   .table-btn {
     display: flex;
     width: 100%;
@@ -278,74 +191,6 @@
 /* =========================
    RESPONSIVE: Mobile (< 480px)
   ========================= */
-@media (max-width: 480px) {
-  .sucursal-card {
-    padding: 16px !important;
-  }
-
-  .sucursal-card .form-group {
-    margin-bottom: 12px !important;
-  }
-
-  .sucursal-card .form-group label {
-    font-size: 14px;
-    font-weight: 600;
-    display: block;
-    margin-bottom: 4px;
-  }
-
-  .sucursal-card .form-group input,
-  .sucursal-card .form-group select {
-    width: 100%;
-    min-height: 44px;
-    font-size: 16px;
-    padding: 10px;
-    box-sizing: border-box;
-  }
-
-  .equipos-asociados table,
-  .equipos-asociados thead,
-  .equipos-asociados tbody,
-  .equipos-asociados th,
-  .equipos-asociados td,
-  .equipos-asociados tr {
-    display: block;
-  }
-
-  .equipos-asociados thead tr {
-    display: none;
-  }
-
-  .equipos-asociados tr {
-    margin-bottom: 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: white;
-    padding: 12px;
-  }
-
-  .equipos-asociados td {
-    padding: 8px 12px;
-    border: none;
-    text-align: left;
-  }
-
-  .equipos-asociados td::before {
-    content: attr(data-label);
-    font-weight: 600;
-    color: var(--primary);
-    display: block;
-    margin-bottom: 4px;
-  }
-
-  .equipos-asociados td:first-child {
-    padding-top: 12px;
-  }
-
-  .equipos-asociados td:last-child {
-    padding-bottom: 12px;
-  }
-}
 /* Foco por teclado (Tab) tenue en botones, selects y enlaces: sin el contorno grueso del navegador */
 button:focus-visible,
 select:focus-visible,

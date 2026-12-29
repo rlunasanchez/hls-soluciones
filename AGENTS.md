@@ -121,6 +121,7 @@ Solo existen **dos ramas**:
 - **Nunca enlazar `node_modules` con `mklink /J` en un worktree temporal:** `git worktree remove --force` borra el contenido por el enlace (pasó el 9-dic-2026 con `frontend/node_modules`; se repuso con `npm ci`). Instalar las dependencias propias del worktree o copiarlas con `cp -r`. En el shell de Claude Code, para que `npm ci` ejecute sus scripts hay que poner `export PATH="/c/Program Files/nodejs:$PATH"`.
 - En Claude Code `npx` no corre («node no se reconoce»): ejecutar `node node_modules/<paquete>/bin/<paquete>.js`; y `PowerShell` puede no estar disponible (usar el `push` de `gh auth token` de arriba).
 - Windows: en el shell de Claude Code los heredocs largos con comillas fallan; usar la herramienta de escritura de archivos. Los archivos del repo están en LF y Git avisa de CRLF; es normal.
+- **Antes de borrar una clase de CSS «sin uso»:** buscar el texto no basta. Hay clases que se arman en el código: `AccionesFicha.jsx` (`${clase}-sub`, `${clase}-btn-c|s|p`), `VinculosCliente.jsx` (`cf-sec-${tipo}`), `AvisosProvider.jsx` (`aviso--${tipo}`), `MenuFila.jsx` (`acciones-item ${clase}`). Revisar los `className={`…${…}…`}`, borrar comparando nombres de clase **exactos** (nunca con una expresión regular sobre el selector) y comprobar con capturas antes/después de todas las pantallas (v2.338).
 - El backend local no se recarga solo; reiniciarlo tras cambiar código. En el navegador, **Ctrl+F5** tras un cambio de frontend si ves comportamiento viejo.
 
 ## 7. Estado y pendientes (23-oct-2026)

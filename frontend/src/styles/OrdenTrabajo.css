@@ -49,8 +49,6 @@
 .of-head-row .of-dates{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:0}
 .of-date{display:flex;align-items:center;gap:3px}
 .of-date span{font-size:.75rem;font-weight:600}
-.of-chk{display:flex;align-items:center;gap:5px;font-size:.82rem;font-weight:600;color:var(--text);text-transform:none;letter-spacing:normal;cursor:pointer}
-.of-chk input{width:auto;margin:0}
 .of-date-f{flex:1;min-width:0;margin-left:3px}
 .of-date-f input{width:100%}
 .of-date input[type="date"]{padding:2px 6px;font-size:.82rem;border:1.5px solid var(--border);border-radius:6px;font-family:inherit}
