@@ -1,5 +1,6 @@
 import { cotizacionVacia, cotizacionAFormulario, cotizacionDuplicada, formularioAPayload } from "../utils/cotizacionFormato";
 import useDocumentoFormulario from "./useDocumentoFormulario";
+import { avisoDuplicado } from "../utils/documentoFormato";
 import useOrigenOT from "./useOrigenOT";
 
 // Formulario de una cotización (nueva, ver o editar): el hook común de los documentos comerciales con lo propio de la cotización.
@@ -19,7 +20,7 @@ export default function useCotizacionFormulario({ navigate, alGuardar }) {
       guardada: "Cotización guardada exitosamente",
       actualizada: "Cotización actualizada exitosamente",
       errorGuardar: "Error al guardar la cotización",
-      duplicada: (folio) => `Cotización duplicada.${folio ? ` Su folio será el N° ${folio} (se asigna al guardar).` : " Se le asignará un folio nuevo al guardar."} Modifique lo que necesite y guarde.`
+      duplicada: avisoDuplicado("Cotización")
     },
     origen,
     alGuardar

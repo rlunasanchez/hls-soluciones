@@ -7,7 +7,8 @@ import DocumentoLista from "../components/comunes/DocumentoLista";
 import DocumentoFormulario from "../components/comunes/DocumentoFormulario";
 import OrdenCompraFormEjecutivo from "../components/ordenCompra/OrdenCompraFormEjecutivo";
 import { generarHtmlOrdenCompra, tituloDocumentoOrdenCompra } from "../utils/ordenCompraDoc";
-import { ordenCompraVacia, ordenCompraAFormulario, formularioAPayload, ivaDeTipoCompra } from "../utils/ordenCompraFormato";
+import { ordenCompraVacia, ordenCompraAFormulario, ordenCompraDuplicada, formularioAPayload, ivaDeTipoCompra } from "../utils/ordenCompraFormato";
+import { avisoDuplicado } from "../utils/documentoFormato";
 import useOrdenesCompraListado from "../hooks/useOrdenesCompraListado";
 import useDocumentoFormulario from "../hooks/useDocumentoFormulario";
 import useDocumentoPagina from "../hooks/useDocumentoPagina";
@@ -34,11 +35,13 @@ function OrdenCompra() {
     vacio: ordenCompraVacia,
     aFormulario: ordenCompraAFormulario,
     aPayload: formularioAPayload,
+    duplicar: ordenCompraDuplicada,
     buscarClientes: "tipo=EMPRESA",   // el proveedor siempre es una empresa
     textos: {
       guardada: "Orden de compra guardada exitosamente",
       actualizada: "Orden de compra actualizada exitosamente",
-      errorGuardar: "Error al guardar la orden de compra"
+      errorGuardar: "Error al guardar la orden de compra",
+      duplicada: avisoDuplicado("Orden de compra")
     },
     origen,
     // Una orden nueva queda primera en el listado: se salta a la página 1 para verla.
@@ -77,7 +80,7 @@ function OrdenCompra() {
             onLimpiar={listado.limpiarFiltros} onNueva={form.abrirNuevo}
             paginaActual={listado.paginaActual} totalPaginas={listado.totalPaginas} onPageChange={listado.setPaginaActual}
             onVer={(fila) => form.cargarDocumento(fila, true)} onEditar={(fila) => form.cargarDocumento(fila, false)}
-            onEliminar={eliminar} onPDF={(fila) => generarPDF(fila.id)}
+            onEliminar={eliminar} onPDF={(fila) => generarPDF(fila.id)} onDuplicar={form.duplicarDocumento}
           />
         </div>
       ) : (

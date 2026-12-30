@@ -1,6 +1,6 @@
 import { toUpper } from "./helpers";
-import { hoyIso, diasEntre, sumarDias } from "./fechas";
-import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroDesdeOrden, formularioAPayload } from "./documentoFormato";
+import { hoyIso } from "./fechas";
+import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, terceroDesdeOrden, formularioAPayload, copiaDeDocumento } from "./documentoFormato";
 
 // Formato del formulario de la cotización. Lo común a los documentos comerciales (ítems, cliente, contacto, dirección, ejecutivo y el
 // payload) está en documentoFormato.js; aquí queda lo propio de la cotización: sus fechas, condición, glosa y la OT asociada.
@@ -31,22 +31,9 @@ export function cotizacionAFormulario(c, tipoCliente) {
   };
 }
 
-// Cotización guardada (ya en formato de formulario) -> formulario de una cotización NUEVA con los mismos datos (cliente, contacto, dirección,
-// condición, glosa e ítems). Se reinician la emisión (hoy), el «válido hasta» (mismos días de validez que tenía; vacío si no tenía), el
-// ejecutivo (`base` es el formulario nuevo con el usuario que duplica) y la OT (queda suelta). El folio lo asigna el servidor al guardar.
-export function cotizacionDuplicada(form, base) {
-  const validez = form.fechaEmision && form.fechaValidoHasta ? diasEntre(form.fechaEmision, form.fechaValidoHasta) : null;
-  return {
-    ...form,
-    fechaEmision: base.fechaEmision,
-    fechaValidoHasta: validez !== null && validez >= 0 ? sumarDias(base.fechaEmision, validez) : "",
-    ejecutivo: base.ejecutivo,
-    ejecutivoFono: base.ejecutivoFono,
-    ejecutivoEmail: base.ejecutivoEmail,
-    ordenId: null,
-    ordenNumero: ""
-  };
-}
+// Cotización guardada (ya en formato de formulario) -> formulario de una cotización NUEVA con los mismos datos; lo que se reinicia está en
+// copiaDeDocumento (documentoFormato.js).
+export const cotizacionDuplicada = copiaDeDocumento;
 
 // OT desde la que se crea la cotización -> formulario (queda asociada: ordenId).
 export function formularioDesdeOrden(base, orden, cliente) {
