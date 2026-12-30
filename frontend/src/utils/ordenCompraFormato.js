@@ -1,5 +1,5 @@
 import { hoyIso } from "./fechas";
-import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, formularioAPayload } from "./documentoFormato";
+import { itemVacio, itemsDelServidor, terceroVacio, terceroAFormulario, formularioAPayload, copiaDeDocumento } from "./documentoFormato";
 
 // Formato del formulario de la Orden de Compra. Lo común a los documentos comerciales (cliente = proveedor, contacto, dirección,
 // ejecutivo, ítems y payload) está en documentoFormato.js; aquí queda lo propio de la OC: estado, centro de costo, tipo de compra
@@ -42,6 +42,9 @@ export const ordenCompraAFormulario = (c, tipoCliente) => ({
   ordenId: c.orden_id || null,
   ordenNumero: c.orden_numero || ""
 });
+
+// Copia de una orden de compra suelta («Duplicar»): lo común de copiaDeDocumento y el estado vuelve a PENDIENTE (no hereda el del original).
+export const ordenCompraDuplicada = (form, base) => ({ ...copiaDeDocumento(form, base), estado: "PENDIENTE" });
 
 // Orden de compra que se crea desde una OT (menú de la OT): solo queda asociada a ella (ordenId y ordenNumero). No viaja nada más de la OT
 // (v2.318): ni el proveedor (el cliente de la OT es a quien se le da el servicio, no el proveedor), ni el contacto, ni los insumos ni un

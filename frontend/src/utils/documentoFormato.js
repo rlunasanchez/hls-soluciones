@@ -1,5 +1,6 @@
 import { EMPRESA } from "./empresa";
 import { parseToken, toUpper } from "./helpers";
+import { diasEntre, sumarDias } from "./fechas";
 
 // Formato del formulario común a los documentos comerciales (Cotización y Orden de Compra). El formulario usa los mismos nombres que
 // la OT para el cliente (o proveedor), el contacto y la dirección (cliente, rut, email, fonoPrincipal, contacto, direccion…), así se
@@ -88,6 +89,27 @@ export const terceroDesdeOrden = (orden, cliente) => ({
   comuna: toUpper(orden.comuna || ""),
   direccionId: orden.direccion_id || null
 });
+
+// «Duplicar» (Cotización y Orden de Compra sueltas): lo que se reinicia en la copia de un documento guardado. `form` es el original ya en formato de
+// formulario y `base` el formulario de un documento nuevo (con el ejecutivo de quien duplica). Se reinician la emisión (hoy), el «válido hasta» (los
+// mismos días de validez que tenía; vacío si no tenía), el ejecutivo y la OT (queda suelto); todo lo demás se copia. El folio lo asigna el servidor al guardar.
+export function copiaDeDocumento(form, base) {
+  const validez = form.fechaEmision && form.fechaValidoHasta ? diasEntre(form.fechaEmision, form.fechaValidoHasta) : null;
+  return {
+    ...form,
+    fechaEmision: base.fechaEmision,
+    fechaValidoHasta: validez !== null && validez >= 0 ? sumarDias(base.fechaEmision, validez) : "",
+    ejecutivo: base.ejecutivo,
+    ejecutivoFono: base.ejecutivoFono,
+    ejecutivoEmail: base.ejecutivoEmail,
+    ordenId: null,
+    ordenNumero: ""
+  };
+}
+
+// Aviso al abrir la copia: «Cotización duplicada. Su folio será el N° 3806 (se asigna al guardar). Modifique lo que necesite y guarde.»
+export const avisoDuplicado = (nombre) => (folio) =>
+  `${nombre} duplicada.${folio ? ` Su folio será el N° ${folio} (se asigna al guardar).` : " Se le asignará un folio nuevo al guardar."} Modifique lo que necesite y guarde.`;
 
 // Formulario -> lo que espera el servidor. El formulario ya usa los nombres de la OT, así que viaja tal cual; el servidor enlaza el
 // contacto y la dirección con el mantenedor y calcula los montos. Solo se mandan los ítems con algo escrito.
